@@ -80,7 +80,7 @@ voice-agent/                          Python agent (see Task 1 onward)
 - Produces (Python): `Command(name: str, params: dict)` frozen dataclass; `match(text: str) -> Command | None`; `is_phantom(text: str) -> bool`; `parse_minutes(text: str) -> int | None`; `spoken_minutes(n: int) -> str`; `load_manifest() -> dict`; `confirmation(manifest: dict, command: Command, result: dict) -> str`.
 - Produces (manifest): the shape below. Later tasks on both sides read it; nothing else defines command names.
 
-- [ ] **Step 1: Write `src/shared/voice-commands.json`** exactly:
+- [x] **Step 1: Write `src/shared/voice-commands.json`** exactly:
 
 ```json
 {
@@ -125,7 +125,7 @@ voice-agent/                          Python agent (see Task 1 onward)
 
 The first spoken name of an app is the one used in `{app_name}`.
 
-- [ ] **Step 2: Write `voice-agent/pyproject.toml`**
+- [x] **Step 2: Write `voice-agent/pyproject.toml`**
 
 ```toml
 [project]
@@ -148,7 +148,7 @@ testpaths = ["tests"]
 
 Run: `cd voice-agent && uv sync`. Expected: a `.venv` and `uv.lock` (commit the lock).
 
-- [ ] **Step 3: Write the failing tests** in `voice-agent/tests/test_router.py`
+- [x] **Step 3: Write the failing tests** in `voice-agent/tests/test_router.py`
 
 ```python
 import pytest
@@ -252,9 +252,9 @@ def test_every_manifest_command_except_unparsed_has_an_rpc():
         assert (c["rpc"] is None) == (c["name"] == "unparsed_timer")
 ```
 
-- [ ] **Step 4: Run** `cd voice-agent && uv run pytest tests/test_router.py -q`. Expected: FAIL, `ModuleNotFoundError: router`.
+- [x] **Step 4: Run** `cd voice-agent && uv run pytest tests/test_router.py -q`. Expected: FAIL, `ModuleNotFoundError: router`.
 
-- [ ] **Step 5: Implement `voice-agent/router.py`.** Decisions the tests do not fully fix:
+- [x] **Step 5: Implement `voice-agent/router.py`.** Decisions the tests do not fully fix:
   - `load_manifest()` reads `Path(__file__).resolve().parent.parent / "src/shared/voice-commands.json"`.
   - Normalise before matching: lowercase, strip punctuation except apostrophes and hyphens, collapse spaces, drop a trailing "please".
   - Order of checks: phantom (return `None` is wrong here, see next line), `end_session`, `cancel_timer`, timer, `add_todo`, `go_home`, `open_app`. `match` itself does not call `is_phantom`; the agent does (Task 4).
@@ -265,9 +265,9 @@ def test_every_manifest_command_except_unparsed_has_an_rpc():
   - `parse_minutes` number words cover one to ninety-nine, plus `half an hour`, `an hour`, `one hour`, `an hour and a half`, `a minute`. A phrase containing `and a half` with `minute` returns `None`.
   - `confirmation`: pick `say[result.get("reason")]` when `ok` is false, `say["ok"]` when true, the manifest's `fallback` when the key is missing. Fill `{duration}` from `spoken_minutes(result["minutes"])`, `{app_name}` from the first spoken name of `result.get("app") or command.params["app"]`, `{title}` from `result["title"]`.
 
-- [ ] **Step 6: Run** `uv run pytest tests/test_router.py -q`. Expected: all pass.
+- [x] **Step 6: Run** `uv run pytest tests/test_router.py -q`. Expected: all pass.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/shared/voice-commands.json voice-agent/pyproject.toml voice-agent/uv.lock voice-agent/.python-version voice-agent/.gitignore voice-agent/router.py voice-agent/tests/test_router.py
@@ -283,7 +283,7 @@ git commit -m "voice: command manifest and the spoken-command router"
 **Interfaces:**
 - Produces: `OPENCLAW_URL = os.getenv("OPENCLAW_URL", "http://127.0.0.1:18789/v1")`; `gateway_token(config_path: Path = Path.home()/".openclaw/openclaw.json") -> str` (raises `BrainNotConfigured` when absent); `model_id(agent_id: str) -> str`; `session_key(device_id: str, agent_id: str) -> str`; `async agent_available(agent_id: str, *, base_url: str, token: str, client: httpx.AsyncClient | None = None) -> bool`; `Turn(id: str, role: str, text: str)` frozen dataclass; `trim_for_brain(turns: list[Turn], router_ids: set[str]) -> list[Turn]`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 import json
@@ -347,10 +347,10 @@ def test_trim_on_a_first_turn_sends_everything():
 
 Add `pytest-asyncio>=0.24` to the dev group and `asyncio_mode = "auto"` under `[tool.pytest.ini_options]`.
 
-- [ ] **Step 2: Run** `uv run pytest tests/test_brain.py -q`. Expected: FAIL, no module `brain`.
-- [ ] **Step 3: Implement `brain.py`.** `trim_for_brain`: find the last `assistant` turn whose id is not in `router_ids`; return the turns after it; if there is none, return all. `agent_available` does `GET {base_url}/models` with a 5 s timeout and returns `False` on any exception or non-200.
-- [ ] **Step 4: Run** the test. Expected: pass.
-- [ ] **Step 5: Commit** `git add voice-agent/brain.py voice-agent/tests/test_brain.py voice-agent/pyproject.toml voice-agent/uv.lock && git commit -m "voice: brain contract (OpenClaw model id, session key, history trim)"`
+- [x] **Step 2: Run** `uv run pytest tests/test_brain.py -q`. Expected: FAIL, no module `brain`.
+- [x] **Step 3: Implement `brain.py`.** `trim_for_brain`: find the last `assistant` turn whose id is not in `router_ids`; return the turns after it; if there is none, return all. `agent_available` does `GET {base_url}/models` with a 5 s timeout and returns `False` on any exception or non-200.
+- [x] **Step 4: Run** the test. Expected: pass.
+- [x] **Step 5: Commit** `git add voice-agent/brain.py voice-agent/tests/test_brain.py voice-agent/pyproject.toml voice-agent/uv.lock && git commit -m "voice: brain contract (OpenClaw model id, session key, history trim)"`
 
 ### Task 3: Port the voice stack
 
@@ -363,9 +363,9 @@ Add `pytest-asyncio>=0.24` to the dev group and `asyncio_mode = "auto"` under `[
 - Consumes: `brain.OPENCLAW_URL`, `gateway_token`, `model_id`, `session_key`.
 - Produces: `SPOKEN_STYLE: str`; `silence_policy() -> TurnHandlingOptions`; `build_voice() -> tts.TTS`; `build_brain(agent_id: str, device_id: str) -> openai.LLM`; `build_session(agent_id: str, device_id: str) -> AgentSession`; `clips.ACK_LINES = ("Mm.", "Okay.", "One sec.")`; `clips.BRAIN_DOWN_LINE = "I can't reach my model right now."`; `async clips.prerender(voice: KokoroTTS, lines: Iterable[str]) -> dict[str, list[rtc.AudioFrame]]`.
 
-- [ ] **Step 1: Check the models exist.** Run: `ls ~/models/kokoro/kokoro-v1.0.onnx ~/models/kokoro/voices-v1.0.bin ~/whisper.cpp/models/ggml-large-v3-turbo.bin`. Expected: three paths. If one is missing, stop and report; the spike's README says where they come from.
+- [x] **Step 1: Check the models exist.** Run: `ls ~/models/kokoro/kokoro-v1.0.onnx ~/models/kokoro/voices-v1.0.bin ~/whisper.cpp/models/ggml-large-v3-turbo.bin`. Expected: three paths. If one is missing, stop and report; the spike's README says where they come from.
 
-- [ ] **Step 2: Write the failing tests** in `tests/test_stack.py`
+- [x] **Step 2: Write the failing tests** in `tests/test_stack.py`
 
 ```python
 import stack
@@ -395,9 +395,9 @@ def test_markdown_and_emoji_never_reach_the_voice():
     assert stack.speakable("How about a **Sheet Pan** dinner? 🌱") == "How about a Sheet Pan dinner?"
 ```
 
-- [ ] **Step 3: Run** `uv run pytest tests/test_stack.py -q`. Expected: FAIL.
+- [x] **Step 3: Run** `uv run pytest tests/test_stack.py -q`. Expected: FAIL.
 
-- [ ] **Step 4: Implement `stack.py`** as a port of the spike's `local_stack.py`:
+- [x] **Step 4: Implement `stack.py`** as a port of the spike's `local_stack.py`:
   - Keep: `STT_URL`, `STT_MODEL`, `KOKORO_VOICE`, `MIN_SENTENCE_LEN=5`, `silence_policy()`, the `tts.StreamAdapter` with `tokenize.blingfire.SentenceTokenizer(min_sentence_len=MIN_SENTENCE_LEN, retain_format=True)`.
   - Drop: the persona, `REPO`, CV and JD reading, `FAST_OPENER`, the Qwen branch.
   - `SPOKEN_STYLE = "This is a spoken conversation through a small desk clock. Answer in short spoken sentences, two or three at most. Start with a very short first sentence. No markdown, no lists, no emoji."`
@@ -405,11 +405,11 @@ def test_markdown_and_emoji_never_reach_the_voice():
   - `speakable(text: str) -> str`: strip markdown emphasis, headings, list markers, backticks and emoji. Pass it to the session as a text transform in addition to LiveKit's built-ins: `AgentSession(..., tts_text_transforms=["filter_markdown", "filter_emoji"])`. Confirm those two names in `livekit/agents/voice/agent_session.py` (`TextTransforms`); if the built-ins already make the test pass, `speakable` may call them.
   - `build_session(agent_id, device_id)`: `AgentSession(vad=silero.VAD.load(), stt=openai.STT(model=STT_MODEL, base_url=STT_URL, api_key="local", language="en"), llm=build_brain(agent_id, device_id), tts=build_voice(), turn_handling=silence_policy(), tts_text_transforms=[...], user_away_timeout=None)`.
 
-- [ ] **Step 5: Implement `clips.py`.** `prerender` awaits `voice.render_async(line)` for each line and wraps the 24 kHz mono PCM as `rtc.AudioFrame` objects of 20 ms, keyed by the line.
+- [x] **Step 5: Implement `clips.py`.** `prerender` awaits `voice.render_async(line)` for each line and wraps the 24 kHz mono PCM as `rtc.AudioFrame` objects of 20 ms, keyed by the line.
 
-- [ ] **Step 6: Run** `uv run pytest -q`. Expected: all pass. Then `uv run kokoro_tts.py`. Expected: timings printed, "Got it." under 0.5 s on the dedicated thread.
+- [x] **Step 6: Run** `uv run pytest -q`. Expected: all pass. Then `uv run kokoro_tts.py`. Expected: timings printed, "Got it." under 0.5 s on the dedicated thread.
 
-- [ ] **Step 7: Commit** `git add voice-agent/kokoro_tts.py voice-agent/stack.py voice-agent/clips.py voice-agent/tests/test_stack.py && git commit -m "voice: port the local voice stack from the LiveKit spike"`
+- [x] **Step 7: Commit** `git add voice-agent/kokoro_tts.py voice-agent/stack.py voice-agent/clips.py voice-agent/tests/test_stack.py && git commit -m "voice: port the local voice stack from the LiveKit spike"`
 
 ### Task 4: The clock agent and its entrypoint
 
@@ -423,7 +423,7 @@ def test_markdown_and_emoji_never_reach_the_voice():
 - Participant attributes read: `superclock.agent`, `superclock.device`. Attribute written on the agent's own participant: `superclock.voice.error` with value `brain`, `no_agent` or empty string.
 - RPC wire format: request payload is the JSON of `params`; response payload is the JSON of `{"ok": bool, ...}`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 import pytest
@@ -483,16 +483,16 @@ async def test_logging_link_says_yes():
 
 `handle_turn` returns `""` for a phantom: handled, say nothing. `None` means "not mine".
 
-- [ ] **Step 2: Run** `uv run pytest tests/test_clock_agent.py -q`. Expected: FAIL.
+- [x] **Step 2: Run** `uv run pytest tests/test_clock_agent.py -q`. Expected: FAIL.
 
-- [ ] **Step 3: Implement `handle_turn`, `LoggingLink`, `RoomLink`.** `RoomLink(room, identity)` calls `room.local_participant.perform_rpc(destination_identity=identity, method=rpc, payload=json.dumps(params), response_timeout=5.0)` and parses the answer; any exception or unparseable answer becomes `{"ok": False, "reason": "link"}` (which has no phrase, so the fallback is spoken).
+- [x] **Step 3: Implement `handle_turn`, `LoggingLink`, `RoomLink`.** `RoomLink(room, identity)` calls `room.local_participant.perform_rpc(destination_identity=identity, method=rpc, payload=json.dumps(params), response_timeout=5.0)` and parses the answer; any exception or unparseable answer becomes `{"ok": False, "reason": "link"}` (which has no phrase, so the fallback is spoken).
 
-- [ ] **Step 4: Implement `ClockAgent(Agent)`** with these behaviours (signatures are LiveKit 1.8's; the source is in the spike's `.venv/lib/python3.12/site-packages/livekit/agents/voice/agent.py`):
+- [x] **Step 4: Implement `ClockAgent(Agent)`** with these behaviours (signatures are LiveKit 1.8's; the source is in the spike's `.venv/lib/python3.12/site-packages/livekit/agents/voice/agent.py`):
   - `__init__(self, link: ClockLink, manifest: dict)`: `super().__init__(instructions=SPOKEN_STYLE)`; keeps `self._router_ids: set[str]`.
   - `async def on_user_turn_completed(self, turn_ctx, new_message)`: `spoken = await handle_turn(new_message.text_content or "", self._link, self._manifest)`. If `spoken is None`, return (Lifey answers). Otherwise, if `spoken` is non-empty, `handle = self.session.say(spoken)` and record the id of the assistant item it adds in `self._router_ids`; then `raise StopResponse()` (`from livekit.agents import StopResponse`) so the brain is not called. For a phantom, also remove the user message from the context.
   - `def llm_node(self, chat_ctx, tools, model_settings)`: build a copy of `chat_ctx` holding the instructions plus `trim_for_brain(...)` applied to its user and assistant messages, then delegate to `Agent.default.llm_node(self, trimmed, [], model_settings)`. Tools are always an empty list: Lifey is never offered clock tools (spec section 3).
 
-- [ ] **Step 5: Implement `main.py`**
+- [x] **Step 5: Implement `main.py`**
 
 ```python
 """SuperClock voice agent.
@@ -511,11 +511,11 @@ async def test_logging_link_says_yes():
   6. Brain failure: on the session `error` event from the LLM, or 20 s in `thinking` with no speech, play `BRAIN_DOWN_LINE` from its clip, set `superclock.voice.error` to `brain`, and return to listening. Clear the attribute on the next successful brain reply.
   7. Log one line per turn: `turn kind=<command|lifey|phantom> text=<...> ms_to_first_audio=<...>`. Never log the token or request headers.
 
-- [ ] **Step 6: Run** `uv run pytest -q`. Expected: all pass.
+- [x] **Step 6: Run** `uv run pytest -q`. Expected: all pass.
 
 - [ ] **Step 7: Console smoke test** (headphones on). Start `whisper-server -m ~/whisper.cpp/models/ggml-large-v3-turbo.bin --port 8891 --inference-path /v1/audio/transcriptions -l en` in one terminal, then `uv run main.py console`. Say "ten minute timer": expect "Ten minutes, starting now." and a log line `kind=command`. Say "what's a good breakfast": expect Lifey to answer (ArtPC must be up: `curl -s -m 20 http://192.168.100.2:8080/v1/models`). Record what happened in the agent log, including anything that sounded wrong.
 
-- [ ] **Step 8: Commit** `git add voice-agent/clock_agent.py voice-agent/main.py voice-agent/tests/test_clock_agent.py && git commit -m "voice: clock agent with command routing, acknowledgment and brain-failure line"`
+- [x] **Step 8: Commit** `git add voice-agent/clock_agent.py voice-agent/main.py voice-agent/tests/test_clock_agent.py && git commit -m "voice: clock agent with command routing, acknowledgment and brain-failure line"`
 
 ### Task 5: LiveKit server for development, and the numbers
 
@@ -567,7 +567,7 @@ export function buildVoiceToken(env: VoiceEnv, agent: string | undefined, device
 export function voiceTokenHandler(req: Request, res: Response): void;   // GET /api/voice/token?agent=<id>
 ```
 
-- [ ] **Step 1: Write the failing test** `server/voice-token.test.ts`
+- [x] **Step 1: Write the failing test** `server/voice-token.test.ts`
 
 ```ts
 import { describe, it, expect } from 'vitest';
@@ -626,11 +626,11 @@ describe('buildVoiceToken', () => {
 });
 ```
 
-- [ ] **Step 2: Run** `npx vitest run server/voice-token.test.ts`. Expected: FAIL, cannot find `./voice-token`.
-- [ ] **Step 3: Implement.** `signJoinToken` uses `node:crypto` only (`createHmac`, base64url). `buildVoiceToken` generates the suffix with `randomBytes(4).toString('hex').slice(0, 6)`. `voiceTokenHandler` calls `buildVoiceToken(process.env, typeof req.query.agent === 'string' ? req.query.agent : undefined, resolveDeviceId())`, sets `Cache-Control: no-store`, and sends the status and body. Header comment: why the token is signed here (the GitHub proxy's reasoning) and that the claim layout was confirmed by joining a room in Task 9.
-- [ ] **Step 4:** Mount `app.get('/api/voice/token', voiceTokenHandler);` in `server/api-mount.ts`. Add to `.env.example`, with comments in the file's existing style: `LIVEKIT_URL=`, `LIVEKIT_API_KEY=`, `LIVEKIT_API_SECRET=`, `VOICE_ACTIVATION=open`.
-- [ ] **Step 5: Run** `npx vitest run server/voice-token.test.ts src/apps/agents/provider.test.ts`. Expected: pass. Then `./scripts/gates.sh`. Expected: green. If `docs/health.md` is reported stale, run `npm run report` and include it.
-- [ ] **Step 6: Commit** `git add src/shared/agent-ids.ts src/apps/agents/provider.ts server/voice-token.ts server/voice-token.test.ts server/api-mount.ts .env.example docs/health.md && git commit -m "voice: join-token route and shared agent ids"`
+- [x] **Step 2: Run** `npx vitest run server/voice-token.test.ts`. Expected: FAIL, cannot find `./voice-token`.
+- [x] **Step 3: Implement.** `signJoinToken` uses `node:crypto` only (`createHmac`, base64url). `buildVoiceToken` generates the suffix with `randomBytes(4).toString('hex').slice(0, 6)`. `voiceTokenHandler` calls `buildVoiceToken(process.env, typeof req.query.agent === 'string' ? req.query.agent : undefined, resolveDeviceId())`, sets `Cache-Control: no-store`, and sends the status and body. Header comment: why the token is signed here (the GitHub proxy's reasoning) and that the claim layout was confirmed by joining a room in Task 9.
+- [x] **Step 4:** Mount `app.get('/api/voice/token', voiceTokenHandler);` in `server/api-mount.ts`. Add to `.env.example`, with comments in the file's existing style: `LIVEKIT_URL=`, `LIVEKIT_API_KEY=`, `LIVEKIT_API_SECRET=`, `VOICE_ACTIVATION=open`.
+- [x] **Step 5: Run** `npx vitest run server/voice-token.test.ts src/apps/agents/provider.test.ts`. Expected: pass. Then `./scripts/gates.sh`. Expected: green. If `docs/health.md` is reported stale, run `npm run report` and include it.
+- [x] **Step 6: Commit** `git add src/shared/agent-ids.ts src/apps/agents/provider.ts server/voice-token.ts server/voice-token.test.ts server/api-mount.ts .env.example docs/health.md && git commit -m "voice: join-token route and shared agent ids"`
 
 ---
 
@@ -691,7 +691,7 @@ export function createVoiceStore(deps: VoiceDeps): UseBoundStore<StoreApi<VoiceS
 export const useVoice: UseBoundStore<StoreApi<VoiceState>>;   // real deps, wired in Task 9
 ```
 
-- [ ] **Step 1: Write the failing tests** (`voice-store.test.ts`, node environment, `vi.useFakeTimers()`)
+- [x] **Step 1: Write the failing tests** (`voice-store.test.ts`, node environment, `vi.useFakeTimers()`)
 
 ```ts
 function fake() {
@@ -726,10 +726,10 @@ function fake() {
 
   `capability.test.ts`: `voiceCapable('superclock-fast') === true`; `'superclock-small'`, `'superclock-square'`, `'superclock-slow'`, `undefined`, `'nope'` are all `false`.
 
-- [ ] **Step 2: Run** `npx vitest run src/core/voice`. Expected: FAIL.
-- [ ] **Step 3: Implement** the three files. In the store, a monotonically increasing session counter guards every async continuation (the fix for tests 7, 8 and 14): a continuation whose counter is stale disconnects what it made and returns. All timers are created through `setTimeout` and cleared in one `clearTimers()` called on every transition to `off`. `useVoice` is created with placeholder deps that reject with `unreachable` until Task 9 replaces them through an exported `configureVoice(deps)`.
-- [ ] **Step 4: Run** the tests. Expected: pass. `./scripts/gates.sh`. Expected: green.
-- [ ] **Step 5: Commit** `git add src/core/voice && git commit -m "voice: kiosk store, types and device capability"`
+- [x] **Step 2: Run** `npx vitest run src/core/voice`. Expected: FAIL.
+- [x] **Step 3: Implement** the three files. In the store, a monotonically increasing session counter guards every async continuation (the fix for tests 7, 8 and 14): a continuation whose counter is stale disconnects what it made and returns. All timers are created through `setTimeout` and cleared in one `clearTimers()` called on every transition to `off`. `useVoice` is created with placeholder deps that reject with `unreachable` until Task 9 replaces them through an exported `configureVoice(deps)`.
+- [x] **Step 4: Run** the tests. Expected: pass. `./scripts/gates.sh`. Expected: green.
+- [x] **Step 5: Commit** `git add src/core/voice && git commit -m "voice: kiosk store, types and device capability"`
 
 ### Task 8: Clock command handlers
 
@@ -757,7 +757,7 @@ export const TODO_CHANGED_EVENT = 'superclock:todo-changed';
 export function createTodoCommands(store: TodoStore, notify: () => void): Record<string, CommandHandler>;
 ```
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
   `timer/voice.test.ts` (real `createTimerStore(null, useAlerts)` per test):
   - `start_timer {minutes: 10}` on an idle timer returns `{ok:true, minutes:10}`; state is `running` with `durationMs === 600_000`; `showTimer` called once.
@@ -780,11 +780,11 @@ export function createTodoCommands(store: TodoStore, notify: () => void): Record
   - `safe(() => { throw new Error('x') })({})` resolves `{ok:false, reason:'failed'}`.
   - **Manifest contract:** after `import '../../apps'`, the sorted union of the keys of `voiceCommands()` (the app-owned handlers) and of `createCoreCommands(stubDeps)` equals the sorted non-null `rpc` values in `src/shared/voice-commands.json`, with no key in both; and every key under the manifest's `apps` is in `ALL_KIOSK_APP_IDS`.
 
-- [ ] **Step 2: Run** `npx vitest run src/core/voice/commands.test.ts src/apps/timer/voice.test.ts src/apps/todo/voice.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** `timer/voice.ts` registers with `sound: () => timerAppSchema.parse(loadLocalConfig()?.instances.find((i) => i.appId === 'timer')?.config ?? {}).sound` (fall back to the schema default if that parse throws) and `showTimer: () => { if (nav.appOrder.includes('timer')) nav.switchToApp('timer') }`. Start is `setDuration(minutes * 60_000)` then `start(sound)`. `todo/voice.ts` registers with `createTodoStore(localStorage)` and `notify: () => window.dispatchEvent(new Event(TODO_CHANGED_EVENT))`; ids from `ulid()`. Core commands are registered from `src/core/voice/commands.ts` itself in Task 9, where `endSession` exists.
-- [ ] **Step 4:** In `TodoApp.tsx`, reload through the existing `store.load()` path on the event and on activation. Follow the file's existing effect and the react-hooks v7 rules; extend `TodoApp.test.tsx` with: dispatching the event after an external `store.save([...])` shows the new title.
-- [ ] **Step 5: Run** the tests, then `./scripts/gates.sh`. Expected: green.
-- [ ] **Step 6: Commit** `git add src/core/voice/commands.ts src/core/voice/commands.test.ts src/apps/timer src/apps/todo && git commit -m "voice: clock command handlers for timer, todo, apps and home"`
+- [x] **Step 2: Run** `npx vitest run src/core/voice/commands.test.ts src/apps/timer/voice.test.ts src/apps/todo/voice.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** `timer/voice.ts` registers with `sound: () => timerAppSchema.parse(loadLocalConfig()?.instances.find((i) => i.appId === 'timer')?.config ?? {}).sound` (fall back to the schema default if that parse throws) and `showTimer: () => { if (nav.appOrder.includes('timer')) nav.switchToApp('timer') }`. Start is `setDuration(minutes * 60_000)` then `start(sound)`. `todo/voice.ts` registers with `createTodoStore(localStorage)` and `notify: () => window.dispatchEvent(new Event(TODO_CHANGED_EVENT))`; ids from `ulid()`. Core commands are registered from `src/core/voice/commands.ts` itself in Task 9, where `endSession` exists.
+- [x] **Step 4:** In `TodoApp.tsx`, reload through the existing `store.load()` path on the event and on activation. Follow the file's existing effect and the react-hooks v7 rules; extend `TodoApp.test.tsx` with: dispatching the event after an external `store.save([...])` shows the new title.
+- [x] **Step 5: Run** the tests, then `./scripts/gates.sh`. Expected: green.
+- [x] **Step 6: Commit** `git add src/core/voice/commands.ts src/core/voice/commands.test.ts src/apps/timer src/apps/todo && git commit -m "voice: clock command handlers for timer, todo, apps and home"`
 
 ### Task 9: The LiveKit transport, and the first real conversation
 
@@ -800,11 +800,11 @@ export function createTodoCommands(store: TodoStore, notify: () => void): Record
 - Consumes: Task 6's `GET /api/voice/token`, Task 7's types and `configureVoice`, Task 8's `voiceCommands()`.
 - Produces: `createLiveKitTransport(): Promise<VoiceTransport>`; `fetchVoiceToken(agentId: string, fetchImpl?: typeof fetch): Promise<TokenOk | TokenFail>`; `parseAgentError(attrs: Record<string, string>): 'brain' | 'no_agent' | null`; `wireVoice(): void`.
 
-- [ ] **Step 1: Write the failing tests** for the pure parts:
+- [x] **Step 1: Write the failing tests** for the pure parts:
   - `fetchVoiceToken`: a 200 body maps to `{ok:true, url, token, activation}`; 503 maps to `{ok:false, error:'not_configured'}`; a rejected fetch or a 500 maps to `{ok:false, error:'unreachable'}`; the request URL is `/api/voice/token?agent=main` (the id is `encodeURIComponent`-ed).
   - `parseAgentError({'superclock.voice.error': 'brain'}) === 'brain'`; `'no_agent'` likewise; `''`, a missing key and `'other'` are `null`.
-- [ ] **Step 2: Run** `npx vitest run src/core/voice/transport.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `transport.ts`.** The LiveKit calls, to be confirmed against `node_modules/livekit-client/dist/src/index.d.ts` after the install (names are from livekit-client 2.x and are the decision this step carries):
+- [x] **Step 2: Run** `npx vitest run src/core/voice/transport.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `transport.ts`.** The LiveKit calls, to be confirmed against `node_modules/livekit-client/dist/src/index.d.ts` after the install (names are from livekit-client 2.x and are the decision this step carries):
 
 ```ts
 const { Room, RoomEvent, Track } = await import('livekit-client');
@@ -831,10 +831,10 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
 ```
 
   Also: an agent already in the room when we join counts as joined (check `room.remoteParticipants` after connect, and read its current attributes once). `disconnect()` sets `closing`, detaches and removes the audio element, and awaits `room.disconnect()`. `setMicEnabled` calls `setMicrophoneEnabled`. Nothing in this file runs until `connect`.
-- [ ] **Step 4: Implement `wire.ts`**: `configureVoice({ fetchToken: fetchVoiceToken, makeTransport: createLiveKitTransport, commands: voiceCommands, noteActivity: () => useNavigation.getState().noteUserGesture() })`, and register each entry of `createCoreCommands({ appOrder: () => useNavigation.getState().appOrder, switchToApp: (id) => useNavigation.getState().switchToApp(id), panicHome: () => useNavigation.getState().panicHome(), noteUserGesture: () => useNavigation.getState().noteUserGesture(), endSession: () => void useVoice.getState().stop() })` through `registerVoiceCommand`.
-- [ ] **Step 5: Run** `npx vitest run src/core/voice`, then `./scripts/gates.sh`. Expected: green. Check the build output: `livekit-client` is in its own chunk, not in the entry chunk (`ls -la dist/assets | sort -k5 -n | tail`), and note both sizes in the agent log.
+- [x] **Step 4: Implement `wire.ts`**: `configureVoice({ fetchToken: fetchVoiceToken, makeTransport: createLiveKitTransport, commands: voiceCommands, noteActivity: () => useNavigation.getState().noteUserGesture() })`, and register each entry of `createCoreCommands({ appOrder: () => useNavigation.getState().appOrder, switchToApp: (id) => useNavigation.getState().switchToApp(id), panicHome: () => useNavigation.getState().panicHome(), noteUserGesture: () => useNavigation.getState().noteUserGesture(), endSession: () => void useVoice.getState().stop() })` through `registerVoiceCommand`.
+- [x] **Step 5: Run** `npx vitest run src/core/voice`, then `./scripts/gates.sh`. Expected: green. Check the build output: `livekit-client` is in its own chunk, not in the entry chunk (`ls -la dist/assets | sort -k5 -n | tail`), and note both sizes in the agent log.
 - [ ] **Step 6: First real conversation, on the Mac.** With Task 5's dev server and agent running, start the dev kiosk with the three `LIVEKIT_*` values in the environment the dev API reads (find how `CALENDAR_ICS_URL` reaches it: `.claude/launch.json` or the shell), `LIVEKIT_URL=ws://127.0.0.1:7880`, key `devkey`, secret `secret`. Open the kiosk in the Browser pane, and in the page console run `(await import('/src/core/voice/voice-store.ts')).useVoice.getState().start('main')`. Expected, each verified and logged: `/api/voice/token` answers 200; the status goes `connecting` then `listening`; speaking a question (headphones on) produces `thinking`, `speaking`, an audible answer, and turns in the store; "ten minute timer" starts the dev kiosk's Timer and is confirmed aloud. If the join is refused, the token's claim layout is wrong: compare with a token from `lk token create` (LiveKit CLI) or switch `signJoinToken` to `livekit-server-sdk`, and record which.
-- [ ] **Step 7: Commit** `git add package.json package-lock.json src/core/voice src/App.tsx && git commit -m "voice: LiveKit transport and wiring; first end-to-end conversation in the dev kiosk"`
+- [x] **Step 7: Commit** `git add package.json package-lock.json src/core/voice src/App.tsx && git commit -m "voice: LiveKit transport and wiring; first end-to-end conversation in the dev kiosk"`
 
 ### Task 10: The voice layer
 
@@ -847,7 +847,7 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
 - Consumes: `useVoice`, `micStateFor`, `useHomeHold`, `useNavigation`.
 - Produces: `registerVoiceRing(c: ComponentType<{ state: 'idle' | 'listening' | 'thinking' | 'speaking' }>): void`; `getVoiceRing()`; `VOICE_TELLS: Record<VoiceError, string>` with the spec's five strings exactly; `default VoiceLayer`.
 
-- [ ] **Step 1: Write the failing tests** (a store built with `createVoiceStore` and injected through a prop `store?: typeof useVoice`, defaulting to `useVoice`):
+- [x] **Step 1: Write the failing tests** (a store built with `createVoiceStore` and injected through a prop `store?: typeof useVoice`, defaulting to `useVoice`):
   - Voice off and no error: the layer renders nothing (`container.firstChild === null`).
   - `status: 'listening'`, active app `weather`: the registered ring is rendered with `state="listening"`.
   - `status: 'connecting'`: ring `state="thinking"`.
@@ -857,10 +857,10 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
   - The layer's root has `pointer-events: none`; only the hold button takes pointer events.
   - While live, `useNavigation.getState().homeHold === 'voice'`; after the session ends it is `null`.
   - In `src/core/hooks/useAppGestures.test.tsx`: the three-finger tap that calls `panicHome()` also ends a live voice session (spec section 5.3). The spoken `go_home` command calls `panicHome()` too and must not end it, so the stop belongs in the gesture handler in `src/core/hooks/useGestures.ts`, not in the nav action.
-- [ ] **Step 2: Run** `npx vitest run src/core/voice/VoiceLayer.test.tsx src/core/hooks/useAppGestures.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Before writing JSX, load the `unslop` skill (the repo's anti-slop audit) and apply it to the tell and the hold button. The tell is one line of text near the bottom of the disc in the kiosk's existing type and semantic tokens (`--ink`, `--surface-*`); the hold button sits in the lower centre, inside the inner gesture zone. No hex in this file. `z-index` above apps and below `AlertLayer`.
-- [ ] **Step 4: Run** the tests and `./scripts/gates.sh`. Expected: green. In the dev kiosk at 1080 by 1080, start a session from the console on the Weather app and take a screenshot showing the ring over Weather; attach it to the agent log entry.
-- [ ] **Step 5: Commit** `git add src/core/voice src/App.tsx src/apps/agents/index.ts && git commit -m "voice: global ring, tells and hold-to-talk layer"`
+- [x] **Step 2: Run** `npx vitest run src/core/voice/VoiceLayer.test.tsx src/core/hooks/useAppGestures.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement.** Before writing JSX, load the `unslop` skill (the repo's anti-slop audit) and apply it to the tell and the hold button. The tell is one line of text near the bottom of the disc in the kiosk's existing type and semantic tokens (`--ink`, `--surface-*`); the hold button sits in the lower centre, inside the inner gesture zone. No hex in this file. `z-index` above apps and below `AlertLayer`.
+- [x] **Step 4: Run** the tests and `./scripts/gates.sh`. Expected: green. In the dev kiosk at 1080 by 1080, start a session from the console on the Weather app and take a screenshot showing the ring over Weather; attach it to the agent log entry.
+- [x] **Step 5: Commit** `git add src/core/voice src/App.tsx src/apps/agents/index.ts && git commit -m "voice: global ring, tells and hold-to-talk layer"`
 
 ### Task 11: The Agents app talks
 
@@ -874,18 +874,18 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
 **Interfaces:**
 - Consumes: `useVoice`, `micStateFor`, `voiceCapable`, the device id source that `deviceHasAudio` callers use (grep `deviceHasAudio(`).
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - No interval is created by the app in any view (`vi.getTimerCount() === 0` after opening an agent with fake timers on).
   - In the avatar view for `main` on a voice-capable device, a tap on the portrait calls `toggle('main')`.
   - On a device that is not voice capable, the portrait is not a button and a tap does nothing.
   - Ring state: the store at `{status:'speaking', agentId:'main'}` gives the `main` view `speaking`; the `health` view gets `idle`.
   - Chat view: with no live turns for the agent, the canned conversation is shown; once the store has a turn `{agentId:'main', role:'user', text:'hello there', final:true}`, the chat shows `hello there` and none of the canned lines.
   - Inactive (`isActive: false`): the ring state is `idle` whatever the store says.
-- [ ] **Step 2: Run** `npx vitest run src/apps/agents`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Replace the mock effect and `micState` state with a selector over `useVoice`. The portrait becomes a button (accessible name `Talk to <name>` when off, `Stop talking to <name>` when live) only when voice capable. The status line under the avatar keeps its three words, written without the ellipsis character if `CPY` rules flag it. In the chat view, live turns render through the existing message bubbles (`from: 'user' | 'agent'`).
-- [ ] **Step 4: Run** the tests, `npm run build:index`, `./scripts/gates.sh` (regenerate `docs/health.md` with `npm run report` if stale). Expected: green.
+- [x] **Step 2: Run** `npx vitest run src/apps/agents`. Expected: FAIL.
+- [x] **Step 3: Implement.** Replace the mock effect and `micState` state with a selector over `useVoice`. The portrait becomes a button (accessible name `Talk to <name>` when off, `Stop talking to <name>` when live) only when voice capable. The status line under the avatar keeps its three words, written without the ellipsis character if `CPY` rules flag it. In the chat view, live turns render through the existing message bubbles (`from: 'user' | 'agent'`).
+- [x] **Step 4: Run** the tests, `npm run build:index`, `./scripts/gates.sh` (regenerate `docs/health.md` with `npm run report` if stale). Expected: green.
 - [ ] **Step 5: Verify in the dev kiosk** with the dev server and agent running: open Agents, open Lifey, swipe to the avatar view, tap the portrait, talk. The ring follows the real states and the chat view shows what was said. Screenshot for the agent log.
-- [ ] **Step 6: Commit** `git add src/apps/agents src/shared/app-capabilities.ts index docs/health.md && git commit -m "agents: the ring and chat follow a real voice session; mock cycle removed"`
+- [x] **Step 6: Commit** `git add src/apps/agents src/shared/app-capabilities.ts index docs/health.md && git commit -m "agents: the ring and chat follow a real voice session; mock cycle removed"`
 
 ### Task 12: The AI Face follows Lifey
 
@@ -898,15 +898,15 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
 **Interfaces:**
 - Produces: `activityFor(status: VoiceStatus, error: VoiceError | null): AvatarActivity`; `createMainAgentSource(voice: Pick<typeof useVoice, 'getState' | 'subscribe'>): AvatarStateSource`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `activityFor`: `('off', null) → 'idle'`, `('connecting', null) → 'starting'`, `('listening', null) → 'listening'`, `('thinking', null) → 'thinking'`, `('speaking', null) → 'answering'`; any status with error `'brain'`, `'unreachable'`, `'mic_blocked'`, `'not_configured'` or `'no_agent'` → `'error'`.
   - The source's `initial` reflects the store at creation with expression `'neutral'`; a store change calls the subscriber with the new activity; the returned unsubscribe stops calls.
   - `aiFaceAppSchema.parse({ source: 'main-agent' }).source === 'main-agent'`; `parse({})` is still `'demo'`.
   - `AiFaceApp` with `source: 'main-agent'` on a voice-capable device: a tap on the face calls `toggle('main')`. With `source: 'demo'` there is no tap target. On a device that is not voice capable there is none either.
-- [ ] **Step 2: Run** `npx vitest run src/apps/ai-face`. Expected: FAIL.
-- [ ] **Step 3: Implement.** The tap target is a transparent button the app owns, laid over the `AvatarFrame` iframe, present only for `main-agent` on a capable device (accessible name `Talk to Lifey`).
-- [ ] **Step 4:** `npm run snapshot:schemas` (expected: a minor change, written without asking for a version bump), `npm run analyze -- --write`, `npm run report`, `./scripts/gates.sh`. Expected: green.
-- [ ] **Step 5: Commit** `git add src/apps/ai-face src/shared docs && git commit -m "ai-face: main-agent source follows the live voice session"`
+- [x] **Step 2: Run** `npx vitest run src/apps/ai-face`. Expected: FAIL.
+- [x] **Step 3: Implement.** The tap target is a transparent button the app owns, laid over the `AvatarFrame` iframe, present only for `main-agent` on a capable device (accessible name `Talk to Lifey`).
+- [x] **Step 4:** `npm run snapshot:schemas` (expected: a minor change, written without asking for a version bump), `npm run analyze -- --write`, `npm run report`, `./scripts/gates.sh`. Expected: green.
+- [x] **Step 5: Commit** `git add src/apps/ai-face src/shared docs && git commit -m "ai-face: main-agent source follows the live voice session"`
 
 ### Task 13: Talk to Lifey from quick settings
 
@@ -914,11 +914,11 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
 - Modify: `src/core/components/QuickSettings.tsx`
 - Test: `src/core/components/QuickSettings.test.tsx` (create if absent, jsdom)
 
-- [ ] **Step 1: Write the failing tests:** on a voice-capable device the open sheet has a button named `Talk to Lifey`; pressing it calls `toggle('main')` and `hideSettings()`; while a session is live the same control reads `Stop listening`; on a device that is not voice capable the control is absent.
-- [ ] **Step 2: Run** the test. Expected: FAIL.
-- [ ] **Step 3: Implement** inside the sheet's existing rows and tokens (`--sheet-ink`, `--fill*`; the sheet stays dark in both palettes). Run the `unslop` skill before and after.
+- [x] **Step 1: Write the failing tests:** on a voice-capable device the open sheet has a button named `Talk to Lifey`; pressing it calls `toggle('main')` and `hideSettings()`; while a session is live the same control reads `Stop listening`; on a device that is not voice capable the control is absent.
+- [x] **Step 2: Run** the test. Expected: FAIL.
+- [x] **Step 3: Implement** inside the sheet's existing rows and tokens (`--sheet-ink`, `--fill*`; the sheet stays dark in both palettes). Run the `unslop` skill before and after.
 - [ ] **Step 4:** `./scripts/gates.sh`. Expected: green. In the dev kiosk: on the Weather app, open quick settings with a bottom-arc swipe, press the control, say "ten minute timer"; the Timer starts. Screenshot.
-- [ ] **Step 5: Commit** `git add src/core/components && git commit -m "quick settings: talk to Lifey from any screen"`
+- [x] **Step 5: Commit** `git add src/core/components && git commit -m "quick settings: talk to Lifey from any screen"`
 
 ---
 

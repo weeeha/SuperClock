@@ -30,7 +30,7 @@ export default function VoiceLayer({ store = useVoice }: { store?: typeof useVoi
       {error !== null && (
         <div
           role="status"
-          className="absolute bottom-[15%] left-1/2 max-w-[56%] -translate-x-1/2 rounded-full bg-[hsl(var(--surface-popover))] px-[3vmin] py-[1.4vmin] text-center text-[2.4vmin] leading-snug text-[hsl(var(--ink))]"
+          className="absolute bottom-[15%] left-1/2 w-max max-w-[64%] -translate-x-1/2 rounded-full bg-[hsl(var(--surface-popover))] px-[3vmin] py-[1.4vmin] text-center text-[2.4vmin] leading-snug text-[hsl(var(--ink))]"
         >
           {VOICE_TELLS[error]}
         </div>
@@ -39,7 +39,7 @@ export default function VoiceLayer({ store = useVoice }: { store?: typeof useVoi
         <button
           type="button"
           aria-label="Hold to talk"
-          className="absolute bottom-[24%] left-1/2 flex h-[15vmin] w-[15vmin] -translate-x-1/2 items-center justify-center rounded-full bg-[hsl(var(--brand))] text-[hsl(var(--brand-ink))] active:opacity-80"
+          className="absolute bottom-[27%] left-1/2 flex h-[15vmin] w-[15vmin] -translate-x-1/2 items-center justify-center rounded-full bg-[hsl(var(--brand))] text-[hsl(var(--brand-ink))] active:opacity-80"
           style={{ pointerEvents: 'auto', touchAction: 'none' }}
           onPointerDown={() => setHolding(true)}
           onPointerUp={() => setHolding(false)}

@@ -6,6 +6,34 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: Phases A to C built and unit-tested, waiting on the LiveKit install gate
+
+Task from the design session: execute `docs/superpowers/plans/2026-11-14-live-voice.md`. Tasks 1 to 4 and 6 to 13 are built as local commits (508fd38..HEAD). Task 5 (install `livekit-server`) is the first of the plan's four stops and has not been asked yet in this entry; every check that needs a running LiveKit server is open.
+
+**Built:**
+- `voice-agent/` (Python 3.12, uv, LiveKit Agents 1.8.12): `router.py` (the spoken-command router and the manifest reader), `brain.py` (OpenClaw model id, session key `superclock:<device>:<agent>`, gateway token read at start, history trim), `stack.py` (port of the spike's stack: whisper ears, Kokoro voice, OpenClaw brain), `clips.py`, `clock_agent.py`, `main.py`, `kokoro_tts.py` (copied from the spike). 78 pytest tests.
+- `src/shared/voice-commands.json` (the command manifest both sides test against), `src/shared/agent-ids.ts`.
+- `server/voice-token.ts`: `GET /api/voice/token`, an HS256 LiveKit join token signed with `node:crypto`, 503 when unconfigured, 400 for an unknown agent, `Cache-Control: no-store`. `.env.example` has the four new keys.
+- `src/core/voice/`: the store, the LiveKit transport (dynamic import, `livekit-client` 2.23.0), the clock command handlers, `VoiceLayer` (ring over every app, the five tells, Hold to talk), `useTap`. Timer and Todo own their handlers (`src/apps/timer/voice.ts`, `src/apps/todo/voice.ts`).
+- Agents app: the 4 s mock cycle is gone (and with it `ticks` in `app-capabilities.ts`); a tap on the portrait talks to that agent, the ring and chat follow the session. AI Face: new `main-agent` source (minor schema change, snapshot updated). Quick settings: a Talk to Lifey row.
+
+**Verified:** `./scripts/gates.sh` green (147 files, 1521 tests); `cd voice-agent && uv run pytest -q` green (78). In the dev kiosk (`localhost:5180`, 1080 by 1080): `/api/voice/token` answers 503 `voice_not_configured` with `no-store`; Weather, quick settings, Talk to Lifey, real click: the ring appears while connecting, then the session ends with "Voice is not set up on this clock"; the ring, the brain tell and the hold button drawn from the store over Weather (screens in `docs/drafts/live-voice/screens/`); with voice off the page has no layer, no ring and no home hold. Kokoro renders "Got it." in 0.30 s and 0.38 s on its thread. With ArtPC down (refused at 15:40), a text turn to Lifey ended in the brain-down path at 20.0 s with `superclock.voice.error=brain`.
+
+**Decisions taken (rulings, all in the plan's ledger):**
+- LiveKit Agents 1.8.12 runs preemptive generation before `on_user_turn_completed`, so the brain node refuses commands itself; otherwise "ten minute timer" would still reach Lifey.
+- The acknowledgment is yielded by the brain node as its own segment after 700 ms with no text (a `session.say` would queue behind the reply), and is filtered out of the transcript.
+- The brain is never retried by LiveKit (`max_retry=0`): a retry on a keyed OpenClaw session hands Lifey the same turn twice (seen in the text run).
+- `livekit-client` pinned to 2.23.0 (2026-10-16), not 2.24.1, which was published the morning of the install.
+- `end_session` ends the session 1.5 s after answering, so "Okay." is heard.
+- The voice layer is the first reader of `--ink`, `--surface-popover` and `--brand`; they left `UNCONSUMED_LEDGER`. They hold bare HSL triplets, so they are read as `hsl(var(...))`.
+- A click whose pointer moved more than 12 px does not start voice (`useTap`), on the portrait and the face.
+
+**Not verified:** any real conversation, the join token against a real `livekit-server` (claim layout untested until then), the agent's console mode (needs someone at the Mac's mic), every reply gap, the dev-kiosk timer by voice, fastclock (untouched), the LaunchAgents. Night palette of the tell not looked at.
+
+**Open:** the four gates in the plan (install LiveKit, edit `~/.openclaw/`, deploy to fastclock, LaunchAgents).
+
+---
+
 ## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: design doc and implementation plan written, for an Opus session to build
 
 Nick: "1: Yes, keep Lifey", then "wait I want you to plan and spec everything and then I will run it with opus".
