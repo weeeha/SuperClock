@@ -4,23 +4,58 @@
     {
       "name": "dev",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--host", "--port", "5180", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "--host",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
       "port": 5180,
       "autoPort": false
     },
     {
       "name": "dev-alt",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--host", "--port", "5181", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "--host",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
       "port": 5181,
       "autoPort": false
     },
     {
+      "name": "dev-voice",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--host",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180,
+      "autoPort": false,
+      "env": {
+        "LIVEKIT_URL": "ws://127.0.0.1:7880",
+        "LIVEKIT_API_KEY": "devkey",
+        "LIVEKIT_API_SECRET": "secret"
+      }
+    },
+    {
       "name": "prod",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start"],
+      "runtimeArgs": [
+        "run",
+        "start"
+      ],
       "port": 3050,
-      "env": { "PORT": "3050" }
+      "env": {
+        "PORT": "3050"
+      }
     }
   ]
 }

@@ -37,3 +37,9 @@ async def test_the_brain_is_never_retried(monkeypatch):
     monkeypatch.setattr(stack, "gateway_token", lambda: "t")
     s = stack.build_session("main", "superclock-fast")
     assert s.conn_options.llm_conn_options.max_retry == 0
+
+
+def test_interruption_never_uses_the_cloud_detector():
+    # Left on auto, LiveKit Agents 1.8.12 tries LiveKit's hosted adaptive
+    # interruption service (seen 2026-11-14); nothing of the clock's leaves the house.
+    assert stack.silence_policy()["interruption"]["mode"] == "vad"

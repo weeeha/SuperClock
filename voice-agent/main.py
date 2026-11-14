@@ -23,7 +23,20 @@ from stack import build_session, kokoro_engine
 log = logging.getLogger("superclock.voice")
 ERROR_ATTR = "superclock.voice.error"
 
-server = AgentServer()
+
+
+def clock_load(server: AgentServer) -> float:
+    """The worker's load as LiveKit sees it: its own jobs, not the whole Mac's CPU.
+
+    The default reports system CPU, which on the Mac Studio sits near 0.96
+    with everything else it runs, and the server then refused to dispatch
+    ("no servers available") the moment a session started. One clock talks
+    to this agent; a quarter per active job leaves room for four.
+    """
+    return min(len(server.active_jobs) * 0.25, 1.0)
+
+
+server = AgentServer(load_fnc=clock_load)
 
 
 @server.rtc_session()
@@ -37,7 +50,11 @@ async def entrypoint(ctx: JobContext) -> None:
             log.info("%s=%s (console)", ERROR_ATTR, value)
     else:
         await ctx.connect()
-        participant = await ctx.wait_for_participant()
+        try:
+            participant = await ctx.wait_for_participant()
+        except RuntimeError:
+            log.info("the clock left before the agent arrived")
+            return
         agent_id = participant.attributes.get("superclock.agent", "main")
         device_id = participant.attributes.get("superclock.device", "unknown")
         link = RoomLink(ctx.room, participant.identity)

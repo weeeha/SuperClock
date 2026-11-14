@@ -46,6 +46,9 @@ def silence_policy() -> TurnHandlingOptions:
             "min_delay": float(os.getenv("ENDPOINT_MIN_DELAY", "0.5")),
             "max_delay": float(os.getenv("ENDPOINT_MAX_DELAY", "3.0")),
         },
+        # VAD interruption, never "adaptive": left on auto, LiveKit Agents tries
+        # LiveKit's hosted interruption model, and nothing of the clock's leaves the house.
+        "interruption": {"mode": "vad"},
     }
 
 
