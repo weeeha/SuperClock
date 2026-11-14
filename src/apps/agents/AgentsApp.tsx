@@ -4,7 +4,10 @@ import { useNavigation } from '../../core/navigation';
 import { agentsAppSchema } from '../../shared/schemas/app.agents';
 import { mockAgentProvider, type Agent } from './provider';
 import { openAgent, backToList, onVerticalSwipe, type AgentsView } from './view-state';
-import { MIC_STATES, nextMicState, type MicState } from './mic-state';
+import type { MicState } from './mic-state';
+import { useDeviceConfig } from '../../core/device-config';
+import { voiceCapable } from '../../core/voice/capability';
+import { micStateFor, useVoice } from '../../core/voice/voice-store';
 import AgentListView from './AgentListView';
 import AgentChatView from './AgentChatView';
 import AgentAvatarView from './AgentAvatarView';
@@ -12,7 +15,6 @@ import AgentAvatarView from './AgentAvatarView';
 export default function AgentsApp({ isActive, config }: AppProps) {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [view, setView] = useState<AgentsView>({ kind: 'list' });
-  const [micState, setMicState] = useState<MicState>(MIC_STATES[0]);
   const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
 
   useEffect(() => {
@@ -43,15 +45,6 @@ export default function AgentsApp({ isActive, config }: AppProps) {
     };
   }, [isActive, view, setVerticalSwipeCallback]);
 
-  // Mock mic-state machine: cycles every 4s so all four ring states are
-  // reviewable (spec acceptance #4). Gated on isActive — background apps
-  // must not tick. Replaced by the real voice pipeline later.
-  useEffect(() => {
-    if (!isActive || view.kind === 'list') return;
-    const id = setInterval(() => setMicState((s) => nextMicState(s)), 4000);
-    return () => clearInterval(id);
-  }, [isActive, view.kind]);
-
   const visible = useMemo(() => {
     // Calendar pattern: the admin's config validated against app.agents, or
     // the schema defaults — never raw field reads (decision D4).
@@ -69,12 +62,23 @@ export default function AgentsApp({ isActive, config }: AppProps) {
     );
   }, [agents, config]);
 
-  // Backgrounded apps stay mounted (grid overlay only deactivates them) — hand
-  // the views the static 'idle' ring so no CSS animation runs while inactive.
-  const shownMicState: MicState = isActive ? micState : 'idle';
-
   const agent =
     view.kind === 'list' ? undefined : visible.find((a) => a.id === view.agentId);
+
+  // The ring and the chat follow the live voice session (src/core/voice), and
+  // only for the agent that session is with. Backgrounded apps stay mounted
+  // (the grid overlay only deactivates them), so an inactive app shows the
+  // static 'idle' ring and no CSS animation runs.
+  const voiceStatus = useVoice((s) => s.status);
+  const voiceAgentId = useVoice((s) => s.agentId);
+  const toggleVoice = useVoice((s) => s.toggle);
+  const turns = useVoice((s) => s.turns);
+  const canTalk = voiceCapable(useDeviceConfig()?.deviceId);
+  const withThisAgent = agent !== undefined && voiceAgentId === agent.id;
+  const shownMicState: MicState = isActive && withThisAgent ? micStateFor(voiceStatus) : 'idle';
+  const liveTurns = useMemo(() => turns.filter((t) => agent !== undefined && t.agentId === agent.id), [turns, agent]);
+  const onTalk = canTalk && agent !== undefined ? () => void toggleVoice(agent.id) : undefined;
+  const talking = withThisAgent && voiceStatus !== 'off';
 
   // Viewed agent vanished (disabled via config mid-view): snap back to the
   // list during render so the swipe effect re-runs and releases the vertical
@@ -93,9 +97,10 @@ export default function AgentsApp({ isActive, config }: AppProps) {
     <AgentChatView
       agent={agent}
       micState={shownMicState}
+      liveTurns={liveTurns}
       onBack={() => setView(backToList())}
     />
   ) : (
-    <AgentAvatarView agent={agent} micState={shownMicState} />
+    <AgentAvatarView agent={agent} micState={shownMicState} onTalk={onTalk} talking={talking} />
   );
 }
