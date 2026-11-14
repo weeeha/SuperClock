@@ -26,14 +26,11 @@ export interface AgentProvider {
   // sendMessage(agentId: string, text: string): Promise<void>;
 }
 
-// The real OpenClaw agent ids on the Mac Studio gateway.
-export const AGENT_IDS = [
-  'main', 'chat', 'health', 'selfhelp', 'builder', 'jobsearcher', 'gardener',
-  'artist', 'financeer', 'speaker', 'knowledge', 'design-business',
-  'dating-coach', 'filmmaker', 'lifeos',
-] as const;
+// The real OpenClaw agent ids live in src/shared/agent-ids.ts, shared with the
+// clock's server (the voice token route checks requests against them).
+import { AGENT_IDS, type AgentId } from '../../shared/agent-ids';
 
-export type AgentId = (typeof AGENT_IDS)[number];
+export { AGENT_IDS, type AgentId };
 
 const NAMES: Record<AgentId, string> = {
   main: 'Lifey', chat: 'MyAI', health: "Dr. O'Body", selfhelp: 'Selfhelp',
