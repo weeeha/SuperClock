@@ -6,6 +6,30 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: LiveKit installed, verified end to end on the Mac, Lifey's style fixed; fastclock and services still waiting
+
+Nick: "Yes, install it" (gate 1 of 4). `brew install livekit` put `livekit-server` 1.13.11 on the Mac Studio. It runs by hand, `--dev --bind 127.0.0.1` (the dev key pair is public, so not on the LAN), with `whisper-server` on 8891 and the agent; no service is installed.
+
+**Verified through a real LiveKit room:**
+- The join token signed by `server/voice-token.ts` with `node:crypto` is accepted by `livekit-server` ("join request validated"), so the claim layout is right.
+- `voice-agent/measure.py` (Task 5, rewritten to stand in for the clock in a real room: token from the kiosk route, Kokoro speech in real time, the `clock.*` RPCs answered) at Mac load about 12. Final run, agent in `start` mode, after the style change: first sound 2.12 s, Lifey's answer 2.24 s median (5.5, 2.2, 2.1), a command reaches the clock 0.79 s after speech ends and is confirmed aloud at 1.22 s, the agent is listening 2.4 s after the join. Earlier runs and their numbers are in `voice-agent/README.md`; JSON in `docs/drafts/live-voice/results/`.
+- The dev kiosk itself (the Browser pane blocks the mic, so pre-rendered speech went in through a patched `getUserMedia`; the store, transport, RPC handlers and Timer are the real ones): tap to `listening` 2.8 to 3.0 s in `start` mode (6.5 s in `dev`); "ten minute timer" started the Timer at 10:00 1.0 s after speech ended and switched to it; a question to Lifey got a real answer, and Lifey's chat in the Agents app showed the live turns; "that's all" ended the session; Talk to Lifey in quick settings on Weather, with a Timer running, answered "A timer is already running."; the session ended itself about 20 s after the last turn; afterwards no audio element, no home hold, and every one of the 14 kiosk sessions closed on the server. Screens: `docs/drafts/live-voice/screens/`.
+
+**Found and fixed:**
+- `livekit-server` refused to dispatch ("no servers available") while the worker reported the Mac's whole CPU (about 0.96) as its load; the worker now reports a quarter per active job (`main.py` `clock_load`). 3 of 3 failures before, none in 6 sessions after.
+- On auto, LiveKit Agents tried LiveKit's hosted adaptive-interruption service; interruption is pinned to VAD (`stack.silence_policy`).
+- The voice ring was missing on the Agents list (the layer gave way to the Agents app, whose list draws none); an app now claims the ring only while it draws it (`useRingOwner`).
+
+**Task 14 (Lifey's style), measured, no edit to `~/.openclaw/`:** the system line alone gave 0 of 5 short openers (the long markdown answers of the first runs); a bracketed prefix alone made OpenClaw answer the literal text "No response from OpenClaw." 4 of 5 times; both gave 4 of 5 short openers, median 3 sentences, no markdown. The agent now sends both (`clock_agent.brain_context`).
+
+**Gates:** `./scripts/gates.sh` green (147 files, 1523 tests); `cd voice-agent && uv run pytest -q` green (80). Final review was a self-review (no fresh reviewer: the task ruled out subagents).
+
+**Not verified:** a person speaking, echo on the clock's own speaker, talking over Lifey, anything on fastclock, the LaunchAgents, the night palette of the tell, Safari (not relevant to the kiosk).
+
+**Open for Nick (the remaining gates):** deploy to fastclock (Task 15: LiveKit on the LAN with a real key pair, three lines in `/etc/default/superclock`, the mic policy file, a deploy with `DEPLOY_ANYWAY=1`, test sounds); the three LaunchAgents (Task 16, only after this branch is merged to `main` and the main clone pulled; resident memory measured here: `livekit-server` 91 MB, `whisper-server` 50 MB plus the model it maps, the agent's main process 63 MB plus one job process per session). Left running on the Mac for now: `livekit-server`, `whisper-server`, the agent (`start` mode) and the dev kiosk on 5180, all from this worktree.
+
+---
+
 ## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: Phases A to C built and unit-tested, waiting on the LiveKit install gate
 
 Task from the design session: execute `docs/superpowers/plans/2026-11-14-live-voice.md`. Tasks 1 to 4 and 6 to 13 are built as local commits (508fd38..HEAD). Task 5 (install `livekit-server`) is the first of the plan's four stops and has not been asked yet in this entry; every check that needs a running LiveKit server is open.
