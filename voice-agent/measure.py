@@ -174,7 +174,12 @@ async def run(token_url: str, agent: str) -> dict:
 
     # wait for the agent to say it is listening
     t0 = time.perf_counter()
-    while not any(s in ("listening", "idle") for _, s in clock.states) and time.perf_counter() - t0 < 20:
+    def agent_ready() -> bool:
+        # an agent from a warm process arrives already listening: no change event
+        now = [p.attributes.get("lk.agent.state") for p in room.remote_participants.values()]
+        return any(s in ("listening", "idle") for s in now) or any(s in ("listening", "idle") for _, s in clock.states)
+
+    while not agent_ready() and time.perf_counter() - t0 < 20:
         await silence(source, 0.2)
     joined_s = time.perf_counter() - t0
     print(f"agent listening after {joined_s:.1f} s")

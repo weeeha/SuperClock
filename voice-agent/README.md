@@ -70,11 +70,19 @@ speech into the room, the `clock.*` RPCs answered and timed. Results in
 | Command reaches the clock (median of 2) | 0.90 s | 0.91 s | |
 | Command confirmed aloud (median of 2) | 1.40 s | 1.42 s | 2 s |
 
+A third run with the agent in `start` mode (warm processes, how the LaunchAgent
+should run it): first sound 2.16 s, Lifey 9.97 s (15.5, 4.0, 10.0), command to
+the clock 0.81 s, confirmed aloud 1.31 s. From the dev kiosk, a tap to
+`listening` took 2.8, 2.8 and 3.0 s in `start` mode against 6.5 s in `dev` mode
+(the agent's 8 s join limit is the kiosk's tell threshold).
+
 Lifey's answers are long and use markdown lists (filtered out before the voice);
 her style is Task 14 of the plan. Her per-turn times were 15.9, 7.2, 21.4 s in run
 1 and 12.4, 4.6, 2.2 s in run 2.
 
 ## Not verified
 
-A person talking (the Browser pane blocks the mic), echo on the clock's own
+A person talking: the Browser pane blocks the mic, so the dev kiosk was driven
+with pre-rendered speech through a patched `getUserMedia` (real store,
+transport, RPC handlers and Timer). Echo on the clock's own
 speaker, fastclock, the LaunchAgents, interruption by talking over her.
