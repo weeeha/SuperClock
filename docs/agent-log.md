@@ -6,6 +6,53 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: design doc and implementation plan written, for an Opus session to build
+
+Nick: "1: Yes, keep Lifey", then "wait I want you to plan and spec everything and then I will run it with opus".
+
+**Written, uncommitted:**
+- `docs/superpowers/specs/2026-11-14-live-voice-design.md`: the design. Read by one fresh reviewer (Sonnet); its seven questions were settled from the code or as build calls and folded in.
+- `docs/superpowers/plans/2026-11-14-live-voice.md`: 17 tasks in four phases (the Python agent on the Mac, the token route, the kiosk, tune and ship), tests first, with four points where the builder stops and asks Nick (install `livekit-server`, edit anything under `~/.openclaw/`, deploy to fastclock, install LaunchAgents).
+
+**Two more measurements, which changed the design** (same script folder, plus two throwaway probes that are not kept):
+- Asked "Set a timer for ten minutes" with a caller-supplied `start_timer` tool, Lifey ignored the tool and called her own `cron.add`, which failed validation over and over for 179 s until the caller hung up (gateway log; no cron job was created). So clock commands do not go to Lifey: a pattern router in the voice agent catches them first. This reverses part of Nick's "Lifey as the only brain" choice for commands only, is stated at the top of the design (section 3) and is his to overturn.
+- OpenClaw session keys: with a key (`user`) and only the new message sent, whole replies took 1.1 s and she remembered the earlier turn; without a key and with caller-carried history, 2.0 to 2.4 s. The first call after a pause took 33.8 s (59.5 s earlier). The design uses the key `superclock:<deviceId>:<agentId>`.
+
+**Decisions taken in the design (mine, flagged there):** commands bypass Lifey; self-hosted `livekit-server` on the Mac Studio; the clock's server signs the join token with `node:crypto` (no new server dependency); `livekit-client` in the kiosk behind a dynamic import; entry points are a tap in the Agents app, a tap on the AI Face, and a quick-settings row (no new gesture); fastclock only; `hold` activation as the fallback if the clock hears itself; `lifeos` has no OpenClaw agent and gets a tell.
+
+**Left on the Mac from testing:** OpenClaw's endpoint stays on; Lifey has sessions `superclock-voice-spike` and `superclock-voice-spike-2` and a handful of unkeyed ones from the probes.
+
+**Not done:** no product code, no dependency, no install, nothing on any clock. The echo test and every on-glass check are in the plan (Task 15).
+
+---
+
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice brainstorm: scope chosen, Lifey timed through OpenClaw, nothing built
+
+Nick: "we worked in recent sessions on live voice, and we worked with livekit, let's think how can we apply that for superclock", then "1 and 2" (talk to Lifey, and voice commands for the clock), then "A: Lifey as the brain".
+
+**Prior work found, outside this repo:** the LiveKit Agents spike in `~/ClaudeCode Projects/Interview Simulator`, branch `spike/livekit-local-voice`, folder `agent/` (whisper on the Mac, Gemma on ArtPC, Kokoro in-process, 2.01 s median reply gap, console mode only, no LiveKit server and no browser client), and the hand-written gateway in `~/ClaudeCode Projects/AI Speaker`. This repo has no LiveKit code.
+
+**Direction (decided by Nick):** one voice agent on the Mac Studio with the real Lifey (OpenClaw agent `main`) as its brain through OpenClaw's OpenAI-style endpoint; clock commands are tools the voice agent attaches to each request and runs on the kiosk. Proposed and not yet confirmed: self-hosted `livekit-server` on the Mac Studio (not installed), `livekit-client` in the kiosk core, tap to start a session, fastclock first, no wake word in the first version.
+
+**Changed outside the repo:** `gateway.http.endpoints.chatCompletions.enabled` set to `true` in `~/.openclaw/openclaw.json` with `openclaw config set` (applied without a restart; backup `~/.openclaw/openclaw.json.bak-before-voice-spike-2026-11-14`). The gateway stays on loopback with token auth. `/v1/models` answers 200 and lists `openclaw/main`. Lifey now has a session `superclock-voice-spike` holding about 15 test turns.
+
+**Measured** (`docs/drafts/live-voice/measure_brain.py`, results in `docs/drafts/live-voice/results/`, Mac load 12 to 17, five short questions per target, streaming, time from request to the end of the first sentence):
+
+| Run | Bare Gemma on ArtPC | Lifey through OpenClaw |
+|---|---|---|
+| Each target back to back (warm) | first word 0.11 s, first sentence 0.59 s | first word 1.13 s, first sentence 2.21 s |
+| Targets alternating (ArtPC's one slot loses the other's cached prompt each call) | 0.37 s, 0.86 s | 1.45 s, 4.32 s |
+
+One Lifey turn, the first of the new session, took 59.5 s to its first word; the first turn of the next run took 1.5 s. Lifey ignored the "short spoken sentences, no markdown" system line (bold text, replies of 5 to 16 s). No end-to-end reply gap was measured: adding the warm 1.6 s difference to the spike's 2.01 s gives an estimate near 3.6 s, against the spike's 2.5 s target.
+
+**fastclock audio, read only over SSH:** the Fusion HAT card is present for playback and capture, the speaker amp reads `1`, Chromium 147 runs with `--autoplay-policy=no-user-gesture-required`, there is no `pactl`. Whether the HAT is Chromium's default input and output is unknown.
+
+**Not done:** the echo test (does the clock hear itself); it needs the LiveKit client playing a reply through Chromium, so it belongs to the first build step. No design doc yet, no dependency added, no product code. `docs/drafts/live-voice/` is uncommitted.
+
+**Open for Nick:** whether about 3 s with the real Lifey is acceptable (with an instant spoken acknowledgment and a voice instruction for Lifey), or whether commands should go to a fast bare model.
+
+---
+
 ## 2026-11-01 · branch claude/review-status-3b48fc · "the clock is stuck": a black panel, then a boot wedge with the pinned playlist; both fixed, deployed d56e048
 
 Nick: "the clock are stuck", then "it's always car, can't swipe to switch a watchface".
