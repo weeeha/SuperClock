@@ -2,6 +2,7 @@ import type { Agent } from './provider';
 import AgentPortrait from './AgentPortrait';
 import StateRing from './StateRing';
 import { MIC_STATUS, type MicState } from './mic-state';
+import { useTap } from '../../core/voice/tap';
 
 // Deliberately self-contained (agent + micState in, nothing else) so it can
 // later mount as a playlist "presence" face — parked direction C in the spec.
@@ -18,6 +19,7 @@ export default function AgentAvatarView({
   onTalk?: () => void;
   talking?: boolean;
 }) {
+  const tap = useTap(() => onTalk?.());
   const portrait = <AgentPortrait name={agent.name} src={agent.portrait} size={520} />;
   return (
     <div className="relative w-full h-full bg-(--face-bg) text-(--face-ink) flex flex-col items-center justify-center">
@@ -25,7 +27,7 @@ export default function AgentAvatarView({
       {onTalk ? (
         <button
           type="button"
-          onClick={onTalk}
+          {...tap}
           aria-label={talking ? `Stop talking to ${agent.name}` : `Talk to ${agent.name}`}
           className="rounded-full active:opacity-80"
         >
