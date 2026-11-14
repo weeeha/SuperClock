@@ -26,7 +26,7 @@ function ringState(container: HTMLElement) {
 beforeEach(() => {
   config = { deviceId: 'superclock-fast' };
   toggle.mockClear();
-  useVoice.setState({ status: 'off', agentId: null, error: null, turns: [], toggle });
+  useVoice.setState({ status: 'off', agentId: null, error: null, turns: [], toggle, ringOwner: null });
   useNavigation.setState({ verticalSwipeCallback: null });
 });
 afterEach(() => {
@@ -85,5 +85,17 @@ describe('AgentsApp and live voice', () => {
     const { container, rerender } = await open('Lifey', 'avatar');
     rerender(<AgentsApp isActive={false} />);
     expect(ringState(container)).toBe('idle');
+  });
+
+  it('claims the ring only while it draws it for the live agent', async () => {
+    useVoice.setState({ status: 'listening', agentId: 'main' });
+    const r = render(<AgentsApp isActive />);
+    await act(async () => {});
+    expect(useVoice.getState().ringOwner).toBeNull(); // the list draws no ring
+    fireEvent.click(screen.getByText('Lifey'));
+    await act(async () => {});
+    expect(useVoice.getState().ringOwner).toBe('agents');
+    r.unmount();
+    expect(useVoice.getState().ringOwner).toBeNull();
   });
 });

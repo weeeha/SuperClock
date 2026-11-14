@@ -8,6 +8,7 @@ import type { MicState } from './mic-state';
 import { useDeviceConfig } from '../../core/device-config';
 import { voiceCapable } from '../../core/voice/capability';
 import { micStateFor, useVoice } from '../../core/voice/voice-store';
+import { useRingOwner } from '../../core/voice/useRingOwner';
 import AgentListView from './AgentListView';
 import AgentChatView from './AgentChatView';
 import AgentAvatarView from './AgentAvatarView';
@@ -79,6 +80,8 @@ export default function AgentsApp({ isActive, config }: AppProps) {
   const liveTurns = useMemo(() => turns.filter((t) => agent !== undefined && t.agentId === agent.id), [turns, agent]);
   const onTalk = canTalk && agent !== undefined ? () => void toggleVoice(agent.id) : undefined;
   const talking = withThisAgent && voiceStatus !== 'off';
+  // The chat and avatar views draw the ring for the live agent; the list draws none.
+  useRingOwner('agents', isActive && talking && view.kind !== 'list');
 
   // Viewed agent vanished (disabled via config mid-view): snap back to the
   // list during render so the swipe effect re-runs and releases the vertical

@@ -1,5 +1,4 @@
 import { Mic } from 'lucide-react';
-import { useNavigation } from '../navigation';
 import { useHomeHold } from '../hooks/useHomeHold';
 import { getVoiceRing } from './ring';
 import { micStateFor, useVoice } from './voice-store';
@@ -15,14 +14,15 @@ export default function VoiceLayer({ store = useVoice }: { store?: typeof useVoi
   const error = store((s) => s.error);
   const activation = store((s) => s.activation);
   const setHolding = store((s) => s.setHolding);
-  const activeAppId = useNavigation((s) => s.activeAppId);
+  const ringOwner = store((s) => s.ringOwner);
   const live = status !== 'off';
   useHomeHold('voice', live);
 
   if (!live && error === null) return null;
   const Ring = getVoiceRing();
-  // The Agents app draws its own ring around the portrait it is talking to.
-  const showRing = live && Ring !== null && activeAppId !== 'agents';
+  // An app drawing the ring itself has claimed it (useRingOwner); anywhere
+  // else, the Agents list included, the layer draws it.
+  const showRing = live && Ring !== null && ringOwner === null;
 
   return (
     <div className="fixed inset-0 z-[9200]" style={{ pointerEvents: 'none' }}>

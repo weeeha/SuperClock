@@ -44,6 +44,10 @@ export interface VoiceState {
   activation: Activation;
   holding: boolean;
   turns: VoiceTurn[];
+  /** An app that draws the voice ring itself right now (the Agents app's
+   *  portrait views); the layer's own ring yields to it, and only to it. */
+  ringOwner: string | null;
+  setRingOwner(owner: string | null): void;
   start(agentId: string): Promise<void>;
   stop(): Promise<void>;
   toggle(agentId: string): Promise<void>;
@@ -190,6 +194,8 @@ export function createVoiceStore(deps: VoiceDeps): UseBoundStore<StoreApi<VoiceS
       activation: 'open',
       holding: false,
       turns: [],
+      ringOwner: null,
+      setRingOwner: (owner: string | null) => set({ ringOwner: owner }),
       start,
       stop: () => end(null),
       toggle: async (agentId: string) => {

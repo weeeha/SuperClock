@@ -53,12 +53,22 @@ describe('VoiceLayer', () => {
     expect(screen.getByTestId('ring').dataset.state).toBe('thinking');
   });
 
-  it('leaves the ring to the Agents app, which draws its own', () => {
+  it('leaves the ring to an app that claims it, and only then', () => {
     const { store } = makeStore();
-    store.setState({ status: 'listening' });
+    store.setState({ status: 'listening', ringOwner: 'agents' });
     useNavigation.setState({ activeAppId: 'agents' });
     render(<VoiceLayer store={store} />);
     expect(screen.queryByTestId('ring')).toBeNull();
+    act(() => store.setState({ ringOwner: null }));
+    expect(screen.getByTestId('ring').dataset.state).toBe('listening');
+  });
+
+  it('draws the ring on the Agents list, which has none of its own', () => {
+    const { store } = makeStore();
+    store.setState({ status: 'listening', ringOwner: null });
+    useNavigation.setState({ activeAppId: 'agents' });
+    render(<VoiceLayer store={store} />);
+    expect(screen.getByTestId('ring')).toBeTruthy();
   });
 
   it('tells each error in plain words', () => {
