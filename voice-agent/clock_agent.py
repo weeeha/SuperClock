@@ -114,8 +114,13 @@ def brain_context(chat_ctx: llm.ChatContext, router_ids: set[str], instructions:
     ]
     out = llm.ChatContext.empty()
     out.add_message(role="system", content=instructions)
-    for t in trim_for_brain(turns, router_ids):
-        out.add_message(role=t.role, content=t.text, id=t.id)
+    unseen = trim_for_brain(turns, router_ids)
+    last_user = max((i for i, t in enumerate(unseen) if t.role == "user"), default=-1)
+    for i, t in enumerate(unseen):
+        # The style rides on the newest user line as well as the system line:
+        # measured 2026-11-14 (plan Task 14), Lifey keeps to it only with both.
+        text = f"[{instructions}] {t.text}" if i == last_user else t.text
+        out.add_message(role=t.role, content=text, id=t.id)
     return out
 
 

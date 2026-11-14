@@ -10,6 +10,7 @@ sentence. A voice that does not stream cannot start before the first sentence en
 so that second number is the one a person at the clock would feel.
 
     python3 docs/drafts/live-voice/measure_brain.py
+    python3 docs/drafts/live-voice/measure_brain.py --style   # plan Task 14: how to tell Lifey she is spoken
 
 Reads the gateway token from ~/.openclaw/openclaw.json and never prints it.
 All Lifey turns share one OpenClaw session, `superclock-voice-spike`.
@@ -67,6 +68,8 @@ TARGETS = {
 }
 
 
+TARGETS_ALL = dict(TARGETS)
+
 # ArtPC's llama-server has one slot, so alternating targets evicts the other's cached
 # prompt on every call. ONLY=lifey (or ONLY=bare) runs one target back to back, which
 # is the warm case: nothing else used the model between two turns of a conversation.
@@ -74,13 +77,14 @@ if os.getenv("ONLY"):
     TARGETS = {os.environ["ONLY"]: TARGETS[os.environ["ONLY"]]}
 
 
-def ask(target: dict, question: str, timeout: float = 180.0) -> dict:
+def ask(target: dict, question: str, timeout: float = 180.0, messages: list[dict] | None = None) -> dict:
     u = urlparse(target["url"])
     body = json.dumps(
         {
             "model": target["model"],
             "stream": True,
-            "messages": [
+            "messages": messages
+            or [
                 {"role": "system", "content": target["system"]},
                 {"role": "user", "content": question},
             ],
@@ -138,6 +142,7 @@ def ask(target: dict, question: str, timeout: float = 180.0) -> dict:
         "chars": len(text),
         "tool_call_chunks": tool_calls,
         "reply": text.strip()[:240],
+        "full": text.strip(),
     }
     if error:
         out["error"] = error
@@ -185,5 +190,68 @@ def main() -> None:
     print(f"\nwrote {out}")
 
 
+# ---- plan Task 14: three ways to tell Lifey she is being spoken
+
+# Same text as voice-agent/stack.py SPOKEN_STYLE.
+VOICE_STYLE = (
+    "This is a spoken conversation through a small desk clock. "
+    "Answer in short spoken sentences, two or three at most. "
+    "Start with a very short first sentence. No markdown, no lists, no emoji."
+)
+MARKDOWN = re.compile(r"\*\*|__|^\s*[-*+]\s|^\s*\d+[.)]\s|^#|`", re.M)
+
+
+def score(text: str) -> dict:
+    sentences = [x for x in re.split(r"(?<=[.!?])\s+", text.strip()) if x.strip()]
+    first = sentences[0] if sentences else ""
+    return {
+        "first_sentence_words": len(first.split()),
+        "sentences": len(sentences),
+        "markdown": bool(MARKDOWN.search(text)),
+    }
+
+
+def style_main() -> None:
+    load = os.getloadavg()[0]
+    lifey = dict(TARGETS_ALL["lifey"])
+    stamp = datetime.now().strftime("%H%M%S")
+    variants = {
+        "system": lambda q: [{"role": "system", "content": VOICE_STYLE}, {"role": "user", "content": q}],
+        "prefix": lambda q: [{"role": "user", "content": f"[{VOICE_STYLE}] {q}"}],
+        "both": lambda q: [{"role": "system", "content": VOICE_STYLE}, {"role": "user", "content": f"[{VOICE_STYLE}] {q}"}],
+    }
+    print(f"Mac load {load:.1f}; {len(QUESTIONS)} questions per variant\n", flush=True)
+    results: dict[str, list[dict]] = {}
+    for name, build in variants.items():
+        target = {**lifey, "extra": {"user": f"superclock-voice-style-{name}-{stamp}"}}
+        rows = []
+        for q in QUESTIONS:
+            row = ask(target, q, messages=build(q))
+            row.update(score(row.get("full", "")), question=q)
+            rows.append(row)
+            print(f"{name:6} {row.get('first_sentence_s') or 0:5.2f} s  words1={row['first_sentence_words']:2} "
+                  f"sent={row['sentences']:2} md={row['markdown']!s:5} | {row.get('reply', row.get('error', ''))[:80]}", flush=True)
+        results[name] = rows
+    summary = {}
+    for name, rows in results.items():
+        ok = [r for r in rows if r.get("full")]
+        summary[name] = {
+            "answered": len(ok),
+            "median_first_sentence_s": median(ok, "first_sentence_s"),
+            "short_opener_share": f"{sum(1 for r in ok if r['first_sentence_words'] <= 4)}/{len(rows)}",
+            "median_sentences": statistics.median([r["sentences"] for r in ok]) if ok else None,
+            "markdown_replies": sum(1 for r in ok if r["markdown"]),
+        }
+    print("\n" + json.dumps(summary, indent=2))
+    out = Path(__file__).parent / "results" / f"{datetime.now():%Y-%m-%d-%H%M%S}-style.json"
+    for rows in results.values():
+        for r in rows:
+            r.pop("full", None)
+    out.write_text(json.dumps({"load_start": load, "load_end": os.getloadavg()[0], "summary": summary, "turns": results}, indent=2))
+    print(f"\nwrote {out}")
+
+
 if __name__ == "__main__":
+    if "--style" in sys.argv:
+        sys.exit(style_main())
     sys.exit(main())

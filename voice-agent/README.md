@@ -76,9 +76,19 @@ the clock 0.81 s, confirmed aloud 1.31 s. From the dev kiosk, a tap to
 `listening` took 2.8, 2.8 and 3.0 s in `start` mode against 6.5 s in `dev` mode
 (the agent's 8 s join limit is the kiosk's tell threshold).
 
-Lifey's answers are long and use markdown lists (filtered out before the voice);
-her style is Task 14 of the plan. Her per-turn times were 15.9, 7.2, 21.4 s in run
-1 and 12.4, 4.6, 2.2 s in run 2.
+**After the style change (plan Task 14), `start` mode:** first sound 2.12 s,
+Lifey's answer 2.24 s (5.5, 2.2, 2.1), command to the clock 0.79 s, confirmed
+aloud 1.22 s, agent listening 2.4 s after the join. Lifey now answers in two or
+three plain sentences.
+
+The style is sent both as the system line and as a bracketed prefix on the newest
+user line (`clock_agent.brain_context`). Measured with
+`docs/drafts/live-voice/measure_brain.py --style`, five questions each: system line
+alone 0 of 5 short openers (the first two runs above, long markdown answers);
+prefix alone, OpenClaw answered the literal text "No response from OpenClaw." 4
+of 5 times; both, 4 of 5 short openers, median 3 sentences, no markdown, first
+sentence 3.0 s median. Lifey's own workspace under `~/.openclaw/` is untouched. Before the style change her per-turn
+times were 15.9, 7.2, 21.4 s in run 1 and 12.4, 4.6, 2.2 s in run 2.
 
 ## Not verified
 

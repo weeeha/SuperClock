@@ -930,13 +930,13 @@ await room.localParticipant.setMicrophoneEnabled(true);   // NotAllowedError →
 - Modify: `docs/drafts/live-voice/measure_brain.py` (a `--style` option)
 - Create: `docs/drafts/live-voice/results/<stamp>-style.json`
 
-- [ ] **Step 1:** Extend `measure_brain.py` to score each Lifey reply: words in the first sentence, number of sentences, whether it contains markdown. Run three variants, five questions each, keyed session `superclock-voice-style-<variant>`:
+- [x] **Step 1:** Extend `measure_brain.py` to score each Lifey reply: words in the first sentence, number of sentences, whether it contains markdown. Run three variants, five questions each, keyed session `superclock-voice-style-<variant>`:
   - `system`: the current system line (`stack.SPOKEN_STYLE`).
   - `prefix`: the same text prepended to the user message in brackets.
   - `both`.
-- [ ] **Step 2:** Report a table: median first-sentence time, share of replies whose first sentence is four words or fewer, median sentence count, markdown count. Pick the variant that reaches at least four of five short openers and at most three sentences median; set it in `stack.py` and `clock_agent.py`.
+- [x] **Step 2:** Report a table: median first-sentence time, share of replies whose first sentence is four words or fewer, median sentence count, markdown count. Pick the variant that reaches at least four of five short openers and at most three sentences median; set it in `stack.py` and `clock_agent.py`.
 - [ ] **Step 3:** If no variant reaches that, **stop and ask Nick**: the remaining option is a voice instruction inside Lifey's own workspace under `~/.openclaw/`, which is his agent's identity and is not edited without his yes. Show him the table and the exact text proposed.
-- [ ] **Step 4: Commit** the script, the results and any change to the agent.
+- [x] **Step 4: Commit** the script, the results and any change to the agent.
 
 ### Task 15: fastclock
 

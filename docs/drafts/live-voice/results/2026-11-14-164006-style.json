@@ -1,0 +1,215 @@
+{
+  "load_start": 22.91650390625,
+  "load_end": 19.24609375,
+  "summary": {
+    "system": {
+      "answered": 5,
+      "median_first_sentence_s": 4.24,
+      "short_opener_share": "0/5",
+      "median_sentences": 2,
+      "markdown_replies": 0
+    },
+    "prefix": {
+      "answered": 5,
+      "median_first_sentence_s": 11.88,
+      "short_opener_share": "4/5",
+      "median_sentences": 1,
+      "markdown_replies": 0
+    },
+    "both": {
+      "answered": 5,
+      "median_first_sentence_s": 3.01,
+      "short_opener_share": "4/5",
+      "median_sentences": 3,
+      "markdown_replies": 0
+    }
+  },
+  "turns": {
+    "system": [
+      {
+        "first_word_s": 6.979036250006175,
+        "first_sentence_s": 6.979036250006175,
+        "total_s": 7.732092209014809,
+        "chars": 53,
+        "tool_call_chunks": 0,
+        "reply": "Not bad, thanks for asking. How can I help you today?",
+        "first_sentence_words": 5,
+        "sentences": 2,
+        "markdown": false,
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 3.807704167003976,
+        "first_sentence_s": 3.807704167003976,
+        "total_s": 3.8807857499923557,
+        "chars": 188,
+        "tool_call_chunks": 0,
+        "reply": "A slow morning often benefits from low-pressure activities. Maybe try a short walk outside, listening to a podcast, or just sitting quietly with a cup of coffee before checking your phone.",
+        "first_sentence_words": 8,
+        "sentences": 2,
+        "markdown": false,
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 4.2398594170226716,
+        "first_sentence_s": 4.2398594170226716,
+        "total_s": 4.349724209023407,
+        "chars": 117,
+        "tool_call_chunks": 0,
+        "reply": "Since it's Saturday, how about homemade tacos? They are easy to customize with whatever ingredients you have on hand.",
+        "first_sentence_words": 7,
+        "sentences": 2,
+        "markdown": false,
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 3.48175999999512,
+        "first_sentence_s": 3.48175999999512,
+        "total_s": 3.546501459000865,
+        "chars": 110,
+        "tool_call_chunks": 0,
+        "reply": "Sleep is crucial because it allows your brain to consolidate memories, process emotions, and repair your body.",
+        "first_sentence_words": 17,
+        "sentences": 1,
+        "markdown": false,
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 4.1162735420221,
+        "first_sentence_s": 4.368236750015058,
+        "total_s": 4.8674957920156885,
+        "chars": 157,
+        "tool_call_chunks": 0,
+        "reply": "I don't have specific tasks or goals for this afternoon recorded. Would you like me to check your calendar or look into any projects you might be working on?",
+        "first_sentence_words": 11,
+        "sentences": 2,
+        "markdown": false,
+        "question": "What should I focus on this afternoon?"
+      }
+    ],
+    "prefix": [
+      {
+        "first_word_s": 18.577061249990948,
+        "first_sentence_s": 18.577061249990948,
+        "total_s": 18.577080832998035,
+        "chars": 26,
+        "tool_call_chunks": 0,
+        "reply": "No response from OpenClaw.",
+        "first_sentence_words": 4,
+        "sentences": 1,
+        "markdown": false,
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 14.077466750022722,
+        "first_sentence_s": 14.077466750022722,
+        "total_s": 14.07751158400788,
+        "chars": 26,
+        "tool_call_chunks": 0,
+        "reply": "No response from OpenClaw.",
+        "first_sentence_words": 4,
+        "sentences": 1,
+        "markdown": false,
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 11.87524416699307,
+        "first_sentence_s": 11.87524416699307,
+        "total_s": 11.87536112498492,
+        "chars": 26,
+        "tool_call_chunks": 0,
+        "reply": "No response from OpenClaw.",
+        "first_sentence_words": 4,
+        "sentences": 1,
+        "markdown": false,
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 11.568074915994657,
+        "first_sentence_s": 11.568074915994657,
+        "total_s": 11.678038999991259,
+        "chars": 55,
+        "tool_call_chunks": 0,
+        "reply": "Is there anything else I can assist you with right now?",
+        "first_sentence_words": 11,
+        "sentences": 1,
+        "markdown": false,
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 11.531420832994627,
+        "first_sentence_s": 11.531420832994627,
+        "total_s": 11.531471249996684,
+        "chars": 26,
+        "tool_call_chunks": 0,
+        "reply": "No response from OpenClaw.",
+        "first_sentence_words": 4,
+        "sentences": 1,
+        "markdown": false,
+        "question": "What should I focus on this afternoon?"
+      }
+    ],
+    "both": [
+      {
+        "first_word_s": 7.157298165984685,
+        "first_sentence_s": 7.157298165984685,
+        "total_s": 7.231880040984834,
+        "chars": 50,
+        "tool_call_chunks": 0,
+        "reply": "Hey Nick. Everything is going well. How about you?",
+        "first_sentence_words": 2,
+        "sentences": 3,
+        "markdown": false,
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 2.6921582920185756,
+        "first_sentence_s": 2.6921582920185756,
+        "total_s": 2.77568095800234,
+        "chars": 154,
+        "tool_call_chunks": 0,
+        "reply": "A slow morning is great. Try starting with a cup of coffee or tea and reading something relaxing. Or maybe just take a few minutes to stretch and breathe.",
+        "first_sentence_words": 5,
+        "sentences": 3,
+        "markdown": false,
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 2.9981341249949764,
+        "first_sentence_s": 2.9981341249949764,
+        "total_s": 3.084962208988145,
+        "chars": 123,
+        "tool_call_chunks": 0,
+        "reply": "I have an idea. How about making a simple pasta dish with some fresh tomato sauce? It is usually quick and easy to prepare.",
+        "first_sentence_words": 4,
+        "sentences": 3,
+        "markdown": false,
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 3.013795625010971,
+        "first_sentence_s": 3.013795625010971,
+        "total_s": 3.1171868329984136,
+        "chars": 111,
+        "tool_call_chunks": 0,
+        "reply": "Sleep is very important. It allows your body and brain to rest and repair, which keeps you healthy and focused.",
+        "first_sentence_words": 4,
+        "sentences": 2,
+        "markdown": false,
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 21.357089833007194,
+        "first_sentence_s": 21.435462624998763,
+        "total_s": 23.109201458020834,
+        "chars": 218,
+        "tool_call_chunks": 0,
+        "reply": "I found some notes. You have two main projects, Client A and Client B, that need attention. You should focus on finalizing the invoice draft for Client A. You also have the project delivery for Client B coming up soon.",
+        "first_sentence_words": 4,
+        "sentences": 4,
+        "markdown": false,
+        "question": "What should I focus on this afternoon?"
+      }
+    ]
+  }
+}

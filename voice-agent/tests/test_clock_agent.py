@@ -81,8 +81,18 @@ def test_the_brain_sees_instructions_and_only_what_it_has_not_seen():
         ("system", "spoken style"),
         ("user", "ten minute timer"),
         ("assistant", "Ten minutes, starting now."),
-        ("user", "what should I cook?"),
+        ("user", "[spoken style] what should I cook?"),
     ]
+
+
+def test_the_style_rides_on_the_newest_user_line_only():
+    # Plan Task 14 (2026-11-14, docs/drafts/live-voice/results/*-style.json): Lifey
+    # follows the style only when it is both the system line and a bracketed
+    # prefix on the message; the system line alone gave 0 of 5 short openers.
+    ctx = llm.ChatContext.empty()
+    ctx.add_message(role="user", content="hi", id="1")
+    out = brain_context(ctx, router_ids=set(), instructions="be brief")
+    assert [m.text_content for m in out.items] == ["be brief", "[be brief] hi"]
 
 
 # ---- the brain node, driven with a fake brain in place of OpenClaw
