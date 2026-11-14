@@ -15,7 +15,7 @@ import os
 import re
 
 import httpx
-from livekit.agents import AgentSession, tokenize, tts
+from livekit.agents import APIConnectOptions, AgentSession, SessionConnectOptions, tokenize, tts
 from livekit.agents.voice.turn import TurnHandlingOptions
 from livekit.plugins import openai, silero
 
@@ -130,13 +130,23 @@ def build_ears() -> openai.STT:
     return openai.STT(model=STT_MODEL, base_url=STT_URL, api_key="local", language="en")
 
 
-def build_session(agent_id: str, device_id: str) -> AgentSession:
+# The brain is never retried: with a session key a retry hands Lifey the same
+# turn twice. Its per-read timeout is long because OpenClaw holds the stream
+# open, silent, while ArtPC wakes (33 to 60 s measured); the agent's own
+# BRAIN_SILENCE_S limit (clock_agent.py) is the one that speaks up.
+BRAIN_CONN = APIConnectOptions(max_retry=0, timeout=60.0)
+
+
+def build_session(agent_id: str, device_id: str, *, with_brain: bool = True) -> AgentSession:
+    # Without a brain (no such OpenClaw agent, or no gateway token) the session
+    # still hears and still runs commands: on_user_turn_completed comes first.
     return AgentSession(
         vad=silero.VAD.load(),
         stt=build_ears(),
-        llm=build_brain(agent_id, device_id),
+        llm=build_brain(agent_id, device_id) if with_brain else None,
         tts=build_voice(),
         turn_handling=silence_policy(),
         tts_text_transforms=TTS_TEXT_TRANSFORMS,
         user_away_timeout=None,
+        conn_options=SessionConnectOptions(llm_conn_options=BRAIN_CONN),
     )

@@ -30,3 +30,10 @@ def test_clip_pcm_is_cut_into_padded_20ms_frames():
     frames = clips.pcm_to_frames(b"\x01\x00" * 600)  # 25 ms at 24 kHz
     assert len(frames) == 2
     assert all(f.samples_per_channel == 480 and f.sample_rate == 24000 for f in frames)
+
+
+async def test_the_brain_is_never_retried(monkeypatch):
+    # A retry on a keyed OpenClaw session hands Lifey the same turn twice.
+    monkeypatch.setattr(stack, "gateway_token", lambda: "t")
+    s = stack.build_session("main", "superclock-fast")
+    assert s.conn_options.llm_conn_options.max_retry == 0
