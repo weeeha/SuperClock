@@ -81,7 +81,14 @@
     "skill-creator@claude-plugins-official": false,
     "small-business@synced": false,
     "unslop@unslop-marketplace": false,
-    "vercel@claude-plugins-official": false
+    "vercel@claude-plugins-official": false,
+    "169de6c5-81d7-4fa0-bead-b376a5fa2550@synced": false,
+    "b8562a75-b166-4116-801a-491608cd1a7f@synced": false,
+    "concept-lab@concept-lab-marketplace": false,
+    "pdf-viewer~g2@synced": false,
+    "runway-api@claude-plugins-official": false,
+    "small-business~g2@synced": false,
+    "super-unslop@super-unslop-marketplace": false
   },
   "skillOverrides": {
     "turbo-dev-analyze": "off",
