@@ -7,6 +7,11 @@ describe('nativeNames', () => {
     expect(nativeNames(js, 'activities')).toEqual(['idle', 'needs-input', 'sleeping']);
   });
 
+  it('reads only the top-level keys when values are nested objects', () => {
+    const js = "const emotions={ calm:{...neutral}, happy:{...neutral,smile:.17,eyes:.64}, 'needs-x':{a:{b:1}} };";
+    expect(nativeNames(js, 'emotions')).toEqual(['calm', 'happy', 'needs-x']);
+  });
+
   it('reads the strings of an array literal', () => {
     expect(nativeNames("const modes=['idle','thinking', \"talking\"];", 'modes')).toEqual(['idle', 'thinking', 'talking']);
   });

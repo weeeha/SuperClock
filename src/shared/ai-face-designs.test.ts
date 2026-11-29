@@ -20,8 +20,10 @@ describe('ai-face design registry', () => {
     ]);
   });
 
-  it('registers 26 designs', () => {
-    expect(AVATAR_DESIGNS).toHaveLength(26);
+  it('registers 28 designs', () => {
+    expect(AVATAR_DESIGNS).toHaveLength(28);
+    expect(findDesign('cinematic-faces/eidolon')?.name).toBe('Dot flock');
+    expect(findDesign('cinematic-faces/lens')?.name).toBe('Red eye');
     expect(findDesign('prismatic-lenses/prismatic-lens')?.renderer).toBe('webgl');
     const inFamily = (f: string) => AVATAR_DESIGNS.filter((d) => d.family === f);
     expect(inFamily('core-eyes')).toHaveLength(16);

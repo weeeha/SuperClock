@@ -16,7 +16,7 @@ export type AvatarExpression = (typeof AVATAR_EXPRESSIONS)[number];
 
 export type AvatarFamily =
   | 'core-eyes' | 'luminous-faces' | 'assistant-iris' | 'fractal-presence'
-  | 'prismatic-lenses';
+  | 'prismatic-lenses' | 'cinematic-faces';
 export type AvatarRenderer = 'canvas2d' | 'webgl' | 'video' | 'dom';
 
 export interface AvatarDesign {
@@ -34,6 +34,7 @@ export const AVATAR_PAGE: Record<AvatarFamily, string> = {
   'assistant-iris': '/avatars/characters/assistant-iris/index.html',
   'fractal-presence': '/avatars/characters/fractal-presence/index.html',
   'prismatic-lenses': '/avatars/characters/prismatic-lenses/index.html',
+  'cinematic-faces': '/avatars/characters/cinematic-faces/index.html',
 };
 
 const design = (family: AvatarFamily, character: string, name: string, renderer: AvatarRenderer): AvatarDesign => ({
@@ -57,6 +58,8 @@ export const AVATAR_DESIGNS: readonly AvatarDesign[] = [
   design('assistant-iris', 'assistant-iris', 'Assistant iris', 'webgl'),
   design('fractal-presence', 'fractal-presence', 'Fractal presence', 'webgl'),
   design('prismatic-lenses', 'prismatic-lens', 'Prismatic lens', 'webgl'),
+  design('cinematic-faces', 'eidolon', 'Dot flock', 'canvas2d'),
+  design('cinematic-faces', 'lens', 'Red eye', 'canvas2d'),
 ];
 
 export const AVATAR_DESIGN_IDS = AVATAR_DESIGNS.map((d) => d.id) as [string, ...string[]];

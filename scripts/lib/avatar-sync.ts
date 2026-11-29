@@ -27,6 +27,7 @@ export const FAMILY_FILES: Record<AvatarFamily, { pages: string[]; assets: (d: A
     pages: [...pageTriple('characters/prismatic-lenses'), 'assets/lens-performance.css', 'assets/lens-performance.js'],
     assets: () => [],
   },
+  'cinematic-faces': { pages: pageTriple('characters/cinematic-faces'), assets: () => [] },
 };
 
 const families = [...new Set(AVATAR_DESIGNS.map((d) => d.family))];

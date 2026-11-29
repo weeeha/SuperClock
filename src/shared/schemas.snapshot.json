@@ -65,7 +65,9 @@
             "luminous-faces/pulse",
             "assistant-iris/assistant-iris",
             "fractal-presence/fractal-presence",
-            "prismatic-lenses/prismatic-lens"
+            "prismatic-lenses/prismatic-lens",
+            "cinematic-faces/eidolon",
+            "cinematic-faces/lens"
           ],
           "type": "string"
         },

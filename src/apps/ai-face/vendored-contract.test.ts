@@ -43,6 +43,24 @@ describe('vendored lens engine contract (prismatic-lenses)', () => {
   });
 });
 
+describe('vendored cinematic page contract', () => {
+  const page = readFileSync(resolve(AVATARS, 'characters/cinematic-faces/index.js'), 'utf8');
+
+  it('assigns window.cinematicPreview with setMode, setEmotion, setPaused and getState', () => {
+    const api = page.slice(page.indexOf('window.cinematicPreview={'));
+    for (const m of ['setMode(', 'setEmotion(', 'setPaused(', 'getState(']) expect(api).toContain(m);
+  });
+
+  it('returns character, playing and time from getState', () => {
+    const body = page.match(/getState\(\)\{return\{([^}]*)\}/)?.[1] ?? '';
+    for (const key of ['character', 'playing', 'time']) expect(body).toMatch(new RegExp(`(^|,)${key}(:|,|$)`));
+  });
+
+  it('takes the character from ?character=', () => {
+    expect(page).toMatch(/new URLSearchParams\(location\.search\)\.get\('character'\)/);
+  });
+});
+
 describe('vendored files', () => {
   it('has every file the sync allowlist names under public/avatars', () => {
     const missing = ALLOWLIST.filter((f) => !existsSync(resolve(AVATARS, f)));
