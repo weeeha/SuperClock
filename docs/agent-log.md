@@ -6,6 +6,23 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-11-29 · branch docs/next-step-plans-2026-11-29 · next-step plans for three unbuilt specs; documents only
+
+Asked by the weekend run's controller session on Nick's go-ahead: plan the specs that are not built, build nothing. Branch off main, local only, nothing pushed.
+
+**Written** (repo plan format, each opens with "Where it stands on main"):
+- `docs/superpowers/plans/2026-11-29-ai-face-sp2-sp4.md`, 9 tasks: per-family sync allowlist, then the 25 remaining designs one family per task (prismatic lens; lens motion ideas, which needs a `select(id)` on a local AI-Avatars branch; cinematic and fragment faces with voice muted unless the clock has audio; oracle and shape cast; open skeleton video), integration and a Chromium plus WebKit pass, SP3 on glass (needs fastclock), SP4 close-out (needs the live voice merge).
+- `docs/superpowers/plans/2026-11-29-fields-skin-timer.md`, 4 tasks: Timer's running and paused screen in Fields from the v2 frame, skin coverage declared and shown in `docs/health.md`, a browser pass and a spec refresh.
+- `docs/superpowers/plans/2026-11-29-fitness-character-pipeline.md`, 8 tasks: gitignore for raw files, the Mixamo session (needs Nick), Blender render helpers and script, atlas packer, the reworked circuit, atlas playback in `ExerciseArt`, a browser pass, the on-glass soak (needs fastclock).
+
+**Ranking (value against effort):** AI Face SP2 first (runs end to end on the Mac with no account and no device, and it is the face the live voice branch already drives), Fields Timer second (small and visible, but every app after it needs a v2 frame drawn first), the fitness character last (a manual Mixamo session on Nick's Adobe account, a changed workout and a device soak before it is done).
+
+**Found while reading:** the skins spec's glance model and its three skins were never built; Fields shipped instead as hand-built screens for Weather, Calendar and Countdown. `AGENTS.md` still says seven faces are exempt from the night rule; `FACE_TOKEN_EXEMPT` is empty on main. The work-profile Figma connector cannot open Nick's personal SupeClock-Design file, so the Timer geometry was measured from `docs/design/2026-10-02-fields-v2-watch.png`.
+
+**Verified:** `npm test` (138 files, 1447 tests) and `npm run check:tokens` pass with the new docs. Nothing built, nothing deployed.
+
+---
+
 ## 2026-11-27 · branch chore/review-defects · open review defects rechecked against main f9fd5e5; dial capture guarded; nothing pushed
 
 Rechecked five defects from `docs/design/2026-11-01-app-functional-review.md` against main at `f9fd5e5` (PR #78). Local branch only, worktree `.claude/worktrees/review-defects`, not pushed.
