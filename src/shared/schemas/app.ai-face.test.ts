@@ -18,6 +18,6 @@ describe('app.ai-face schema', () => {
   });
 
   it('rejects a design this build does not know, so the app falls back to defaults', () => {
-    expect(aiFaceAppSchema.safeParse({ design: 'oracle/oracle' }).success).toBe(false);
+    expect(aiFaceAppSchema.safeParse({ design: 'unknown-family/nobody' }).success).toBe(false);
   });
 });
