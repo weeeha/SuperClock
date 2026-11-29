@@ -33,6 +33,19 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('AvatarFrame', () => {
+  it('gives up after ATTACH_TIMEOUT_MS and does not try again before RETRY_AFTER_MS when a page never exposes its API', () => {
+    const oracle = findDesign('oracle/oracle')!;
+    const { adapter } = fakeAdapter(false);
+    render(<AvatarFrame design={oracle} state={state} active adapter={adapter} />);
+    loadIframe();
+    act(() => { vi.advanceTimersByTime(ATTACH_TIMEOUT_MS + 100); });
+    const calls = (adapter.attach as ReturnType<typeof vi.fn>).mock.calls.length;
+    expect(calls).toBeGreaterThanOrEqual(45);
+    expect(calls).toBeLessThanOrEqual(50);
+    act(() => { vi.advanceTimersByTime(RETRY_AFTER_MS - ATTACH_TIMEOUT_MS - 1000); });
+    expect((adapter.attach as ReturnType<typeof vi.fn>).mock.calls.length).toBe(calls);
+  });
+
   it('renders a pointer-transparent iframe for the design page', () => {
     const { adapter } = fakeAdapter();
     render(<AvatarFrame design={design} state={state} active adapter={adapter} />);
