@@ -61,6 +61,20 @@ describe('vendored cinematic page contract', () => {
   });
 });
 
+describe('vendored oracle page contract', () => {
+  const page = readFileSync(resolve(AVATARS, 'characters/oracle/index.js'), 'utf8');
+
+  it('assigns window.oraclePreview with setMode, setEmotion, setPaused and getState', () => {
+    expect(page).toMatch(/window\.oraclePreview=\{setMode,setEmotion,setPaused,react,/);
+    expect(page).toContain('getState:()=>({');
+  });
+
+  it('returns paused and time from getState', () => {
+    const body = page.match(/getState:\(\)=>\(\{([^}]*)\}\)/)?.[1] ?? '';
+    for (const key of ['paused', 'time']) expect(body).toMatch(new RegExp(`(^|,)${key}(:|,|$)`));
+  });
+});
+
 describe('vendored files', () => {
   it('has every file the sync allowlist names under public/avatars', () => {
     const missing = ALLOWLIST.filter((f) => !existsSync(resolve(AVATARS, f)));

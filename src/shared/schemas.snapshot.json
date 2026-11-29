@@ -67,7 +67,8 @@
             "fractal-presence/fractal-presence",
             "prismatic-lenses/prismatic-lens",
             "cinematic-faces/eidolon",
-            "cinematic-faces/lens"
+            "cinematic-faces/lens",
+            "oracle/oracle"
           ],
           "type": "string"
         },

@@ -28,6 +28,7 @@ export const FAMILY_FILES: Record<AvatarFamily, { pages: string[]; assets: (d: A
     assets: () => [],
   },
   'cinematic-faces': { pages: pageTriple('characters/cinematic-faces'), assets: () => [] },
+  oracle: { pages: [...pageTriple('characters/oracle'), 'characters/oracle/assets/oracle-source.jpg'], assets: () => [] },
 };
 
 const families = [...new Set(AVATAR_DESIGNS.map((d) => d.family))];
@@ -51,6 +52,8 @@ const IGNORED = [
   // lens-motion-ideas lives beside the prismatic lens upstream; not vendored
   // until its page can select one idea without a click (plan Task 3).
   /^characters\/prismatic-lenses\/ideas\./,
+  // Oracle's design notes and concept art: not loaded by its page.
+  /^characters\/oracle\/(character\.json|provenance\/|assets\/concept-sheet\.png$)/,
   /\.gif$/,
   /(^|\/)README\.md$/,
   /\/(sources|concepts|frames|animation-sources)\//,

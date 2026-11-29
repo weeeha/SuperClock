@@ -20,8 +20,9 @@ describe('ai-face design registry', () => {
     ]);
   });
 
-  it('registers 28 designs', () => {
-    expect(AVATAR_DESIGNS).toHaveLength(28);
+  it('registers 29 designs', () => {
+    expect(AVATAR_DESIGNS).toHaveLength(29);
+    expect(findDesign('oracle/oracle')?.renderer).toBe('webgl');
     expect(findDesign('cinematic-faces/eidolon')?.name).toBe('Dot flock');
     expect(findDesign('cinematic-faces/lens')?.name).toBe('Red eye');
     expect(findDesign('prismatic-lenses/prismatic-lens')?.renderer).toBe('webgl');
