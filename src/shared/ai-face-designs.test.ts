@@ -20,8 +20,9 @@ describe('ai-face design registry', () => {
     ]);
   });
 
-  it('registers the 25 abstract-engine designs of SP1', () => {
-    expect(AVATAR_DESIGNS).toHaveLength(25);
+  it('registers 26 designs', () => {
+    expect(AVATAR_DESIGNS).toHaveLength(26);
+    expect(findDesign('prismatic-lenses/prismatic-lens')?.renderer).toBe('webgl');
     const inFamily = (f: string) => AVATAR_DESIGNS.filter((d) => d.family === f);
     expect(inFamily('core-eyes')).toHaveLength(16);
     expect(inFamily('luminous-faces')).toHaveLength(7);

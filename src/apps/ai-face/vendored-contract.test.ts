@@ -26,6 +26,23 @@ describe('vendored abstract engine contract', () => {
   });
 });
 
+describe('vendored lens engine contract (prismatic-lenses)', () => {
+  const lens = readFileSync(resolve(AVATARS, 'assets/lens-performance.js'), 'utf8');
+  const page = readFileSync(resolve(AVATARS, 'characters/prismatic-lenses/index.js'), 'utf8');
+
+  it('prismatic-lenses assigns window.prismaticPreview with the methods the adapter calls', () => {
+    expect(page).toMatch(/window\.prismaticPreview\s*=\s*api\b/);
+    expect(lens).toMatch(/getState:\(\)=>\(\{character:[\s\S]*?\}\),setState,setEmotion,setPaused[,}]/);
+  });
+
+  it('returns character, paused, reducedMotion and frame from getState', () => {
+    const body = lens.match(/getState:\(\)=>\(\{([\s\S]*?)\}\),setState/)?.[1] ?? '';
+    for (const key of ['character', 'paused', 'reducedMotion', 'frame']) {
+      expect(body, `getState() should return ${key}`).toMatch(new RegExp(`(^|,)${key}(:|,|$)`));
+    }
+  });
+});
+
 describe('vendored files', () => {
   it('has every file the sync allowlist names under public/avatars', () => {
     const missing = ALLOWLIST.filter((f) => !existsSync(resolve(AVATARS, f)));

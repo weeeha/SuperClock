@@ -7,7 +7,7 @@ describe('avatar sync planner', () => {
     expect(ALLOWLIST).toContain('assets/abstract-performance.js');
     expect(ALLOWLIST).toContain('assets/preview.css');
     expect(ALLOWLIST).toContain('characters/core-eyes/index.html');
-    for (const d of AVATAR_DESIGNS) expect(ALLOWLIST).toContain(`assets/abstract/${d.character}.png`);
+    for (const d of AVATAR_DESIGNS) for (const f of FAMILY_FILES[d.family].assets(d)) expect(ALLOWLIST).toContain(f);
   });
 
   it('copies allowlisted files and ignores known non-runtime files', () => {
@@ -48,8 +48,8 @@ describe('avatar sync planner', () => {
     ...SP1_CHARACTERS.map((c) => `assets/abstract/${c}.png`),
   ];
 
-  it('derives the same allowlist as SP1 from FAMILY_FILES', () => {
-    expect([...ALLOWLIST].sort()).toEqual([...SP1_ALLOWLIST].sort());
+  it('keeps every SP1 entry as families are added', () => {
+    for (const f of SP1_ALLOWLIST) expect(ALLOWLIST).toContain(f);
   });
 
   it('watches the directory of every family page', () => {

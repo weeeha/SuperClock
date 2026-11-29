@@ -23,6 +23,10 @@ export const FAMILY_FILES: Record<AvatarFamily, { pages: string[]; assets: (d: A
   'luminous-faces': abstractFamily('luminous-faces'),
   'assistant-iris': abstractFamily('assistant-iris'),
   'fractal-presence': abstractFamily('fractal-presence'),
+  'prismatic-lenses': {
+    pages: [...pageTriple('characters/prismatic-lenses'), 'assets/lens-performance.css', 'assets/lens-performance.js'],
+    assets: () => [],
+  },
 };
 
 const families = [...new Set(AVATAR_DESIGNS.map((d) => d.family))];
@@ -42,7 +46,14 @@ export const WATCHED_DIRS: string[] = [
   ...new Set(ALLOWLIST.map(dirOf).filter((d) => d !== 'assets')),
 ];
 
-const IGNORED = [/\.gif$/, /(^|\/)README\.md$/, /\/(sources|concepts|frames|animation-sources)\//];
+const IGNORED = [
+  // lens-motion-ideas lives beside the prismatic lens upstream; not vendored
+  // until its page can select one idea without a click (plan Task 3).
+  /^characters\/prismatic-lenses\/ideas\./,
+  /\.gif$/,
+  /(^|\/)README\.md$/,
+  /\/(sources|concepts|frames|animation-sources)\//,
+];
 
 export function planSync(watchedFiles: string[], allowlist: string[]) {
   const present = new Set(watchedFiles);
