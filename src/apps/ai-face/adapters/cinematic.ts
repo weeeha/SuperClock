@@ -1,11 +1,12 @@
 import { AVATAR_PAGE, type AvatarActivity, type AvatarDesign, type AvatarExpression } from '../../../shared/ai-face-designs';
 import type { AvatarState } from '../sources/types';
+import { rafTap } from './raf-tap';
 import type { FamilyAdapter } from './types';
 
 // Dot flock and Red eye (characters/cinematic-faces): canvas2d, its own
 // vocabulary, window.cinematicPreview. The page draws only the selected
-// character and reads ?character=. getState has no frame counter or paused
-// flag, so time stands in for frames and `playing` for paused.
+// character and reads ?character=. getState has no frame counter, so a
+// rafTap counts the frames the page really draws; `playing` stands in for paused.
 interface CinematicApi {
   getState(): { character: string; playing: boolean; time: number };
   setMode(mode: string): void;
@@ -40,6 +41,7 @@ export const cinematicAdapter: FamilyAdapter = {
     const api = (win as unknown as { cinematicPreview?: CinematicApi }).cinematicPreview;
     if (!api || api.getState().character !== design.character) return null;
     const reduced = () => win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const tap = rafTap(win);
     let last: AvatarState | null = null;
     return {
       apply(s) {
@@ -47,13 +49,19 @@ export const cinematicAdapter: FamilyAdapter = {
         if (last?.expression !== s.expression) api.setEmotion(expressionMap[s.expression]);
         last = s;
       },
-      setPaused: (p) => api.setPaused(p),
+      setPaused: (p) => {
+        api.setPaused(p);
+        tap.hold(p);
+      },
       setMuted: () => {},
       sample: () => {
         const st = api.getState();
-        return { frame: Math.floor(st.time * 60), idle: !st.playing || reduced() };
+        return { frame: tap.frames(), idle: !st.playing || reduced() };
       },
-      destroy: () => api.setPaused(true),
+      destroy: () => {
+        api.setPaused(true);
+        tap.hold(true);
+      },
     };
   },
 };

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { startPageLoop } from './page-loop.fixture';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AVATAR_ACTIVITIES, AVATAR_EXPRESSIONS, findDesign } from '../../../shared/ai-face-designs';
@@ -16,8 +17,11 @@ function fakeWindow(character = 'eidolon', reduce = false) {
     setEmotion: vi.fn(),
     setPaused: vi.fn(),
   };
-  const win = { cinematicPreview: api, matchMedia: () => ({ matches: reduce }) } as unknown as Window;
-  return { win, api };
+  const queue: FrameRequestCallback[] = [];
+  const raf = vi.fn((cb: FrameRequestCallback) => { queue.push(cb); return queue.length; });
+  const win = { cinematicPreview: api, matchMedia: () => ({ matches: reduce }), requestAnimationFrame: raf } as unknown as Window;
+  const flush = () => queue.splice(0).forEach((cb) => cb(16));
+  return { win, api, raf, flush };
 }
 
 describe('cinematic faces adapter', () => {
@@ -49,10 +53,12 @@ describe('cinematic faces adapter', () => {
     expect(api.setEmotion.mock.calls.map((x) => x[0])).toEqual(['calm', 'worried']);
   });
 
-  it('samples time as frames and reports not playing or reduced motion as idle', () => {
-    const { win, api } = fakeWindow();
+  it('counts frames the page draws, not wall-clock time, and reports not playing or reduced motion as idle', () => {
+    const { win, api, flush } = fakeWindow();
     const c = cinematicAdapter.attach(win, flock)!;
-    expect(c.sample()).toEqual({ frame: 150, idle: false });
+    startPageLoop(win);
+    flush(); flush();
+    expect(c.sample()).toEqual({ frame: 2, idle: false });
     api.state.playing = false;
     expect(c.sample().idle).toBe(true);
     expect(cinematicAdapter.attach(fakeWindow('eidolon', true).win, flock)!.sample().idle).toBe(true);

@@ -1,9 +1,12 @@
 import { AVATAR_PAGE, type AvatarActivity, type AvatarDesign, type AvatarExpression } from '../../../shared/ai-face-designs';
 import type { AvatarState } from '../sources/types';
+import { rafTap } from './raf-tap';
 import type { FamilyAdapter } from './types';
 
 // Oracle (characters/oracle): one WebGL design with its own preset names,
-// window.oraclePreview. getState has no frame counter, so time stands in.
+// window.oraclePreview. getState has no frame counter, and the page keeps its
+// animation loop running while paused, so a rafTap counts real frames and
+// holds the loop while the face is paused.
 interface OracleApi {
   getState(): { paused: boolean; time: number };
   setMode(mode: string): void;
@@ -38,6 +41,7 @@ export const oracleAdapter: FamilyAdapter = {
     const api = (win as unknown as { oraclePreview?: OracleApi }).oraclePreview;
     if (!api) return null;
     const reduced = () => win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const tap = rafTap(win);
     let last: AvatarState | null = null;
     return {
       apply(s) {
@@ -45,13 +49,19 @@ export const oracleAdapter: FamilyAdapter = {
         if (last?.expression !== s.expression) api.setEmotion(expressionMap[s.expression]);
         last = s;
       },
-      setPaused: (p) => api.setPaused(p),
+      setPaused: (p) => {
+        api.setPaused(p);
+        tap.hold(p);
+      },
       setMuted: () => {},
       sample: () => {
         const st = api.getState();
-        return { frame: Math.floor(st.time * 60), idle: st.paused || reduced() };
+        return { frame: tap.frames(), idle: st.paused || reduced() };
       },
-      destroy: () => api.setPaused(true),
+      destroy: () => {
+        api.setPaused(true);
+        tap.hold(true);
+      },
     };
   },
 };

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { startPageLoop } from './page-loop.fixture';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AVATAR_ACTIVITIES, AVATAR_EXPRESSIONS, findDesign } from '../../../shared/ai-face-designs';
@@ -24,7 +25,11 @@ function fakeWindow(reduce = false) {
     setEmotion: vi.fn(),
     setPaused: vi.fn(),
   };
-  return { win: { oraclePreview: api, matchMedia: () => ({ matches: reduce }) } as unknown as Window, api };
+  const queue: FrameRequestCallback[] = [];
+  const raf = vi.fn((cb: FrameRequestCallback) => { queue.push(cb); return queue.length; });
+  const win = { oraclePreview: api, matchMedia: () => ({ matches: reduce }), requestAnimationFrame: raf } as unknown as Window;
+  const flush = () => queue.splice(0).forEach((cb) => cb(16));
+  return { win, api, raf, flush };
 }
 
 describe('oracle adapter', () => {
@@ -53,10 +58,27 @@ describe('oracle adapter', () => {
     expect(api.setEmotion.mock.calls.map((x) => x[0])).toEqual(['happy', 'concerned']);
   });
 
-  it('samples time as frames and reports paused or reduced motion as idle', () => {
-    const { win, api } = fakeWindow();
+  it('stops the page loop while paused, which the page itself does not do', () => {
+    const { win, raf, flush } = fakeWindow();
     const c = oracleAdapter.attach(win, oracle)!;
-    expect(c.sample()).toEqual({ frame: 90, idle: false });
+    startPageLoop(win);
+    flush();
+    c.setPaused(true);
+    flush();
+    const held = raf.mock.calls.length;
+    flush(); flush();
+    expect(raf.mock.calls.length).toBe(held);
+    c.setPaused(false);
+    flush();
+    expect(raf.mock.calls.length).toBeGreaterThan(held);
+  });
+
+  it('counts frames the page draws, not wall-clock time, and reports paused or reduced motion as idle', () => {
+    const { win, api, flush } = fakeWindow();
+    const c = oracleAdapter.attach(win, oracle)!;
+    startPageLoop(win);
+    flush(); flush(); flush();
+    expect(c.sample()).toEqual({ frame: 3, idle: false });
     api.state.paused = true;
     expect(c.sample().idle).toBe(true);
     expect(oracleAdapter.attach(fakeWindow(true).win, oracle)!.sample().idle).toBe(true);

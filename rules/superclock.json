@@ -447,6 +447,7 @@
             "path": "src/apps/calendar/useCalendarEvents.ts",
             "reason": "gated through its `enabled` parameter (`if (!enabled) return`), which CalendarApp feeds from isActive; the word isActive appears only in its doc comment, which the runner strips"
           },
+          { "path": "src/apps/ai-face/adapters/page-loop.fixture.ts", "reason": "test fixture standing in for a vendored AI-Avatars page's own frame loop so adapter tests can see what rafTap holds back; imported only by tests, never mounted in the kiosk" },
           {
             "path": "src/apps/ai-face/sources/demo.ts",
             "reason": "the demo source owns its interval only between subscribe() and the returned unsubscribe; AiFaceApp subscribes through useSyncExternalStore only while the app is active, so the gate lives at the subscription, not inside the source"
