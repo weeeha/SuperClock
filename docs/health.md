@@ -131,7 +131,7 @@ By method: delegated 4, grep 9, heuristic 5, judgment 3, rendered 3, requires 3.
 | SUR-1 | blocker | grep | Apps paint the palette, not a hardcoded surface |
 | SYS-1 | blocker | delegated | Tokens only in the semantic zones; faces consume --face-* |
 
-Tree scan over 320 files: 0 violation(s) (0 blocker, 0 review, 0 warning): none.
+Tree scan over 323 files: 0 violation(s) (0 blocker, 0 review, 0 warning): none.
 
 Baseline rows (`BASELINE`, frozen debt): empty.
 
@@ -139,11 +139,12 @@ Unchecked on every run (needs a human or a browser): `CPY-4` (judgment), `FCE-1`
 
 Delegated to other gates: `FCE-2` → src/shared/lvgl-parity.test.ts, `FCE-3` → scripts/check-tokens.mjs, `KIO-3` → eslint.config.js, `SYS-1` → scripts/check-tokens.mjs.
 
-Sanctioned exemptions (16):
+Sanctioned exemptions (17):
 
 - `COL-4` src/admin/App.tsx: sticky admin header blurring scrolled content beneath it: real content, sanctioned 2026-09-05
 - `COL-4` src/core/components/QuickSettings.tsx: the quick-settings sheet blurs the live app beneath it: real content, sanctioned 2026-09-05
 - `CPY-5` .test.: test names and assertions are not copy on the glass; the strings they pin are checked in the files that render them
+- `KIO-1` src/apps/ai-face/adapters/page-loop.fixture.ts: test fixture standing in for a vendored AI-Avatars page's own frame loop so adapter tests can see what rafTap holds back; imported only by tests, never mounted in the kiosk
 - `KIO-1` src/apps/ai-face/sources/demo.ts: the demo source owns its interval only between subscribe() and the returned unsubscribe; AiFaceApp subscribes through useSyncExternalStore only while the app is active, so the gate lives at the subscription, not inside the source
 - `KIO-1` src/apps/calendar/useCalendarEvents.ts: gated through its `enabled` parameter (`if (!enabled) return`), which CalendarApp feeds from isActive; the word isActive appears only in its doc comment, which the runner strips
 - `LAY-4` src/admin/components/ui/: vendored shadcn primitives keep their literals on purpose; retuning them is a primitive change, not a cleanup
