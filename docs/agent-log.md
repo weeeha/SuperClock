@@ -6,6 +6,24 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-11-29 · branch claude/ai-face-sp2 · AI Face SP2: four more designs (29 of 50), built from the 2026-11-29 plan; nothing pushed
+
+Built from `docs/superpowers/plans/2026-11-29-ai-face-sp2-sp4.md` on the controller session's instruction (Nick's go-ahead), inline with a ledger and one fresh Opus reviewer at the end. Branch cut from `docs/next-step-plans-2026-11-29`; local only.
+
+**Built:** per-family sync allowlist (`scripts/lib/avatar-sync.ts` `FAMILY_FILES`), source pinned to AI-Avatars `e009b27` (read from a scratch clone of the local clone, which was not touched); one adapter factory for AI-Avatars' two shared engines (`adapters/engine.ts`, used by `abstract.ts` and the new `prismatic.ts`); new adapters `cinematic.ts` (Dot flock, Red eye) and `oracle.ts`; `adapters/native-names.ts`, which tests use to hold each mapping table to the page's own vocabulary; `adapters/raf-tap.ts`, which counts the frames a page really draws (the cinematic and oracle pages only expose wall-clock time) and holds the oracle page's loop while paused (the page re-arms it even when paused). Registry 25 to 29 designs, 4 minor schema-snapshot additions, no rename.
+
+**Not built, and why:** lens-motion-ideas (10, needs a `select(id)` in AI-Avatars), fragment-faces (2, the page draws both faces at once and has no character switch), shape-cast (8) and open-skeleton (1) (no pause in their page APIs). Each needs a change in the AI-Avatars repo, which this run was told not to make. Tasks 8 (fastclock) and 9 (needs the live voice merge) not started.
+
+**Verified:** `./scripts/gates.sh` green (143 files, 1483 tests). Dev kiosk on 5181 with a pinned instance per design: in Chromium (Browser pane) and Playwright WebKit all four new designs and Wheatley attach, take the app's activity and expression, and render full-stage with gallery controls hidden (`docs/design/2026-11-29-ai-face-sp2-webkit.png`); in Chromium every native name each adapter sends was accepted by its page (19 of 19 per family). Oracle pinned, frame requests over 2 s active, inactive, active again: WebKit 119, 0, 120; headless Chromium 18, 0, 22.
+
+**Review:** one fresh reviewer, no Critical; two Important (frame guard blind on cinematic and oracle; oracle loop never stops) fixed test-first. Deferred minors, in the ledger: the half-resolution guard step saves nothing on these fixed-size canvases; their `setPaused(false)` ignores reduced motion; oracle with a missing image shows the page's own error rather than the kiosk tell; prismatic stays paused after a restored WebGL context; the pages write localStorage on every apply.
+
+**Found:** the kiosk's config poll is 60 s (`src/shared/local-config.ts` `POLL_MS`), not the 5 s `AGENTS.md` states.
+
+**Not verified:** real Safari, any clock, the frame guard on a Pi 4.
+
+---
+
 ## 2026-11-29 · branch docs/next-step-plans-2026-11-29 · next-step plans for three unbuilt specs; documents only
 
 Asked by the weekend run's controller session on Nick's go-ahead: plan the specs that are not built, build nothing. Branch off main, local only, nothing pushed.
