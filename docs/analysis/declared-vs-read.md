@@ -7,8 +7,8 @@ Heuristics, deliberately simple: a schema field counts as read when its key appe
 ## Summary
 
 - Apps: 18 registered; 17 with a schema; config read by 18 (safeParse 17, parse 0, cast 0, raw 1); never read by 0.
-- Faces: 20 registered; 19 with a schema; faceConfig read by 19 (safeParse 19, parse 0, cast 0, raw 0); never read by 1; night-exempt 7.
-- Schema fields: 99 declared (58 app, 41 face); 6 unread (6 app, 0 face).
+- Faces: 21 registered; 20 with a schema; faceConfig read by 20 (safeParse 20, parse 0, cast 0, raw 0); never read by 1; night-exempt 7.
+- Schema fields: 102 declared (58 app, 44 face); 6 unread (6 app, 0 face).
 
 ## Apps
 
@@ -41,6 +41,7 @@ Heuristics, deliberately simple: a schema field counts as read when its key appe
 | aperture | ApertureClock | safeParse | 3 | none | --face-bg --face-ink --face-ink-muted --face-plate | 0 | no |
 | complications-dark | ComplicationsDark | safeParse | 2 | none | none | 4 declared, rendered | yes |
 | complications-light | ComplicationsLight | safeParse | 2 | none | --face-bg --face-tick | 0 | no |
+| daily | DailyClock | safeParse | 3 | none | --face-bg --face-ink --face-ink-muted --face-shadow | 0 | no |
 | daylight | DaylightClock | safeParse | 3 | none | --face-bg --face-dusk --face-ink --face-ink-muted --face-tick | 0 | no |
 | depletion | DepletionClock | safeParse | 3 | none | --face-bg --face-ink --face-ink-muted --face-spent --face-tick | 0 | no |
 | flip | FlipClock | safeParse | 2 | none | none | 0 | yes |

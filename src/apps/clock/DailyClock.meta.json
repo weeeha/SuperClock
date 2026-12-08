@@ -1,0 +1,36 @@
+{
+  "kind": "face",
+  "id": "daily",
+  "purpose": "A dial whose art is generated fresh every day from the date, the season, the weather and how full the calendar is, while the hour marks and hands stay code-drawn on top. AI makes the art, code keeps the time. It refuses to let the art win: whatever the image looks like, the time reads first.",
+  "accent": { "where": "the second hand and the centre pip", "color": "config:accent" },
+  "night": {
+    "recipe": "The art is a photograph-like image and does not flip; the kiosk's night dimming darkens it with everything else. With no art the dial is drawn plain: --face-ink marks and hands on --face-bg, --face-ink-muted text. Over art the marks are white with a --face-shadow outline, so the token flip reaches every code-drawn part.",
+    "tokens": ["--face-bg", "--face-ink", "--face-ink-muted", "--face-shadow"]
+  },
+  "options": [
+    { "key": "accent", "intent": "One saturated colour for the second hand and pip together; pick one that survives both a cold blue day and a warm orange one." },
+    { "key": "showSeconds", "intent": "Off for a still bedside face; the art then carries all the motion there is, which is none until the phase 2 loops." },
+    { "key": "scrim", "intent": "soft by default; strong only when pale, busy art makes the white hands hard to read, none only for a known dark style." }
+  ],
+  "antiPatterns": [
+    { "rule": "Never draw hands or marks without their dark outline", "why": "the art changes daily and some days are pale; an unoutlined white hand vanishes on a cream risograph day" },
+    { "rule": "Never show yesterday's art as if it were today's", "why": "the honest-offline rule: a clock that missed a push says whose day the art is from" },
+    { "rule": "Do not ask the generator for numerals or a bezel", "why": "the code draws the time; numerals in the art would disagree with the marks and with each other" }
+  ],
+  "parity": { "lvgl": null },
+  "spec": {
+    "space": 1000,
+    "radius": 500,
+    "face": { "background": "--face-bg", "ink": "#ffffff" },
+    "hands": {
+      "hour": { "tip": 250, "tail": 60, "width": 22 },
+      "minute": { "tip": 370, "tail": 70, "width": 14 },
+      "second": { "tip": 390, "tail": 90, "width": 4, "color": "config:accent" }
+    },
+    "ticks": {
+      "hour": { "inner": 395, "outer": 460, "width": 10 },
+      "minute": { "inner": 440, "outer": 460, "width": 4 }
+    },
+    "dot": { "outer": 14, "inner": 6, "outerColor": "#ffffff", "innerColor": "config:accent" }
+  }
+}

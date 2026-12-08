@@ -19,6 +19,7 @@ import NeonNixieClock from './NeonNixieClock';
 import NeonPlasmaClock from './NeonPlasmaClock';
 import NeonHorizonClock from './NeonHorizonClock';
 import RallyClock from './RallyClock';
+import DailyClock from './DailyClock';
 
 export interface FaceProps {
   isActive: boolean;
@@ -52,6 +53,7 @@ export const FACE_COMPONENTS: Record<string, FaceComponent> = {
   'neon-plasma': NeonPlasmaClock,
   'neon-horizon': NeonHorizonClock,
   rally: RallyClock,
+  daily: DailyClock,
 };
 
 export const SWIPE_CYCLE_ORDER: FaceComponent[] = [
@@ -75,4 +77,5 @@ export const SWIPE_CYCLE_ORDER: FaceComponent[] = [
   NeonPlasmaClock,
   NeonHorizonClock,
   RallyClock,
+  DailyClock,
 ];

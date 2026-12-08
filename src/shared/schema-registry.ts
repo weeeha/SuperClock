@@ -58,6 +58,7 @@ import { neonNixieFaceSchema, neonNixieFaceMeta } from './schemas/face.neon-nixi
 import { neonPlasmaFaceSchema, neonPlasmaFaceMeta } from './schemas/face.neon-plasma';
 import { neonHorizonFaceSchema, neonHorizonFaceMeta } from './schemas/face.neon-horizon';
 import { rallyFaceSchema, rallyFaceMeta } from './schemas/face.rally';
+import { dailyFaceSchema, dailyFaceMeta } from './schemas/face.daily';
 
 export interface SchemaEntry {
   schema: z.ZodObject<z.ZodRawShape>;
@@ -114,6 +115,7 @@ export const SCHEMAS: Record<string, SchemaEntry> = {
   'face.neon-plasma': { schema: neonPlasmaFaceSchema, meta: neonPlasmaFaceMeta },
   'face.neon-horizon': { schema: neonHorizonFaceSchema, meta: neonHorizonFaceMeta },
   'face.rally': { schema: rallyFaceSchema, meta: rallyFaceMeta },
+  'face.daily': { schema: dailyFaceSchema, meta: dailyFaceMeta },
 };
 
 export function getSchema(id: string | undefined): SchemaEntry | undefined {

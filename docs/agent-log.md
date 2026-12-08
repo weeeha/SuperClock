@@ -6,6 +6,20 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-07 · branch feat/daily-face · Daily face: generated dial art once a day, code-drawn hands, archived; PR for the Runway AI Festival design entry
+
+Asked by the controller session (Super Clock design project category) on Nick's "Yes, build it". Phase 1 only; Runway loops later (`loop?` field already in the record).
+
+**Built:** `daily` face (`src/apps/clock/DailyClock.tsx`, contract `DailyClock.meta.json`, schema `face.daily`: accent, showSeconds, scrim). Art from the clock's own `/api/daily-face`; hands, ticks and pip from the spec, white with a `--face-shadow` outline over art, plain `--face-ink` dial with no art. `useDailyFace` refetches per quarter-hour bucket off `useClockHands` (no timer), preloads before swapping, never replaces shown art on failure. Pi side: `server/daily-face-store.ts` (zod + JPEG/PNG sniff, atomic image-then-record writes, keeps 7 days) and `server/daily-face-routes.ts` (`GET /api/daily-face`, `GET /api/daily-face/image/:date`, admin-gated `POST /api/device/daily-face`). Mac side: `mac-daemon/daily-face/` (job, LaunchAgent 04:30 plus retries, install/uninstall, README). Prompt rules in `src/shared/daily-face/prompt.ts` (12 media rotate by day; fill the square, landmarks in from the edge, calm centre, no text). Calendar sends shape only (`calendar-shape.ts`). `clock` capability now `fetches`. Design doc `docs/superpowers/specs/2026-12-07-daily-face-design.md`, HTML draft `docs/drafts/daily-face/`.
+
+**Verified:** `./scripts/gates.sh` green (147 files, 1507 tests), incl. fallback tests (non-image push, bad record, interrupted write, corrupt record, bad push keeps last good). Real end-to-end run: generated 2026-12-07 (embroidered textile, 27,711 plan tokens, 84 s), archived to `~/ClaudeCode Projects/SuperClock Daily Faces/` (kept as day one), pushed to the dev server on 5181, second run a no-op. Rendered in headless Chrome against the dev kiosk: today, stale ("art from 6 Dec") and none states. unslop audit: one accent, honest tells, no raw black/white; middle-dot tell reworded.
+
+**Not verified:** any clock (all four offline on the tailnet, last seen 18 to 182 days ago), real Safari, the LaunchAgent (not installed: install from main after merge), calendar input (fastclock was unreachable, so the run used calendar null).
+
+**Open:** install the agent from main after merge; whether `slowclock` (LVGL) gets the art is a later decision.
+
+---
+
 ## 2026-11-29 · branch claude/ai-face-sp2 · AI Face SP2: four more designs (29 of 50), built from the 2026-11-29 plan; nothing pushed
 
 Built from `docs/superpowers/plans/2026-11-29-ai-face-sp2-sp4.md` on the controller session's instruction (Nick's go-ahead), inline with a ledger and one fresh Opus reviewer at the end. Branch cut from `docs/next-step-plans-2026-11-29`; local only.
