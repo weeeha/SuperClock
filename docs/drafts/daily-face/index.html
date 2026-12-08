@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily face draft</title>
+<meta name="claude:search" content="A draft of a round smart-clock face whose dial art is generated fresh each day from the date, season, weather and calendar. Three sample dials sit in circular masks with live code-drawn hands and hour marks; toggles switch the centre scrim and marks. A fourth dial shows the fallback before any art arrives.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0b0c; color: #d9d6cf; font: 15px/1.45 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 40px 28px 64px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  p.lede { margin: 0 0 32px; color: #9a968e; max-width: 70ch; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 36px 28px; }
+  figure { margin: 0; }
+  .dial { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #16161a; }
+  .dial img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  figcaption { margin-top: 14px; }
+  figcaption b { display: block; font-weight: 600; color: #ece8df; }
+  figcaption span { color: #8c887f; font-size: 13px; }
+  details { margin-top: 8px; font-size: 13px; color: #8c887f; }
+  details p { margin: 6px 0 0; }
+  .controls { margin: 0 0 28px; display: flex; gap: 18px; font-size: 13px; color: #9a968e; }
+  label { cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Daily face, draft</h1>
+  <p class="lede">The art is generated once a day from the date, the season, Montreal weather and how full the calendar is. The hands and hour marks stay code-drawn on top, so the time reads the same whatever the art looks like. Three real generations from the codex-image route, plus the screen a clock shows before its first image arrives.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="scrim" checked> centre scrim</label>
+    <label><input type="checkbox" id="marks" checked> hour marks</label>
+  </div>
+  <div class="row" id="row"></div>
+</main>
+<script>
+var DAYS = [
+  { img: 'sample-1.jpg', title: 'Mon 7 Dec', sub: 'light rain, then a freezing clear night, 10 / -1 C, one meeting', style: 'gouache', prompt: 'sample-1.prompt.txt' },
+  { img: 'sample-2.jpg', title: 'Sat 16 Jan', sub: 'heavy snow, -14 C, nothing on the calendar', style: 'woodblock', prompt: 'sample-2.prompt.txt' },
+  { img: 'sample-3.jpg', title: 'Thu 16 Jul', sub: 'hot, 31 C, storms late afternoon, six meetings', style: 'risograph', prompt: 'sample-3.prompt.txt' },
+  { img: null, title: 'Before the first image', sub: 'a new clock, or one that never got art: plain dial, small "no art yet" line', style: 'fallback' }
+];
+var NS = 'http://www.w3.org/2000/svg';
+function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+var dials = [];
+var row = document.getElementById('row');
+DAYS.forEach(function (d) {
+  var fig = document.createElement('figure');
+  var dial = document.createElement('div'); dial.className = 'dial';
+  if (d.img) { var im = new Image(); im.src = d.img; im.alt = ''; dial.appendChild(im); }
+  var svg = el('svg', { viewBox: '0 0 1000 1000' });
+  var defs = el('defs', {});
+  var rg = el('radialGradient', { id: 'scrim' + dials.length });
+  rg.appendChild(el('stop', { offset: '0', 'stop-color': '#000', 'stop-opacity': '0.38' }));
+  rg.appendChild(el('stop', { offset: '0.55', 'stop-color': '#000', 'stop-opacity': '0.12' }));
+  rg.appendChild(el('stop', { offset: '1', 'stop-color': '#000', 'stop-opacity': '0' }));
+  defs.appendChild(rg);
+  var f = el('filter', { id: 'halo' + dials.length, x: '-50%', y: '-50%', width: '200%', height: '200%' });
+  f.appendChild(el('feDropShadow', { dx: '0', dy: '0', stdDeviation: '6', 'flood-color': '#000', 'flood-opacity': '0.75' }));
+  defs.appendChild(f);
+  svg.appendChild(defs);
+  var scrim = el('circle', { cx: 500, cy: 500, r: 500, fill: 'url(#scrim' + dials.length + ')', 'class': 'scrim' });
+  svg.appendChild(scrim);
+  var g = el('g', { filter: 'url(#halo' + dials.length + ')' });
+  var marks = el('g', { 'class': 'marks' });
+  for (var i = 0; i < 12; i++) {
+    marks.appendChild(el('line', { x1: 500, y1: 40, x2: 500, y2: i % 3 === 0 ? 100 : 80, stroke: '#fff', 'stroke-width': i % 3 === 0 ? 10 : 6, 'stroke-linecap': 'round', transform: 'rotate(' + i * 30 + ' 500 500)' }));
+  }
+  g.appendChild(marks);
+  var h = el('line', { x1: 500, y1: 560, x2: 500, y2: 250, stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round' });
+  var m = el('line', { x1: 500, y1: 570, x2: 500, y2: 130, stroke: '#fff', 'stroke-width': 14, 'stroke-linecap': 'round' });
+  var s = el('line', { x1: 500, y1: 590, x2: 500, y2: 120, stroke: '#ff8a3d', 'stroke-width': 4, 'stroke-linecap': 'round' });
+  g.appendChild(h); g.appendChild(m); g.appendChild(s);
+  g.appendChild(el('circle', { cx: 500, cy: 500, r: 14, fill: '#fff' }));
+  g.appendChild(el('circle', { cx: 500, cy: 500, r: 6, fill: '#ff8a3d' }));
+  svg.appendChild(g);
+  if (!d.img) {
+    var t = el('text', { x: 500, y: 690, 'text-anchor': 'middle', fill: '#8c887f', 'font-size': 30, 'font-family': 'ui-sans-serif, system-ui' });
+    t.textContent = 'no art yet';
+    svg.appendChild(t);
+  }
+  dial.appendChild(svg);
+  fig.appendChild(dial);
+  var cap = document.createElement('figcaption');
+  cap.innerHTML = '<b>' + d.title + ' &middot; ' + d.style + '</b><span>' + d.sub + '</span>';
+  fig.appendChild(cap);
+  if (d.prompt) {
+    var det = document.createElement('details');
+    det.innerHTML = '<summary>prompt</summary><p>loading...</p>';
+    fetch(d.prompt).then(function (r) { return r.text(); }).then(function (txt) { det.querySelector('p').textContent = txt; }).catch(function () { det.querySelector('p').textContent = 'see ' + d.prompt; });
+    fig.appendChild(det);
+  }
+  row.appendChild(fig);
+  dials.push({ h: h, m: m, s: s });
+});
+function tick() {
+  var n = new Date(), sec = n.getSeconds() + n.getMilliseconds() / 1000;
+  var min = n.getMinutes() + sec / 60, hr = (n.getHours() % 12) + min / 60;
+  dials.forEach(function (d) {
+    d.h.setAttribute('transform', 'rotate(' + hr * 30 + ' 500 500)');
+    d.m.setAttribute('transform', 'rotate(' + min * 6 + ' 500 500)');
+    d.s.setAttribute('transform', 'rotate(' + sec * 6 + ' 500 500)');
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+document.getElementById('scrim').onchange = function (e) { document.querySelectorAll('.scrim').forEach(function (c) { c.style.display = e.target.checked ? '' : 'none'; }); };
+document.getElementById('marks').onchange = function (e) { document.querySelectorAll('.marks').forEach(function (c) { c.style.display = e.target.checked ? '' : 'none'; }); };
+</script>
+</body>
+</html>
