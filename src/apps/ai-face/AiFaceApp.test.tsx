@@ -33,7 +33,7 @@ describe('AiFaceApp', () => {
   });
 
   it('falls back to defaults on a design this build does not know', () => {
-    render(<AiFaceApp isActive config={{ design: 'oracle/oracle' }} />);
+    render(<AiFaceApp isActive config={{ design: 'unknown-family/nobody' }} />);
     expect((frame.props!.design as { id: string }).id).toBe('core-eyes/wheatley');
   });
 

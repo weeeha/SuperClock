@@ -14,7 +14,9 @@ export const AVATAR_EXPRESSIONS = [
 ] as const;
 export type AvatarExpression = (typeof AVATAR_EXPRESSIONS)[number];
 
-export type AvatarFamily = 'core-eyes' | 'luminous-faces' | 'assistant-iris' | 'fractal-presence';
+export type AvatarFamily =
+  | 'core-eyes' | 'luminous-faces' | 'assistant-iris' | 'fractal-presence'
+  | 'prismatic-lenses' | 'cinematic-faces' | 'oracle';
 export type AvatarRenderer = 'canvas2d' | 'webgl' | 'video' | 'dom';
 
 export interface AvatarDesign {
@@ -31,6 +33,9 @@ export const AVATAR_PAGE: Record<AvatarFamily, string> = {
   'luminous-faces': '/avatars/characters/luminous-faces/index.html',
   'assistant-iris': '/avatars/characters/assistant-iris/index.html',
   'fractal-presence': '/avatars/characters/fractal-presence/index.html',
+  'prismatic-lenses': '/avatars/characters/prismatic-lenses/index.html',
+  'cinematic-faces': '/avatars/characters/cinematic-faces/index.html',
+  oracle: '/avatars/characters/oracle/index.html',
 };
 
 const design = (family: AvatarFamily, character: string, name: string, renderer: AvatarRenderer): AvatarDesign => ({
@@ -53,6 +58,10 @@ export const AVATAR_DESIGNS: readonly AvatarDesign[] = [
   ...LUMINOUS.map(([c, n]) => design('luminous-faces', c, n, 'canvas2d')),
   design('assistant-iris', 'assistant-iris', 'Assistant iris', 'webgl'),
   design('fractal-presence', 'fractal-presence', 'Fractal presence', 'webgl'),
+  design('prismatic-lenses', 'prismatic-lens', 'Prismatic lens', 'webgl'),
+  design('cinematic-faces', 'eidolon', 'Dot flock', 'canvas2d'),
+  design('cinematic-faces', 'lens', 'Red eye', 'canvas2d'),
+  design('oracle', 'oracle', 'Oracle', 'webgl'),
 ];
 
 export const AVATAR_DESIGN_IDS = AVATAR_DESIGNS.map((d) => d.id) as [string, ...string[]];

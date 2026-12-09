@@ -64,7 +64,11 @@
             "luminous-faces/sun",
             "luminous-faces/pulse",
             "assistant-iris/assistant-iris",
-            "fractal-presence/fractal-presence"
+            "fractal-presence/fractal-presence",
+            "prismatic-lenses/prismatic-lens",
+            "cinematic-faces/eidolon",
+            "cinematic-faces/lens",
+            "oracle/oracle"
           ],
           "type": "string"
         },
@@ -815,6 +819,28 @@
             "soft"
           ],
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "face.daily": {
+      "properties": {
+        "accent": {
+          "default": "#FF8A3D",
+          "type": "string"
+        },
+        "scrim": {
+          "default": "soft",
+          "enum": [
+            "none",
+            "soft",
+            "strong"
+          ],
+          "type": "string"
+        },
+        "showSeconds": {
+          "default": true,
+          "type": "boolean"
         }
       },
       "type": "object"

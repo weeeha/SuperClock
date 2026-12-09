@@ -6,6 +6,55 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-07 · branch feat/daily-face · Daily face: generated dial art once a day, code-drawn hands, archived; PR for the Runway AI Festival design entry
+
+Asked by the controller session (Super Clock design project category) on Nick's "Yes, build it". Phase 1 only; Runway loops later (`loop?` field already in the record).
+
+**Built:** `daily` face (`src/apps/clock/DailyClock.tsx`, contract `DailyClock.meta.json`, schema `face.daily`: accent, showSeconds, scrim). Art from the clock's own `/api/daily-face`; hands, ticks and pip from the spec, white with a `--face-shadow` outline over art, plain `--face-ink` dial with no art. `useDailyFace` refetches per quarter-hour bucket off `useClockHands` (no timer), preloads before swapping, never replaces shown art on failure. Pi side: `server/daily-face-store.ts` (zod + JPEG/PNG sniff, atomic image-then-record writes, keeps 7 days) and `server/daily-face-routes.ts` (`GET /api/daily-face`, `GET /api/daily-face/image/:date`, admin-gated `POST /api/device/daily-face`). Mac side: `mac-daemon/daily-face/` (job, LaunchAgent 04:30 plus retries, install/uninstall, README). Prompt rules in `src/shared/daily-face/prompt.ts` (12 media rotate by day; fill the square, landmarks in from the edge, calm centre, no text). Calendar sends shape only (`calendar-shape.ts`). `clock` capability now `fetches`. Design doc `docs/superpowers/specs/2026-12-07-daily-face-design.md`, HTML draft `docs/drafts/daily-face/`.
+
+**Verified:** `./scripts/gates.sh` green (147 files, 1507 tests), incl. fallback tests (non-image push, bad record, interrupted write, corrupt record, bad push keeps last good). Real end-to-end run: generated 2026-12-07 (embroidered textile, 27,711 plan tokens, 84 s), archived to `~/ClaudeCode Projects/SuperClock Daily Faces/` (kept as day one), pushed to the dev server on 5181, second run a no-op. Rendered in headless Chrome against the dev kiosk: today, stale ("art from 6 Dec") and none states. unslop audit: one accent, honest tells, no raw black/white; middle-dot tell reworded.
+
+**Not verified:** any clock (all four offline on the tailnet, last seen 18 to 182 days ago), real Safari, the LaunchAgent (not installed: install from main after merge), calendar input (fastclock was unreachable, so the run used calendar null).
+
+**Open:** install the agent from main after merge; whether `slowclock` (LVGL) gets the art is a later decision.
+
+---
+
+## 2026-11-29 · branch claude/ai-face-sp2 · AI Face SP2: four more designs (29 of 50), built from the 2026-11-29 plan; nothing pushed
+
+Built from `docs/superpowers/plans/2026-11-29-ai-face-sp2-sp4.md` on the controller session's instruction (Nick's go-ahead), inline with a ledger and one fresh Opus reviewer at the end. Branch cut from `docs/next-step-plans-2026-11-29`; local only.
+
+**Built:** per-family sync allowlist (`scripts/lib/avatar-sync.ts` `FAMILY_FILES`), source pinned to AI-Avatars `e009b27` (read from a scratch clone of the local clone, which was not touched); one adapter factory for AI-Avatars' two shared engines (`adapters/engine.ts`, used by `abstract.ts` and the new `prismatic.ts`); new adapters `cinematic.ts` (Dot flock, Red eye) and `oracle.ts`; `adapters/native-names.ts`, which tests use to hold each mapping table to the page's own vocabulary; `adapters/raf-tap.ts`, which counts the frames a page really draws (the cinematic and oracle pages only expose wall-clock time) and holds the oracle page's loop while paused (the page re-arms it even when paused). Registry 25 to 29 designs, 4 minor schema-snapshot additions, no rename.
+
+**Not built, and why:** lens-motion-ideas (10, needs a `select(id)` in AI-Avatars), fragment-faces (2, the page draws both faces at once and has no character switch), shape-cast (8) and open-skeleton (1) (no pause in their page APIs). Each needs a change in the AI-Avatars repo, which this run was told not to make. Tasks 8 (fastclock) and 9 (needs the live voice merge) not started.
+
+**Verified:** `./scripts/gates.sh` green (143 files, 1483 tests). Dev kiosk on 5181 with a pinned instance per design: in Chromium (Browser pane) and Playwright WebKit all four new designs and Wheatley attach, take the app's activity and expression, and render full-stage with gallery controls hidden (`docs/design/2026-11-29-ai-face-sp2-webkit.png`); in Chromium every native name each adapter sends was accepted by its page (19 of 19 per family). Oracle pinned, frame requests over 2 s active, inactive, active again: WebKit 119, 0, 120; headless Chromium 18, 0, 22.
+
+**Review:** one fresh reviewer, no Critical; two Important (frame guard blind on cinematic and oracle; oracle loop never stops) fixed test-first. Deferred minors, in the ledger: the half-resolution guard step saves nothing on these fixed-size canvases; their `setPaused(false)` ignores reduced motion; oracle with a missing image shows the page's own error rather than the kiosk tell; prismatic stays paused after a restored WebGL context; the pages write localStorage on every apply.
+
+**Found:** the kiosk's config poll is 60 s (`src/shared/local-config.ts` `POLL_MS`), not the 5 s `AGENTS.md` states.
+
+**Not verified:** real Safari, any clock, the frame guard on a Pi 4.
+
+---
+
+## 2026-11-29 · branch docs/next-step-plans-2026-11-29 · next-step plans for three unbuilt specs; documents only
+
+Asked by the weekend run's controller session on Nick's go-ahead: plan the specs that are not built, build nothing. Branch off main, local only, nothing pushed.
+
+**Written** (repo plan format, each opens with "Where it stands on main"):
+- `docs/superpowers/plans/2026-11-29-ai-face-sp2-sp4.md`, 9 tasks: per-family sync allowlist, then the 25 remaining designs one family per task (prismatic lens; lens motion ideas, which needs a `select(id)` on a local AI-Avatars branch; cinematic and fragment faces with voice muted unless the clock has audio; oracle and shape cast; open skeleton video), integration and a Chromium plus WebKit pass, SP3 on glass (needs fastclock), SP4 close-out (needs the live voice merge).
+- `docs/superpowers/plans/2026-11-29-fields-skin-timer.md`, 4 tasks: Timer's running and paused screen in Fields from the v2 frame, skin coverage declared and shown in `docs/health.md`, a browser pass and a spec refresh.
+- `docs/superpowers/plans/2026-11-29-fitness-character-pipeline.md`, 8 tasks: gitignore for raw files, the Mixamo session (needs Nick), Blender render helpers and script, atlas packer, the reworked circuit, atlas playback in `ExerciseArt`, a browser pass, the on-glass soak (needs fastclock).
+
+**Ranking (value against effort):** AI Face SP2 first (runs end to end on the Mac with no account and no device, and it is the face the live voice branch already drives), Fields Timer second (small and visible, but every app after it needs a v2 frame drawn first), the fitness character last (a manual Mixamo session on Nick's Adobe account, a changed workout and a device soak before it is done).
+
+**Found while reading:** the skins spec's glance model and its three skins were never built; Fields shipped instead as hand-built screens for Weather, Calendar and Countdown. `AGENTS.md` still says seven faces are exempt from the night rule; `FACE_TOKEN_EXEMPT` is empty on main. The work-profile Figma connector cannot open Nick's personal SupeClock-Design file, so the Timer geometry was measured from `docs/design/2026-10-02-fields-v2-watch.png`.
+
+**Verified:** `npm test` (138 files, 1447 tests) and `npm run check:tokens` pass with the new docs. Nothing built, nothing deployed.
+
+---
+
 ## 2026-11-27 · branch chore/review-defects · open review defects rechecked against main f9fd5e5; dial capture guarded; nothing pushed
 
 Rechecked five defects from `docs/design/2026-11-01-app-functional-review.md` against main at `f9fd5e5` (PR #78). Local branch only, worktree `.claude/worktrees/review-defects`, not pushed.

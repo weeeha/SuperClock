@@ -10,6 +10,7 @@ import { initRadarService } from './radar/service';
 import { getOccupancySummary, initOccupancyService } from './occupancy/service';
 import { startPushRetryLoop } from './device-push';
 import { getBuildInfo } from './build-info';
+import { mountDailyFace } from './daily-face-routes';
 
 interface MountOptions {
   publicRoot: string; // for /api/photos directory lookup
@@ -68,6 +69,9 @@ export function buildApiApp(opts: MountOptions): Express {
   app.get('/api/claude-usage', claudeUsageHandler);
 
   app.get('/api/github/contributions', githubContributionsHandler);
+
+  // Before deviceRoutes: its own body parser and token gate (daily-face-routes.ts).
+  mountDailyFace(app);
 
   app.use('/api/device', deviceRoutes);
 

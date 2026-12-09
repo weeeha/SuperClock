@@ -176,6 +176,15 @@ export const FACES: FaceDescriptor[] = [
     configSchemaId: 'face.rally',
     slots: [],
   },
+  {
+    id: 'daily',
+    name: 'Daily',
+    // A capture with the 2026-12-07 sample art (docs/drafts/daily-face/sample-2).
+    preview: '/daily-preview.png',
+    category: 'artistic',
+    configSchemaId: 'face.daily',
+    slots: [],
+  },
 ];
 
 const FACES_BY_ID = new Map(FACES.map((f) => [f.id, f]));

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ALLOWLIST, WATCHED_DIRS, planSync } from './avatar-sync';
+import { ALLOWLIST, FAMILY_FILES, WATCHED_DIRS, planSync } from './avatar-sync';
 import { AVATAR_DESIGNS } from '../../src/shared/ai-face-designs';
 
 describe('avatar sync planner', () => {
@@ -7,7 +7,7 @@ describe('avatar sync planner', () => {
     expect(ALLOWLIST).toContain('assets/abstract-performance.js');
     expect(ALLOWLIST).toContain('assets/preview.css');
     expect(ALLOWLIST).toContain('characters/core-eyes/index.html');
-    for (const d of AVATAR_DESIGNS) expect(ALLOWLIST).toContain(`assets/abstract/${d.character}.png`);
+    for (const d of AVATAR_DESIGNS) for (const f of FAMILY_FILES[d.family].assets(d)) expect(ALLOWLIST).toContain(f);
   });
 
   it('copies allowlisted files and ignores known non-runtime files', () => {
@@ -32,5 +32,30 @@ describe('avatar sync planner', () => {
 
   it('watches each vendored family directory and the thumbnail directory', () => {
     expect(WATCHED_DIRS).toEqual(expect.arrayContaining(['characters/core-eyes', 'assets/abstract']));
+  });
+
+  // SP1's list, written out: Task 1 of the SP2 plan moves the derivation to a
+  // per-family table and must not change a single entry.
+  const SP1_FAMILIES = ['core-eyes', 'luminous-faces', 'assistant-iris', 'fractal-presence'];
+  const SP1_CHARACTERS = [
+    'wheatley', 'space', 'rick', 'fact', 'morality', 'curiosity', 'intelligence', 'anger',
+    'paranoia', 'optimism', 'nihilism', 'priority', 'orbit', 'signal', 'gear', 'aperture',
+    'constellation', 'halo', 'prism', 'knot', 'portal', 'sun', 'pulse', 'assistant-iris', 'fractal-presence',
+  ];
+  const SP1_ALLOWLIST = [
+    'assets/preview.css', 'assets/preview-state.js', 'assets/abstract-performance.css', 'assets/abstract-performance.js',
+    ...SP1_FAMILIES.flatMap((f) => ['html', 'css', 'js'].map((x) => `characters/${f}/index.${x}`)),
+    ...SP1_CHARACTERS.map((c) => `assets/abstract/${c}.png`),
+  ];
+
+  it('keeps every SP1 entry as families are added', () => {
+    for (const f of SP1_ALLOWLIST) expect(ALLOWLIST).toContain(f);
+  });
+
+  it('watches the directory of every family page', () => {
+    for (const d of AVATAR_DESIGNS) {
+      const page = FAMILY_FILES[d.family].pages[0];
+      expect(WATCHED_DIRS).toContain(page.slice(0, page.lastIndexOf('/')));
+    }
   });
 });

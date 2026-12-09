@@ -1,8 +1,9 @@
-parts[23]{kind,id,path,accent,parity,geometry,purpose}:
+parts[24]{kind,id,path,accent,parity,geometry,purpose}:
   face,analog,src/apps/clock/AnalogClock.meta.json,config:accent,lvgl,spec,"The Swiss railway reference: sixty ticks, heavy white hands on a black dial, an accent second hand and pip."
   face,aperture,src/apps/clock/ApertureClock.meta.json,--color-accent,none,specless,"A plate covers the dial; the hour and minute show through two windows and step, nothing sweeps."
   face,complications-dark,src/apps/clock/ComplicationsDark.meta.json,config:accent,none,pending,The dark sibling of Complications Light: the same layout on a fixed dark dial.
   face,complications-light,src/apps/clock/ComplicationsLight.meta.json,config:accent,none,pending,A light dial laid out around sub-dial positions for complications.
+  face,daily,src/apps/clock/DailyClock.meta.json,config:accent,none,spec,"A dial whose art is generated fresh every day from the date, the season, the weather and how full the calendar is, while the hour marks and hands stay code-drawn on top."
   face,daylight,src/apps/clock/DaylightClock.meta.json,--color-accent,none,specless,"A 24-hour dial with noon at the top: one hand revolves per day and the ring shows sunrise to sunset in the accent, the rest in dusk."
   face,depletion,src/apps/clock/DepletionClock.meta.json,--color-accent,none,specless,"A 24-hour dial, midnight at top, where the accent wedge is the time left in the day."
   face,flip,src/apps/clock/FlipClock.meta.json,config:accent,none,specless,Split-flap digits that flip when they change.
