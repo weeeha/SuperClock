@@ -322,9 +322,6 @@ describe('UNCONSUMED_LEDGER — shrink-only, every entry carries a reason', () =
         '--surface-ground',
         '--surface-card',
         '--surface-sheet',
-        // 2026-12-16: its last kiosk reader, the Time Tracking task pill,
-        // became the Figma task tiles.
-        '--brand-ink',
         '--status-danger',
         '--status-ok',
         '--status-warn',

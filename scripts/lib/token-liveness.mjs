@@ -145,14 +145,6 @@ export function findReaders(token, sources) {
 // work still never adds a token here, named future consumer or not; wire it
 // or do not declare it.
 export const UNCONSUMED_LEDGER = [
-  // Kiosk (src/styles/tokens.css). Text on a --brand fill. Its one reader was
-  // the Time Tracking task pill, replaced on 2026-12-16 by the Figma task tiles
-  // (white icons on each task's own colour). token-contrast.test.ts still pins
-  // the --brand-ink/--brand pair, so it stays declared for the next brand fill.
-  {
-    token: '--brand-ink',
-    reason: 'text-on-brand role with no kiosk reader since the Time Tracking pill picker became tiles; contrast pair still pinned',
-  },
   // Kiosk (src/index.css). Both declared in the first @theme block and never
   // read: WeatherApp colours its dials without them. Deleting changes nothing
   // on glass; wiring them is a weather design decision, not a cleanup.
