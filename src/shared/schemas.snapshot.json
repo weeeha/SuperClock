@@ -432,6 +432,12 @@
           },
           "type": "array"
         },
+        "restMinutes": {
+          "default": 5,
+          "maximum": 60,
+          "minimum": 1,
+          "type": "number"
+        },
         "weekStart": {
           "default": "monday",
           "enum": [
@@ -439,6 +445,12 @@
             "sunday"
           ],
           "type": "string"
+        },
+        "workMinutes": {
+          "default": 25,
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
         }
       },
       "type": "object"

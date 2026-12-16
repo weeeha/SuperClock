@@ -8,7 +8,7 @@ Heuristics, deliberately simple: a schema field counts as read when its key appe
 
 - Apps: 18 registered; 17 with a schema; config read by 18 (safeParse 17, parse 0, cast 0, raw 1); never read by 0.
 - Faces: 21 registered; 20 with a schema; faceConfig read by 20 (safeParse 20, parse 0, cast 0, raw 0); never read by 1; night-exempt 7.
-- Schema fields: 102 declared (58 app, 44 face); 6 unread (6 app, 0 face).
+- Schema fields: 104 declared (60 app, 44 face); 7 unread (7 app, 0 face).
 
 ## Apps
 
@@ -28,7 +28,7 @@ Heuristics, deliberately simple: a schema field counts as read when its key appe
 | habits | app.habits | safeParse | 3 | weekStart, theme |
 | photo-frame | app.photo-frame | safeParse | 4 | source, sourcePath |
 | quote | app.quote | safeParse | 4 | sourceUrl |
-| time-tracking | app.time-tracking | safeParse | 4 | weekStart |
+| time-tracking | app.time-tracking | safeParse | 6 | dailyTargetHours, weekStart |
 | timer | app.timer | safeParse | 2 | none |
 | todo | app.todo | safeParse | 2 | none |
 | weather | app.weather | safeParse | 4 | none |

@@ -1,205 +1,203 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useReducer } from 'react';
 import { useHomeHold } from '../../core/hooks/useHomeHold';
+import { useClockHands } from '../../core/hooks/useClockHands';
 import type { AppProps } from '../../core/types';
 import { useNavigation } from '../../core/navigation';
 import { useRadar } from '../../core/radar';
 import { timeTrackingAppSchema } from '../../shared/schemas/app.time-tracking';
-import type { OccupancySummary } from '../../shared/occupancy';
 import PageDots from '../../core/widgets/PageDots';
+import { TaskIcon, WORK_GLYPH } from './TaskIcon';
+import { timerReducer, type Phase } from './timer-state';
+import {
+  REST_RING,
+  arcPath,
+  assignStyles,
+  dialDeg,
+  formatClock,
+  ringSegments,
+  sectorPath,
+  type Segment,
+  type TaskStyle,
+} from './task-kinds';
 
-type View = 0 | 1 | 2; // 0 focus timer, 1 task picker, 2 day summary
+// Layout and colours follow the Figma "Timetrack" section (Clock-Design-WIP,
+// node 627:25624): Working / Rest, Task View and Day View, all on a 1000 grid.
+
+type View = 0 | 1 | 2; // 0 timer (Working / Rest), 1 task tiles, 2 day ring
 
 // Radar absence longer than this auto-pauses a running timer; returning
 // auto-resumes it. The ring should only count time actually at the desk.
 const AWAY_GRACE_MS = 45_000;
-const OCCUPANCY_POLL_MS = 60_000;
+const LOG_KEY = 'superclock.time-tracking.log';
+const FONT = 'Inter, sans-serif';
 
-function formatHours(ms: number): string {
-  const totalMin = Math.round(ms / 60_000);
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+const C = 500;
+const RING_R = 441; // centre line of the Working ring band
+const RING_W = 95.8;
+
+function loadLog(): Segment[] {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (s): s is Segment =>
+        typeof s === 'object' && s !== null && typeof s.task === 'string' && typeof s.start === 'number' && typeof s.end === 'number',
+    );
+  } catch {
+    return [];
+  }
 }
 
-// Local date, not Date.parse — 'YYYY-MM-DD' strings parse as UTC midnight,
-// which lands on the previous day's weekday in any UTC+ timezone.
-function weekdayLetter(dateStr: string): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'narrow' });
-}
+// ── Working / Rest ───────────────────────────────────────────────────────────
 
-// Hourly rhythm strip: 24 bars, height ∝ at-desk time in that local hour.
-// Shared by the focus and summary views (same data, different placement).
-function HourlyStrip({ hourlyMs, baseY, maxH }: { hourlyMs: number[]; baseY: number; maxH: number }) {
-  const maxHourMs = Math.max(1, ...hourlyMs);
-  const barW = 14;
-  const gap = 6;
-  return (
-    <>
-      {hourlyMs.map((ms, hour) => {
-        const x = 500 - (24 * (barW + gap) - gap) / 2 + hour * (barW + gap);
-        const h = Math.max(4, (ms / maxHourMs) * maxH);
-        return (
-          <rect
-            key={hour}
-            x={x}
-            y={baseY - h}
-            width={barW}
-            height={h}
-            rx={2}
-            fill={ms > 0 ? '#FF8826' : 'var(--face-ghost)'}
-            opacity={ms > 0 ? 0.45 + 0.55 * (ms / maxHourMs) : 1}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-// ── Focus timer view ─────────────────────────────────────────────────────────
-
-function FocusView({
-  elapsed,
-  running,
-  autoPaused,
+function TimerView({
+  phase,
+  style,
   task,
-  occupancy,
-  radarLive,
-  present,
-  dailyTargetHours,
+  remainingMs,
+  fraction,
+  rounds,
+  status,
   onToggle,
 }: {
-  elapsed: number;
-  running: boolean;
-  autoPaused: boolean;
+  phase: Phase;
+  style: TaskStyle;
   task: string;
-  occupancy: OccupancySummary | null;
-  radarLive: boolean;
-  present: boolean;
-  dailyTargetHours: number;
+  remainingMs: number;
+  fraction: number;
+  rounds: number;
+  status: string | null;
   onToggle: () => void;
 }) {
-  const minutes = Math.floor(elapsed / 60);
-  const seconds = elapsed % 60;
-  const progress = Math.min(elapsed / (25 * 60), 1); // 25 min Pomodoro
-  const ringRadius = 485; // edge-to-edge, leaves room for 30px stroke
-  const circumference = 2 * Math.PI * ringRadius;
-  const offset = circumference * (1 - progress);
-
-  let status: string;
-  let statusColor: string;
-  if (running) {
-    status = 'Tap to pause';
-    statusColor = '#22C55E';
-  } else if (autoPaused) {
-    status = 'Paused, away from desk';
-    statusColor = '#EAB308';
-  } else {
-    status = elapsed > 0 ? 'Tap to resume' : 'Tap to start';
-    statusColor = 'var(--face-tick)';
-  }
-
-  const showOccupancy = occupancy !== null && (radarLive || occupancy.totalMs > 0);
-  const deskLabel = occupancy
-    ? `at desk today ${formatHours(occupancy.totalMs)} / ${dailyTargetHours}h`
-    : '';
-
+  const ring = phase === 'rest' ? REST_RING : style.ring;
+  const done = rounds % 4 === 0 && rounds > 0 && phase === 'rest' ? 4 : rounds % 4;
   return (
-    <div className="h-full w-full" onClick={onToggle}>
-      <svg
-        viewBox="0 0 1000 1000"
-        preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full"
-      >
-        {/* Progress ring — edge-to-edge */}
-        <circle cx="500" cy="500" r={ringRadius} fill="none" stroke="var(--face-ghost)" strokeWidth="30" />
-        <circle
-          cx="500" cy="500" r={ringRadius}
-          fill="none" stroke="#FF8826" strokeWidth="30" strokeLinecap="round"
-          strokeDasharray={circumference} strokeDashoffset={offset}
-          style={{ transform: 'rotate(-90deg)', transformOrigin: '500px 500px', transition: 'stroke-dashoffset 1s linear' }}
+    <svg viewBox="0 0 1000 1000" className="h-full w-full" onClick={onToggle}>
+      <defs>
+        <linearGradient id="tt-ring" x1="532.7" y1="941" x2="703.1" y2="150.5" gradientUnits="userSpaceOnUse">
+          <stop stopColor={ring[0]} />
+          <stop offset="1" stopColor={ring[1]} />
+        </linearGradient>
+        <linearGradient id="tt-glyph" x1="87" y1="0" x2="163" y2="196" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#284BFF" />
+          <stop offset="1" stopColor="#263999" />
+        </linearGradient>
+      </defs>
+      <circle cx={C} cy={C} r={RING_R} fill="none" stroke="var(--face-plate)" strokeWidth={RING_W} />
+      {fraction > 0 && (
+        <path
+          d={arcPath(C, C, RING_R, fraction)}
+          fill="none"
+          stroke="url(#tt-ring)"
+          strokeWidth={RING_W}
+          strokeLinecap="round"
         />
+      )}
+      {[0, 90, 180].map((deg) => {
+        const a = ((deg - 90) * Math.PI) / 180;
+        return <circle key={deg} cx={C + RING_R * Math.cos(a)} cy={C + RING_R * Math.sin(a)} r={16} fill="var(--face-ink)" fillOpacity={0.3} />;
+      })}
 
-        {/* Timer text */}
-        <text x="500" y="440" textAnchor="middle" fill="var(--face-ink)" fontSize="160" fontWeight="600" fontFamily="Inter, sans-serif">
-          {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
-        </text>
+      {phase === 'work' &&
+        (style.kind === 'laptop' ? (
+          <path d={WORK_GLYPH} transform="translate(413 260)" fill="url(#tt-glyph)" fillRule="evenodd" />
+        ) : (
+          <TaskIcon kind={style.kind} cx={C} cy={333} size={150} color={ring[0]} opacity={1} />
+        ))}
 
-        {/* Task name */}
-        <text x="500" y="540" textAnchor="middle" fill="var(--face-ink-muted)" fontSize="48" fontFamily="Inter, sans-serif">
-          {task}
-        </text>
-
-        {/* Status */}
-        <text x="500" y="620" textAnchor="middle" fill={statusColor} fontSize="36" fontFamily="Inter, sans-serif">
+      <text x={C} y={487} textAnchor="middle" fill="var(--face-ink)" fontSize="64" fontWeight={600} fontFamily={FONT}>
+        {phase === 'rest' ? 'Rest' : task}
+      </text>
+      <text
+        x={C}
+        y={671}
+        textAnchor="middle"
+        fill="var(--face-ink)"
+        fillOpacity={status ? 0.5 : 1}
+        fontSize="140"
+        fontWeight={600}
+        fontFamily={FONT}
+        style={{ fontVariantNumeric: 'tabular-nums' }}
+      >
+        {formatClock(remainingMs)}
+      </text>
+      {[0, 1, 2, 3].map((i) => (
+        <circle key={i} cx={396.5 + i * 69} cy={716} r={24} fill={i < done ? '#19A340' : 'var(--face-ghost)'} />
+      ))}
+      {status && (
+        <text x={C} y={812} textAnchor="middle" fill="var(--face-ink)" fillOpacity={0.55} fontSize={34} fontFamily={FONT}>
           {status}
         </text>
-
-        {showOccupancy && (
-          <>
-            {/* Radar-fed desk time vs daily target */}
-            <text x="500" y="695" textAnchor="middle" fill="var(--face-ink-muted)" fontSize="34" fontFamily="Inter, sans-serif">
-              {radarLive && <tspan fill={present ? '#22C55E' : 'var(--face-tick)'}>● </tspan>}
-              {deskLabel}
-            </text>
-
-            <HourlyStrip hourlyMs={occupancy.hourlyMs} baseY={776} maxH={48} />
-          </>
-        )}
-      </svg>
-    </div>
+      )}
+    </svg>
   );
 }
 
-// ── Task picker view ─────────────────────────────────────────────────────────
+// ── Task View ────────────────────────────────────────────────────────────────
 
-function TaskPickerView({
+const TILE_RADIUS = 325.5; // tile centre distance from the disc centre
+const TILE = 229.25;
+
+function TaskTilesView({
   projects,
+  styles,
   activeTask,
   onPick,
 }: {
   projects: string[];
+  styles: TaskStyle[];
   activeTask: string;
   onPick: (name: string) => void;
 }) {
-  const PILL_W = 620;
-  const PILL_H = 116;
-  const GAP = 34;
-  const totalH = projects.length * PILL_H + (projects.length - 1) * GAP;
-  const startY = 500 - totalH / 2;
-
+  const n = projects.length;
+  // Seven tiles fit at full size (360/7 degrees apart); more shrink to fit.
+  const size = n <= 7 ? TILE : Math.min(TILE, 2 * TILE_RADIUS * Math.sin(Math.PI / n) * 0.82);
+  const rx = size * 0.44;
   return (
     <svg viewBox="0 0 1000 1000" className="h-full w-full">
-      <text x="500" y={startY - 60} textAnchor="middle" fill="var(--face-tick)" fontSize="34" fontFamily="Inter, sans-serif">
-        Task
-      </text>
+      <defs>
+        <linearGradient id="tt-gym" x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="#FF8826" />
+          <stop offset="1" stopColor="#FF7012" />
+        </linearGradient>
+        {styles.map((s, i) =>
+          s.glow ? (
+            <filter key={i} id={`tt-glow-${i}`} x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="0" stdDeviation={projects[i] === activeTask ? 13.75 : 7.2} floodColor={s.glow} />
+            </filter>
+          ) : null,
+        )}
+      </defs>
       {projects.map((name, i) => {
-        const y = startY + i * (PILL_H + GAP);
+        const s = styles[i];
+        const deg = (i * 360) / n;
+        const cy = C - TILE_RADIUS;
         const active = name === activeTask;
         return (
-          <g key={name} onClick={() => onPick(name)} style={{ cursor: 'pointer' }}>
+          <g
+            key={name}
+            transform={`rotate(${deg} ${C} ${C})`}
+            onClick={() => onPick(name)}
+            style={{ cursor: 'pointer' }}
+            role="button"
+            aria-label={name}
+            aria-pressed={active}
+          >
             <rect
-              x={500 - PILL_W / 2}
-              y={y}
-              width={PILL_W}
-              height={PILL_H}
-              rx={PILL_H / 2}
-              fill={active ? '#FF8826' : 'var(--face-plate)'}
-              stroke={active ? '#FF8826' : 'var(--face-ghost)'}
-              strokeWidth="3"
+              x={C - size / 2}
+              y={cy - size / 2}
+              width={size}
+              height={size}
+              rx={rx}
+              fill={s.tile}
+              fillOpacity={s.tileOpacity}
+              filter={s.glow ? `url(#tt-glow-${i})` : undefined}
+              stroke={s.glow ? undefined : 'var(--face-ink)'}
+              strokeOpacity={s.glow ? undefined : active ? 0.6 : 0.22}
+              strokeWidth={s.glow ? undefined : 2}
             />
-            <text
-              x="500"
-              y={y + PILL_H / 2}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill={active ? 'var(--brand-ink)' : 'var(--face-ink-muted)'}
-              fontSize="44"
-              fontWeight="600"
-              fontFamily="Inter, sans-serif"
-            >
-              {name}
-            </text>
+            <TaskIcon kind={s.kind} cx={C} cy={cy} size={size * 0.48} color={s.glow ? 'white' : 'var(--face-ink)'} />
           </g>
         );
       })}
@@ -207,101 +205,92 @@ function TaskPickerView({
   );
 }
 
-// ── Day summary view ─────────────────────────────────────────────────────────
+// ── Day View ─────────────────────────────────────────────────────────────────
 
-function SummaryView({
-  occupancy,
-  radarLive,
-  present,
-  dailyTargetHours,
+const RING_OUT = 493;
+const RING_IN = 340.4;
+
+function DayView({
+  isActive,
+  segments,
+  colourOf,
 }: {
-  occupancy: OccupancySummary | null;
-  radarLive: boolean;
-  present: boolean;
-  dailyTargetHours: number;
+  isActive: boolean;
+  segments: Segment[];
+  colourOf: (task: string) => string;
 }) {
-  // Honest offline: no summary without server data — never fake zeros as live.
-  if (occupancy === null) {
-    return (
-      <svg viewBox="0 0 1000 1000" className="h-full w-full">
-        <text x="500" y="500" textAnchor="middle" fill="var(--face-tick)" fontSize="36" fontFamily="Inter, sans-serif">
-          occupancy data unavailable
-        </text>
-      </svg>
-    );
-  }
-
-  // history arrives most recent first (incl. today) — reverse for oldest-left.
-  const week = occupancy.history.slice(0, 7).reverse();
-  const maxDayMs = Math.max(1, ...week.map((d) => d.totalMs));
-  const DAY_W = 48;
-  const DAY_GAP = 26;
-  const weekLeft = 500 - (week.length * (DAY_W + DAY_GAP) - DAY_GAP) / 2;
-
+  const { time, hourDeg, minuteDeg, secondDeg } = useClockHands(isActive);
+  const shown = ringSegments(segments, time.getTime());
+  const weekday = time.toLocaleDateString('en-US', { weekday: 'short' });
   return (
     <svg viewBox="0 0 1000 1000" className="h-full w-full">
-      <text x="500" y="255" textAnchor="middle" fill="var(--face-tick)" fontSize="34" fontFamily="Inter, sans-serif">
-        {radarLive && <tspan fill={present ? '#22C55E' : 'var(--face-tick)'}>● </tspan>}
-        At desk today
-      </text>
-      <text x="500" y="380" textAnchor="middle" fill="var(--face-ink)" fontSize="120" fontWeight="600" fontFamily="Inter, sans-serif">
-        {formatHours(occupancy.totalMs)}
-      </text>
-      <text x="500" y="445" textAnchor="middle" fill="var(--face-tick)" fontSize="34" fontFamily="Inter, sans-serif">
-        of {dailyTargetHours}h target
+      <defs>
+        <filter id="tt-hand" x="-50%" y="-10%" width="200%" height="120%">
+          <feDropShadow dx="0" dy="4" stdDeviation="2" floodColor="var(--face-bg)" />
+        </filter>
+      </defs>
+      <path d={sectorPath(C, C, RING_IN, RING_OUT, 0, 359.99)} fill="var(--face-plate)" />
+      {shown.map((s) => (
+        <path
+          key={`${s.task}-${s.start}`}
+          d={sectorPath(C, C, RING_IN, RING_OUT, dialDeg(s.start), dialDeg(s.end))}
+          fill={colourOf(s.task)}
+          stroke="var(--face-bg)"
+          strokeWidth={4}
+          strokeLinejoin="round"
+        />
+      ))}
+
+      {/* Minute dial: twelve ticks on the 630 dial of the Figma GenericClockFace */}
+      {Array.from({ length: 12 }, (_, i) => (
+        <rect key={i} x={C - 6} y={C - 315} width={12} height={28.5} rx={6} fill="var(--face-ink)" transform={`rotate(${i * 30} ${C} ${C})`} />
+      ))}
+
+      <text x={C} y={319} textAnchor="middle" fontSize="76" fontWeight={600} fontFamily={FONT}>
+        <tspan fill="var(--face-ink)">{weekday}</tspan>
+        <tspan fill="#FF7A00"> {time.getDate()}</tspan>
       </text>
 
-      <HourlyStrip hourlyMs={occupancy.hourlyMs} baseY={610} maxH={70} />
-
-      {/* This week — one bar per day from the server's history */}
-      {week.map((day, i) => {
-        const x = weekLeft + i * (DAY_W + DAY_GAP);
-        const h = Math.max(4, (day.totalMs / maxDayMs) * 90);
-        const isToday = day.date === occupancy.date;
-        return (
-          <g key={day.date}>
-            <rect
-              x={x}
-              y={790 - h}
-              width={DAY_W}
-              height={h}
-              rx={4}
-              fill={day.totalMs > 0 ? (isToday ? '#FF8826' : '#7a4a1e') : 'var(--face-ghost)'}
-            />
-            <text
-              x={x + DAY_W / 2}
-              y="828"
-              textAnchor="middle"
-              fill={isToday ? 'var(--face-ink-muted)' : 'var(--face-tick)'}
-              fontSize="26"
-              fontFamily="Inter, sans-serif"
-            >
-              {weekdayLetter(day.date)}
-            </text>
-          </g>
-        );
-      })}
+      <g filter="url(#tt-hand)">
+        <rect x={C - 18} y={C - 247.68} width={36} height={265.68} rx={18} fill="var(--face-ink)" transform={`rotate(${hourDeg} ${C} ${C})`} />
+        <rect x={C - 18} y={C - 319.68} width={36} height={337.68} rx={18} fill="var(--face-ink)" transform={`rotate(${minuteDeg} ${C} ${C})`} />
+      </g>
+      <g transform={`rotate(${secondDeg} ${C} ${C})`}>
+        <rect x={C - 3.96} y={C - 319.3} width={7.92} height={396.3} rx={3.96} fill="#FF7A00" />
+        <circle cx={C} cy={C} r={18} fill="#FF7A00" />
+        <circle cx={C} cy={C} r={9.36} fill="var(--face-bg)" />
+      </g>
     </svg>
   );
 }
 
 // ── Root component ───────────────────────────────────────────────────────────
 
-/** Time Tracking — Pomodoro timer with radar auto-pause, plus the radar-fed
- *  "at desk today" total and hourly rhythm strip from /api/occupancy.
- *  Vertical swipe cycles focus timer → task picker → day summary. */
+/** Time Tracking — Pomodoro rounds per task with radar auto-pause. Work time
+ *  is logged per task on this clock and drawn as coloured segments around a
+ *  12-hour dial. Vertical swipe cycles timer → task tiles → day ring. */
 export default function TimeTrackingApp({ isActive, config }: AppProps) {
   const cfg = useMemo(() => {
     const parsed = timeTrackingAppSchema.safeParse(config ?? {});
     return parsed.success ? parsed.data : timeTrackingAppSchema.parse({});
   }, [config]);
+  const workMs = cfg.workMinutes * 60_000;
+  const restMs = cfg.restMinutes * 60_000;
+
   const [view, setView] = useState<View>(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  useHomeHold('time-tracking', isActive && running);
+  const [timer, dispatch] = useReducer(timerReducer, undefined, () => ({
+    phase: 'work' as Phase,
+    banked: 0,
+    runStart: null,
+    rounds: 0,
+    now: Date.now(),
+    log: loadLog(),
+  }));
+  const { phase, banked, runStart, rounds, now, log } = timer;
   const [autoPaused, setAutoPaused] = useState(false);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
-  const [occupancy, setOccupancy] = useState<OccupancySummary | null>(null);
+  const running = runStart !== null;
+  useHomeHold('time-tracking', isActive && running);
   const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
   const showGrid = useNavigation((s) => s.showGrid);
 
@@ -321,64 +310,57 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
     // defaultProject stays the fallback when no projects are configured
     return list.length > 0 ? list : [cfg.defaultProject.trim() || 'Focus'];
   }, [cfg]);
+  const styles = useMemo(() => assignStyles(projects), [projects]);
 
-  // A config push can remove the selected project — fall back to the first.
+  // A config push can remove the selected project: fall back to the first.
   const task = selectedTask !== null && projects.includes(selectedTask) ? selectedTask : projects[0];
+  const taskStyle = styles[projects.indexOf(task)];
 
+  // Wall-clock based, so a round keeps its time while another app is on
+  // screen; only the redraw is gated on isActive.
   useEffect(() => {
     if (!isActive || !running) return;
-    const timer = window.setInterval(() => setElapsed((e) => e + 1), 1000);
-    return () => window.clearInterval(timer);
-  }, [isActive, running]);
+    const tick = () => dispatch({ type: 'tick', at: Date.now(), task, workMs, restMs });
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [isActive, running, task, workMs, restMs]);
+
+  // Persist the work log (an external system; nothing renders from here).
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    } catch {
+      // storage full or blocked: the ring shows this session only
+    }
+  }, [log]);
 
   // Auto-pause after sustained absence; auto-resume shortly after return.
-  // Only pauses we initiated resume themselves — a manual pause stays paused.
+  // Only pauses we initiated resume themselves: a manual pause stays paused.
   useEffect(() => {
     if (!radarLive) return;
-    let timer: number | null = null;
+    let t: number | null = null;
     if (running && !present) {
-      timer = window.setTimeout(() => {
-        setRunning(false);
+      t = window.setTimeout(() => {
+        dispatch({ type: 'pause', at: Date.now() - AWAY_GRACE_MS, task }); // they left when absence began
         setAutoPaused(true);
       }, AWAY_GRACE_MS);
     } else if (!running && autoPaused && present) {
-      timer = window.setTimeout(() => {
-        setRunning(true);
+      t = window.setTimeout(() => {
+        dispatch({ type: 'resume', at: Date.now() });
         setAutoPaused(false);
       }, 500);
     }
     return () => {
-      if (timer !== null) window.clearTimeout(timer);
+      if (t !== null) window.clearTimeout(t);
     };
-  }, [radarLive, present, running, autoPaused]);
-
-  // Poll the server's occupancy log while this screen is shown.
-  useEffect(() => {
-    if (!isActive) return;
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await fetch('/api/occupancy');
-        if (!res.ok) return;
-        const data = (await res.json()) as OccupancySummary;
-        if (!cancelled) setOccupancy(data);
-      } catch {
-        // server unreachable — keep the last summary on screen
-      }
-    };
-    void load();
-    const timer = window.setInterval(() => void load(), OCCUPANCY_POLL_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, [isActive]);
+  }, [radarLive, present, running, autoPaused, task]);
 
   // View switching consumes vertical swipes via the shell's callback slot
-  // (same mechanism as HabitsApp's daily/monthly toggle). Touch-event
-  // stopPropagation never reaches the shell — it listens on the POINTER
-  // channel with pointer capture — so this slot is the only way to keep a
-  // swipe from also opening the app grid.
+  // (same mechanism as HabitsApp's daily/monthly toggle).
   useEffect(() => {
     if (!isActive) {
       setVerticalSwipeCallback(null);
@@ -390,12 +372,12 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
       } else if (view > 0) {
         setView((view - 1) as View);
       } else {
-        showGrid(); // swipe down at focus timer = the shell's default gesture
+        showGrid(); // swipe down at the timer = the shell's default gesture
       }
     };
     setVerticalSwipeCallback(cb);
     return () => {
-      // popLayout keeps the exiting app mounted after the next app registers —
+      // popLayout keeps the exiting app mounted after the next app registers;
       // only clear the slot if it's still ours.
       if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
     };
@@ -403,38 +385,55 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
 
   function toggleTimer() {
     setAutoPaused(false);
-    setRunning((r) => !r);
+    if (running) dispatch({ type: 'pause', at: Date.now(), task });
+    else dispatch({ type: 'resume', at: Date.now() });
   }
 
   function pickTask(name: string) {
+    if (name !== task) dispatch({ type: 'switchTask', at: Date.now(), from: task });
     setSelectedTask(name);
     setView(0); // picking a task returns to the timer it now labels
+  }
+
+  const phaseMs = phase === 'work' ? workMs : restMs;
+  const elapsed = Math.min(phaseMs, banked + (runStart !== null ? Math.max(0, now - runStart) : 0));
+
+  // The running segment is drawn live on the day ring.
+  const daySegments = useMemo(
+    () => (phase === 'work' && runStart !== null ? [...log, { task, start: runStart, end: now }] : log),
+    [log, phase, runStart, task, now],
+  );
+  const colourOf = useCallback(
+    (name: string) => {
+      const i = projects.indexOf(name);
+      return i >= 0 ? styles[i].segment : 'var(--face-tick)'; // a task since removed from config
+    },
+    [projects, styles],
+  );
+
+  let status: string | null = null;
+  if (!running) {
+    if (autoPaused) status = 'Paused, away from desk';
+    else if (elapsed > 0) status = 'Paused, tap to resume';
+    else status = 'Tap to start';
   }
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-(--face-bg)">
       {view === 0 && (
-        <FocusView
-          elapsed={elapsed}
-          running={running}
-          autoPaused={autoPaused}
+        <TimerView
+          phase={phase}
+          style={taskStyle}
           task={task}
-          occupancy={occupancy}
-          radarLive={radarLive}
-          present={present}
-          dailyTargetHours={cfg.dailyTargetHours}
+          remainingMs={phaseMs - elapsed}
+          fraction={elapsed / phaseMs}
+          rounds={rounds}
+          status={status}
           onToggle={toggleTimer}
         />
       )}
-      {view === 1 && <TaskPickerView projects={projects} activeTask={task} onPick={pickTask} />}
-      {view === 2 && (
-        <SummaryView
-          occupancy={occupancy}
-          radarLive={radarLive}
-          present={present}
-          dailyTargetHours={cfg.dailyTargetHours}
-        />
-      )}
+      {view === 1 && <TaskTilesView projects={projects} styles={styles} activeTask={task} onPick={pickTask} />}
+      {view === 2 && <DayView isActive={isActive} segments={daySegments} colourOf={colourOf} />}
       <div className="text-(--face-ink)">
         <PageDots count={3} index={view} />
       </div>
