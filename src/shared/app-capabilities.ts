@@ -34,7 +34,7 @@ export const APP_CAPABILITIES: Record<string, readonly AppCapability[]> = {
   'photo-frame': ['fetches', 'ticks'],
   quote: ['ticks'],
   // radar: presence-driven tracking.
-  'time-tracking': ['ticks', 'multiView', 'radar'],
+  'time-tracking': ['fetches', 'ticks', 'multiView', 'radar'],
   todo: ['multiView'],
   weather: ['fetches', 'ticks', 'multiView'],
   // One midnight setTimeout, which is not a tick (ticks = setInterval or rAF).

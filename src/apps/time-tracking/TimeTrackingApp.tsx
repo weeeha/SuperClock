@@ -6,6 +6,7 @@ import { useNavigation } from '../../core/navigation';
 import { useRadar } from '../../core/radar';
 import { timeTrackingAppSchema } from '../../shared/schemas/app.time-tracking';
 import PageDots from '../../core/widgets/PageDots';
+import type { OccupancySummary } from '../../shared/occupancy';
 import { TaskIcon, WORK_GLYPH } from './TaskIcon';
 import { timerReducer, type Phase } from './timer-state';
 import {
@@ -28,6 +29,14 @@ type View = 0 | 1 | 2; // 0 timer (Working / Rest), 1 task tiles, 2 day ring
 // Radar absence longer than this auto-pauses a running timer; returning
 // auto-resumes it. The ring should only count time actually at the desk.
 const AWAY_GRACE_MS = 45_000;
+const OCCUPANCY_POLL_MS = 60_000;
+
+function formatHours(ms: number): string {
+  const totalMin = Math.round(ms / 60_000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+}
 const LOG_KEY = 'superclock.time-tracking.log';
 const FONT = 'Inter, sans-serif';
 
@@ -214,10 +223,12 @@ function DayView({
   isActive,
   segments,
   colourOf,
+  desk,
 }: {
   isActive: boolean;
   segments: Segment[];
   colourOf: (task: string) => string;
+  desk: { label: string; dot: string | null };
 }) {
   const { time, hourDeg, minuteDeg, secondDeg } = useClockHands(isActive);
   const shown = ringSegments(segments, time.getTime());
@@ -251,6 +262,13 @@ function DayView({
         <tspan fill="#FF7A00"> {time.getDate()}</tspan>
       </text>
 
+      {/* Radar-fed desk time against the daily target (not in the Figma frame;
+          kept on Nick's call, 2026-12-16). Sits above the 6 o'clock tick. */}
+      <text x={C} y={720} textAnchor="middle" fill="var(--face-ink)" fillOpacity={0.6} fontSize={34} fontFamily={FONT}>
+        {desk.dot && <tspan fill={desk.dot}>● </tspan>}
+        {desk.label}
+      </text>
+
       <g filter="url(#tt-hand)">
         <rect x={C - 18} y={C - 247.68} width={36} height={265.68} rx={18} fill="var(--face-ink)" transform={`rotate(${hourDeg} ${C} ${C})`} />
         <rect x={C - 18} y={C - 319.68} width={36} height={337.68} rx={18} fill="var(--face-ink)" transform={`rotate(${minuteDeg} ${C} ${C})`} />
@@ -268,7 +286,7 @@ function DayView({
 
 /** Time Tracking — Pomodoro rounds per task with radar auto-pause. Work time
  *  is logged per task on this clock and drawn as coloured segments around a
- *  12-hour dial. Vertical swipe cycles timer → task tiles → day ring. */
+ *  12-hour dial, with the radar-fed desk time from /api/occupancy under it. Vertical swipe cycles timer → task tiles → day ring. */
 export default function TimeTrackingApp({ isActive, config }: AppProps) {
   const cfg = useMemo(() => {
     const parsed = timeTrackingAppSchema.safeParse(config ?? {});
@@ -297,6 +315,7 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
   const radar = useRadar();
   const radarLive = radar?.available === true;
   const present = radarLive ? radar.present === true : true;
+  const [occupancy, setOccupancy] = useState<OccupancySummary | null>(null);
 
   const projects = useMemo(() => {
     const seen = new Set<string>();
@@ -359,6 +378,28 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
     };
   }, [radarLive, present, running, autoPaused, task]);
 
+  // Poll the server's occupancy log (radar desk time) while this screen is shown.
+  useEffect(() => {
+    if (!isActive) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/occupancy');
+        if (!res.ok) return;
+        const data = (await res.json()) as OccupancySummary;
+        if (!cancelled) setOccupancy(data);
+      } catch {
+        // server unreachable: keep the last summary on screen
+      }
+    };
+    void load();
+    const t = window.setInterval(() => void load(), OCCUPANCY_POLL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(t);
+    };
+  }, [isActive]);
+
   // View switching consumes vertical swipes via the shell's callback slot
   // (same mechanism as HabitsApp's daily/monthly toggle).
   useEffect(() => {
@@ -411,6 +452,14 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
     [projects, styles],
   );
 
+  // Honest offline: no server summary means no number, never a fake zero.
+  const desk = occupancy
+    ? {
+        label: `at desk ${formatHours(occupancy.totalMs)} / ${cfg.dailyTargetHours}h`,
+        dot: radarLive ? (present ? '#22C55E' : 'var(--face-tick)') : null,
+      }
+    : { label: 'desk time unavailable', dot: null };
+
   let status: string | null = null;
   if (!running) {
     if (autoPaused) status = 'Paused, away from desk';
@@ -433,7 +482,7 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
         />
       )}
       {view === 1 && <TaskTilesView projects={projects} styles={styles} activeTask={task} onPick={pickTask} />}
-      {view === 2 && <DayView isActive={isActive} segments={daySegments} colourOf={colourOf} />}
+      {view === 2 && <DayView isActive={isActive} segments={daySegments} colourOf={colourOf} desk={desk} />}
       <div className="text-(--face-ink)">
         <PageDots count={3} index={view} />
       </div>

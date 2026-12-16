@@ -6,6 +6,12 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking: desk time back on the day ring (corrects the entry below)
+
+Nick chose "bring back" for the radar desk time. The app polls `/api/occupancy` again while active (60 s, keeps the last summary on failure) and the Day View shows "at desk 4h 20m / 8h" with the presence dot above the 6 o'clock tick, or "desk time unavailable" with no summary. `dailyTargetHours` is read again (declared-vs-read back to weekStart only), capability row back to `fetches`. Not in the Figma frame; placed on Nick's call. Gates green (1514 tests); rendered with a stubbed summary: `/mnt/project-files/time-tracking/day-with-desk-time.png`.
+
+---
+
 ## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking rebuilt to the Figma "Timetrack" design
 
 Asked by Nick ("work in parallel on this app, repeat the design in figma", Clock-Design-WIP node 627:25624). Read as: make the existing `time-tracking` app match the four Figma frames.
