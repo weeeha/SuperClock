@@ -15,7 +15,7 @@ export function backToList(): AgentsView {
  *  ways" swipe the same), so the function takes no direction. On the list
  *  it's a no-op — vertical swipes stay unclaimed there so the shell's
  *  default (swipe-down opens the grid) keeps working. */
-export function onVerticalSwipe(view: AgentsView): AgentsView {
+export function onPageSwipe(view: AgentsView): AgentsView {
   if (view.kind === 'chat') return { kind: 'avatar', agentId: view.agentId };
   if (view.kind === 'avatar') return { kind: 'chat', agentId: view.agentId };
   return view;

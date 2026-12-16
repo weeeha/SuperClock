@@ -99,18 +99,20 @@ export function useAppGestures(containerRef: React.RefObject<HTMLDivElement | nu
         nav.setPeek(null);
 
         // Origin zone + live nav state decide exactly one action (pure, tested
-        // in gesture-resolve.test.ts). Assigned-arc origins never fall through
-        // to app gestures; unclaimed inner vertical is a strict no-op.
+        // in gesture-resolve.test.ts). Edge origins never fall through to app
+        // gestures; inner vertical is the app's own scroll, never an action.
         const action = resolveDragEnd(zone, nav.mode, nav.settingsOpen, mx, my, vx, vy, sheetHeight());
         switch (action.type) {
           case 'hideSettings': nav.hideSettings(); break;
           case 'showSettings': nav.showSettings(); break;
           case 'showGrid': nav.showGrid(); break;
           case 'hideGrid': nav.hideGrid(); break;
-          case 'back': nav.goBack(); break; // strict no-op when no back callback
-          case 'vertical':
-            // App-owned; strict no-op when the active app registered nothing.
-            if (nav.verticalSwipeCallback) nav.verticalSwipeCallback(action.dir);
+          case 'page':
+            // App-owned. From a drilled view (a registered back handler) a
+            // swipe right is back (spec v1 NAV-B1); otherwise the app pages.
+            // Strict no-op when the active app registered nothing.
+            if (action.dir === 'prev' && nav.backCallback) nav.goBack();
+            else if (nav.pageCallback) nav.pageCallback(action.dir);
             break;
           case 'next': nav.swipeToNext(); break;
           case 'prev': nav.swipeToPrev(); break;

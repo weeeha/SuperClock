@@ -5,15 +5,13 @@ import { useNavigation } from '../../core/navigation';
 import { calendarAppSchema } from '../../shared/schemas/app.calendar';
 import { useCalendarEvents } from './useCalendarEvents';
 import type { Drill } from './calendar-utils';
-import { addDays, addMonths, eventsForDay, monthWeeks, popDrill } from './calendar-utils';
-import CoverView from './CoverView';
+import { addDays, addMonths, monthWeeks, popDrill } from './calendar-utils';
+import TodayDial from './TodayDial';
 import WeekView from './WeekView';
 import MonthView from './MonthView';
 import YearView from './YearView';
 import DayView from './DayView';
 import DetailsView from './DetailsView';
-import FieldsCalendar from './FieldsCalendar';
-import { useSkin } from '../../core/skin';
 import PageDots from '../../core/widgets/PageDots';
 
 type LadderView = 'cover' | 'week' | 'month' | 'year';
@@ -27,9 +25,8 @@ export default function CalendarApp({ isActive, config }: AppProps) {
     const parsed = calendarAppSchema.safeParse(config ?? {});
     return parsed.success ? parsed.data : calendarAppSchema.parse({});
   }, [config]);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
   const setBackCallback = useNavigation((s) => s.setBackCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
 
   const [now, setNow] = useState(() => new Date());
   const [view, setView] = useState<LadderView>(cfg.defaultView);
@@ -87,41 +84,37 @@ export default function CalendarApp({ isActive, config }: AppProps) {
   }, [view, focusDate, now, cfg.weekStart]);
 
   const { events, offline, notConfigured, loading } = useCalendarEvents(fromIso, toIso, isActive);
-  // Fields skin: only the resting cover has a Fields design so far; the zoom
-  // ladder and drills keep today's look (skins spec, decision 3).
-  const fields = useSkin() === 'fields';
-  const todayEvents = useMemo(() => eventsForDay(events, now), [events, now]);
+  // Spec v1: the resting page is the dark Today dial in every skin; the flat
+  // Fields cover (FieldsCalendar.tsx) is no longer shown for Calendar.
 
-  // Vertical swipe: climbs/descends the zoom ladder; while drilled, swipe down
-  // pops the drill stack and swipe up is ignored. Swipe down at cover falls
-  // through to the shell's grid gesture (Habits pattern, guarded cleanup).
+  // Sideways pages (spec v1): Today, Week, Month, Year. While drilled, prev
+  // pops the drill stack and next is ignored. At Today, prev stays (Habits
+  // pattern, guarded cleanup).
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
+    const cb = (dir: 'next' | 'prev') => {
       lastInteractionRef.current = Date.now();
       if (drill) {
-        if (dir === 'down') setDrill(popDrill(drill)); // same walk as the back gesture
+        if (dir === 'prev') setDrill(popDrill(drill)); // same walk as the back gesture
         return; // swipe up ignored while drilled
       }
       const idx = LADDER.indexOf(view);
-      if (dir === 'up') {
+      if (dir === 'next') {
         if (idx < LADDER.length - 1) setView(LADDER[idx + 1]);
       } else if (idx > 0) {
         setView(LADDER[idx - 1]);
-      } else {
-        showGrid(); // swipe down at cover = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, drill, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, drill, setPageCallback]);
 
   // System back (left-arc rim swipe): pop one drill level per fire — the same
   // "go up one level" walk the removed back chevron drove (details → day →
@@ -160,7 +153,14 @@ export default function CalendarApp({ isActive, config }: AppProps) {
       />
     );
   } else if (view === 'cover') {
-    content = <CoverView now={now} todayEvents={todayEvents} />;
+    content = (
+      <TodayDial
+        now={now}
+        events={events}
+        timeFormat={cfg.timeFormat}
+        tell={notConfigured ? 'Add a calendar in the admin' : offline ? 'Offline, showing saved events' : loading && events.length === 0 ? 'Loading…' : null}
+      />
+    );
   } else if (view === 'week') {
     content = (
       <WeekView
@@ -214,29 +214,20 @@ export default function CalendarApp({ isActive, config }: AppProps) {
     );
   }
 
-  // The Fields skin paints its own disc from --fields-calendar*; the wrapper
-  // behind it is the palette surface like every other app (SUR-1).
-  if (fields && view === 'cover' && !drill) {
-    return (
-      <div className="relative h-full w-full bg-(--face-bg) overflow-hidden">
-        <FieldsCalendar now={now} events={events} timeFormat={cfg.timeFormat} offline={offline}
-                        notConfigured={notConfigured} loading={loading} page={0} pageCount={LADDER.length} />
-      </div>
-    );
-  }
-
   return (
     <div className="relative h-full w-full bg-(--face-bg) overflow-hidden">
       {content}
       {/* Honest tells: config state beats network state — "not configured"
           is actionable (set CALENDAR_ICS_URL), "offline, cached" is not. */}
-      {(notConfigured || offline) && (
+      {(notConfigured || offline) && !(view === 'cover' && !drill) && (
         <p className="absolute left-0 right-0 text-center text-(--face-ink-muted) text-[2.8vmin] pointer-events-none" style={{ bottom: `${CALENDAR_TELL.bottomPct}%` }}>
           {notConfigured ? 'calendar not configured' : 'offline, cached'}
         </p>
       )}
       {!drill && (
-        <div className="text-(--face-ink)">
+        // The Today dial sits on the always-dark sheet, so its dots read
+        // --sheet-ink there; the other pages keep the face ink.
+        <div className="text-(--face-ink)" style={view === 'cover' ? { color: 'hsl(var(--sheet-ink))' } : undefined}>
           <PageDots count={LADDER.length} index={LADDER.indexOf(view)} />
         </div>
       )}

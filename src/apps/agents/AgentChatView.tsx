@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { mockAgentProvider, type Agent, type AgentMessage } from './provider';
+import { gatewayAgentProvider, type Agent, type AgentMessage } from './provider';
+import { replyLabel, replyState } from './reply-state';
 import AgentPortrait from './AgentPortrait';
 import StateRing from './StateRing';
 import type { MicState } from './mic-state';
@@ -9,10 +10,12 @@ const MASK =
 
 export default function AgentChatView({
   agent,
+  isActive,
   micState,
   onBack,
 }: {
   agent: Agent;
+  isActive: boolean;
   micState: MicState;
   onBack: () => void;
 }) {
@@ -28,15 +31,38 @@ export default function AgentChatView({
     setMessages([]);
   }
 
+  // Polled while the chat is on screen, so a reply lands without a tap. The
+  // same tick moves `now`, which walks the reply state (sent, thinking, no
+  // answer). A failed poll keeps the messages already shown and says offline.
+  const [offline, setOffline] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
+    if (!isActive) return;
     let cancelled = false;
-    mockAgentProvider.getConversation(agent.id).then((m) => {
-      if (!cancelled) setMessages(m);
-    });
+    const load = () => {
+      setNow(Date.now());
+      gatewayAgentProvider.getConversation(agent.id).then(
+        (m) => {
+          if (cancelled) return;
+          setMessages(m);
+          setOffline(false);
+        },
+        () => {
+          if (!cancelled) setOffline(true);
+        },
+      );
+    };
+    load();
+    const id = setInterval(load, 5_000);
     return () => {
       cancelled = true;
+      clearInterval(id);
     };
-  }, [agent.id]);
+  }, [agent.id, isActive]);
+
+  const footer = offline
+    ? 'Agents offline, showing saved messages'
+    : replyLabel(replyState(messages, now), agent.name) ?? 'Voice not connected yet';
 
   return (
     <div className="relative w-full h-full bg-(--face-bg) text-(--face-ink) flex flex-col items-center">
@@ -77,7 +103,7 @@ export default function AgentChatView({
         ))}
       </div>
 
-      <div className="pb-14 text-(--face-ink-muted) text-lg">●  listening…</div>
+      <div className="pb-14 text-(--face-ink-muted) text-lg">{footer}</div>
     </div>
   );
 }

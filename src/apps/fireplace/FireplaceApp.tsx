@@ -1,7 +1,9 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import type { AppProps } from '../../core/types';
 import { fireplaceAppSchema } from '../../shared/schemas/app.fireplace';
-import { bucketOf, buildFlameSprites, emberColor, spawnPerFrame } from './fire-params';
+import { bucketOf, buildFlameSprites, emberColor, spawnPerFrame, type Hue, type Intensity } from './fire-params';
+import { canRunShaderFire, flameUniforms } from './shader-params';
+import ShaderFire from './ShaderFire';
 
 interface Particle {
   x: number;
@@ -13,11 +15,28 @@ interface Particle {
   size: number;
 }
 
-/** Fireplace ambient screen — Canvas particle fire simulation */
+/** Fireplace ambient screen. Spec v1 draws it with a WebGL shader (hearth,
+ *  flame, logs, embers: ShaderFire.tsx); a browser without WebGL keeps the
+ *  old particle fire below, which is also the fallback until the shader has
+ *  passed its 30-minute heat test on fastclock (FIR-3). */
 export default function FireplaceApp({ isActive, config }: AppProps) {
   // Calendar pattern: the admin's config validated against app.fireplace, defaults otherwise.
   const parsed = fireplaceAppSchema.safeParse(config ?? {});
   const { intensity, hue } = parsed.success ? parsed.data : fireplaceAppSchema.parse({});
+  const [shader] = useState(canRunShaderFire);
+  const uniforms = useMemo(() => flameUniforms(intensity, hue), [intensity, hue]);
+  if (shader) {
+    return (
+      <div className="h-full w-full bg-black">
+        <ShaderFire isActive={isActive} uniforms={uniforms} />
+      </div>
+    );
+  }
+  return <ParticleFire isActive={isActive} intensity={intensity} hue={hue} />;
+}
+
+/** The pre-v1 canvas particle fire, kept as the no-WebGL fallback. */
+function ParticleFire({ isActive, intensity, hue }: { isActive: boolean; intensity: Intensity; hue: Hue }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const animRef = useRef<number>(0);

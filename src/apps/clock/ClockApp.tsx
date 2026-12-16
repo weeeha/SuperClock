@@ -18,24 +18,24 @@ function FaceCycle(props: AppProps & { configFaceId: string | undefined }) {
   // instance (fastclock's Rally playlist, 2026-11-01) still swipes through
   // every face, and a remount lands back on the configured one.
   const [faceIndex, setFaceIndex] = useState(() => startIndexFor(configFaceId));
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   useEffect(() => {
     if (!props.isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'down') setFaceIndex((i) => (i + 1) % SWIPE_CYCLE_ORDER.length);
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') setFaceIndex((i) => (i + 1) % SWIPE_CYCLE_ORDER.length);
       else setFaceIndex((i) => (i - 1 + SWIPE_CYCLE_ORDER.length) % SWIPE_CYCLE_ORDER.length);
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [props.isActive, setVerticalSwipeCallback]);
+  }, [props.isActive, setPageCallback]);
 
   const Face = SWIPE_CYCLE_ORDER[faceIndex];
   const faceId = faceIdAt(faceIndex);

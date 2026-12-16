@@ -3,14 +3,14 @@
 // and that zod v4's check-attaching (.min/.refine return the same class, no
 // ZodEffects wrapper) keeps working across zod upgrades.
 
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { z } from 'zod';
 import { habitsAppSchema } from '../../shared/schemas/app.habits';
 import { timeTrackingAppSchema } from '../../shared/schemas/app.time-tracking';
 import { agentsAppSchema } from '../../shared/schemas/app.agents';
 import { weatherAppSchema, WEATHER_PAGE_ENUM } from '../../shared/schemas/app.weather';
 import { SCHEMAS } from '../../shared/schema-registry';
-import { describeArray, humanize, splitEnumSelection, unwrap } from './schema-introspect';
+import { describeArray, describeEnumRecord, humanize, recordKeysFrom, splitEnumSelection, unwrap } from './schema-introspect';
 
 describe('describeArray', () => {
   test('classifies habits.habits as a string list', () => {
@@ -77,7 +77,9 @@ describe('registry sweep — every registered schema field renders with a known 
           inner instanceof z.ZodNumber ||
           inner instanceof z.ZodEnum ||
           inner instanceof z.ZodBoolean ||
-          describeArray(field) !== null;
+          describeArray(field) !== null ||
+          // A record renders only when its meta names the list holding its keys.
+          (describeEnumRecord(field) !== null && Boolean(entry.meta?.[key]?.keysFrom));
         expect.soft(supported, `${id}.${key} would render "unsupported field"`).toBe(true);
       }
     });
@@ -120,5 +122,22 @@ describe('splitEnumSelection', () => {
       enabled: [],
       disabled: ['now', 'temp', 'conditions', 'precip'],
     });
+  });
+});
+
+describe('describeEnumRecord / recordKeysFrom', () => {
+  it('reads the enum options of a defaulted record', () => {
+    const s = z.record(z.string(), z.enum(['a', 'b'])).default({});
+    expect(describeEnumRecord(s)).toEqual({ options: ['a', 'b'] });
+    expect(describeEnumRecord(z.array(z.string()))).toBeNull();
+  });
+
+  it('keys by trimmed lowercased entry and falls back to the sibling default', () => {
+    const sib = z.array(z.string()).default(['Read', 'Water']);
+    expect(recordKeysFrom([' Read ', 'read', 'Gym', ''], sib)).toEqual([
+      { id: 'read', label: 'Read' },
+      { id: 'gym', label: 'Gym' },
+    ]);
+    expect(recordKeysFrom(undefined, sib).map((k) => k.id)).toEqual(['read', 'water']);
   });
 });

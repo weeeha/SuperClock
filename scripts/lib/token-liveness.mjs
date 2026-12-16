@@ -259,10 +259,6 @@ export const UNCONSUMED_LEDGER = [
     reason: 'admin text on --status-warn; aliasing --color-warning-foreground onto this role only adds a declaration line the gate strips, so this stays unreachable until a component writes hsl(var(--status-warn-ink)) directly or the gate gains a tier-aware predicate that credits the alias',
   },
   {
-    token: '--line',
-    reason: 'admin border colour; the --color-border and --color-input aliases sub-project 2 plans are declaration lines the gate strips, so retiring this entry needs a component that writes hsl(var(--line)) directly or a consumedRamps-style predicate for the alias-plus-utility path',
-  },
-  {
     token: '--focus',
     reason: 'admin focus-ring colour; aliasing --color-ring onto this role only creates a declaration line the gate strips, leaving this ledgered until a component writes hsl(var(--focus)) directly or the gate gains a tier-aware alias-plus-utility predicate',
   },

@@ -7,6 +7,12 @@
 // classified by its ORIGIN zone at drag start (gesture-zones.ts) and resolved
 // to exactly one action here. An assigned-arc origin OWNS its gesture: it never
 // falls through to inner app behavior (sub-threshold = snap-back no-op).
+//
+// Spec v1 (2026-12-16, Nick): edges switch apps, the inner disc belongs to the
+// app. Left edge dragged right = previous app, right edge dragged left = next
+// app; an inner sideways swipe pages inside the app (or goes back from a
+// drilled view); an inner vertical drag is the app's own scroll, never a nav
+// action. Top edge = grid, bottom edge = quick settings, as before.
 
 import type { NavMode } from './navigation';
 import type { TouchZone } from './gesture-zones';
@@ -21,8 +27,7 @@ export type DragAction =
   | { type: 'showSettings' }
   | { type: 'showGrid' }
   | { type: 'hideGrid' }
-  | { type: 'back' }
-  | { type: 'vertical'; dir: 'up' | 'down' }
+  | { type: 'page'; dir: 'next' | 'prev' }
   | { type: 'next' }
   | { type: 'prev' };
 
@@ -61,22 +66,23 @@ export function resolveDragEnd(
   if (mode === 'app' && zone === 'top-arc' && my >= ARC_MIN_TRAVEL) {
     return { type: 'showGrid' };
   }
-  if (mode === 'app' && zone === 'left-arc' && mx >= ARC_MIN_TRAVEL) {
-    return { type: 'back' }; // strict no-op downstream when no back callback
+  if (mode === 'app' && zone === 'left-arc' && mx >= ARC_MIN_TRAVEL && mx > absY) {
+    return { type: 'prev' };
+  }
+  if (mode === 'app' && zone === 'right-arc' && -mx >= ARC_MIN_TRAVEL && -mx > absY) {
+    return { type: 'next' };
   }
 
-  // An assigned-arc origin owns its gesture: sub-threshold = snap-back no-op,
-  // never an app gesture (spec: one gesture, one outcome). Only inner and the
-  // unassigned right arc reach the app branches below.
-  if (zone !== 'inner' && zone !== 'right-arc') return { type: 'none' };
+  // Every other arc origin owns its gesture: below threshold, or the wrong
+  // direction for its edge, is a snap-back no-op.
+  if (zone !== 'inner') return { type: 'none' };
 
-  // ---- Inner vertical: app-owned or STRICT NO-OP (spec decision 2a) ----
-  if (isVerticalSwipe) {
-    return mode === 'app' ? { type: 'vertical', dir: my > 0 ? 'down' : 'up' } : { type: 'none' };
-  }
+  // Inner vertical: the app scrolls its own content (native overflow), the
+  // shell does nothing.
+  if (isVerticalSwipe) return { type: 'none' };
 
-  // ---- Inner horizontal: switch apps ----
   if (mode !== 'app') return { type: 'none' };
   if (absX < SWIPE_THRESHOLD || Math.abs(vx) < SWIPE_VELOCITY) return { type: 'none' };
-  return mx < 0 ? { type: 'next' } : { type: 'prev' };
+  // Content follows the finger: a swipe left brings the next page in.
+  return { type: 'page', dir: mx < 0 ? 'next' : 'prev' };
 }

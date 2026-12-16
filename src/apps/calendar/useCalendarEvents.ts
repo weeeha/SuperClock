@@ -12,7 +12,8 @@ function loadCache(): CalendarEvent[] {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return [];
-    return (JSON.parse(raw) as Cached).events ?? [];
+    const events = (JSON.parse(raw) as Cached).events;
+    return Array.isArray(events) ? events : [];
   } catch {
     return [];
   }
@@ -72,7 +73,8 @@ export function useCalendarEvents(fromIso: string, toIso: string, enabled: boole
           }
         }
         if (!res.ok) throw new Error(`status ${res.status}`);
-        const data = (await res.json()) as CalendarEvent[];
+        const data = (await res.json()) as unknown;
+        if (!Array.isArray(data)) throw new Error('calendar: expected an array');
         if (cancelled) return;
         setEvents(data);
         saveCache(data);

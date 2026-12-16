@@ -391,8 +391,8 @@
       "severity": "blocker",
       "detect": {
         "method": "requires",
-        "when": "setVerticalSwipeCallback\\(",
-        "must": "verticalSwipeCallback === ",
+        "when": "setPageCallback\\(",
+        "must": "pageCallback === ",
         "flags": "",
         "scope": [
           "src/apps"
@@ -403,7 +403,7 @@
         "exempt": [],
         "falsePositives": "A file that guards through a helper defined elsewhere would read as unguarded; none exists today. Shipped at review on 2026-09-05 with two baseline rows (Agents, Weather); promoted to blocker the same day once both adopted the HabitsApp shape."
       },
-      "fix": "Copy HabitsApp exactly: capture the callback in a const, register it, and in cleanup null the slot only if useNavigation.getState().verticalSwipeCallback === cb.",
+      "fix": "Copy HabitsApp exactly: capture the callback in a const, register it, and in cleanup null the slot only if useNavigation.getState().pageCallback === cb.",
       "why": "SwipeContainer's popLayout keeps the exiting app mounted after the next app registers, so an unconditional null in cleanup stomps the incoming app's registration and every gesture dies (AGENTS.md, Traps already paid for)."
     },
     {
@@ -424,7 +424,7 @@
         "exempt": []
       },
       "fix": "Same shape as NAV-1: guarded cleanup that nulls the slot only if it is still yours (CalendarApp is the reference consumer).",
-      "why": "backCallback follows the registration and cleanup contract of verticalSwipeCallback exactly (AGENTS.md Gestures)."
+      "why": "backCallback follows the registration and cleanup contract of pageCallback exactly (AGENTS.md Gestures)."
     },
     {
       "id": "KIO-1",

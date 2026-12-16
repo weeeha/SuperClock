@@ -51,8 +51,8 @@ const navRule: TestRule = {
   severity: 'blocker',
   detect: {
     method: 'requires',
-    when: 'setVerticalSwipeCallback\\(',
-    must: 'verticalSwipeCallback === ',
+    when: 'setPageCallback\\(',
+    must: 'pageCallback === ',
     flags: '',
     scope: [FIXTURES],
     include: ['.tsx'],
@@ -145,7 +145,7 @@ describe('rulecheck: requires (co-occurrence) claims', () => {
     expect(violations).toHaveLength(1);
     expect(violations[0].id).toBe('NAV-1');
     expect(violations[0].line).toBe(4);
-    expect(violations[0].snippet).toContain('setVerticalSwipeCallback(');
+    expect(violations[0].snippet).toContain('setPageCallback(');
   });
 
   it('stays quiet when both patterns are present', () => {
