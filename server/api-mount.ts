@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { getCalendarEvents, listPhotos } from './handlers';
 import { claudeUsageHandler } from './claude-usage-proxy';
 import { githubContributionsHandler } from './github-proxy';
+import { agentsRouter } from './agents-proxy';
 import deviceRoutes from './device-routes';
 import adminRoutes from './admin-routes';
 import radarRoutes from './radar/routes';
@@ -69,6 +70,9 @@ export function buildApiApp(opts: MountOptions): Express {
   app.get('/api/claude-usage', claudeUsageHandler);
 
   app.get('/api/github/contributions', githubContributionsHandler);
+
+  // Agents gateway proxy: 503 until AGENTS_GATEWAY_URL is set (agents-proxy.ts).
+  app.use('/api/agents', agentsRouter());
 
   // Before deviceRoutes: its own body parser and token gate (daily-face-routes.ts).
   mountDailyFace(app);

@@ -19,7 +19,7 @@ export const HARDWARE_CAPABILITIES = ['audio', 'mic', 'radar'] as const satisfie
 
 export const APP_CAPABILITIES: Record<string, readonly AppCapability[]> = {
   // mic: the voice pipeline the app is designed around (a mock mic state today).
-  agents: ['ticks', 'multiView', 'mic'],
+  agents: ['fetches', 'ticks', 'multiView', 'mic'],
   // radar: breathing detection reads the A121 through /api/occupancy.
   breathing: ['ticks', 'radar'],
   calendar: ['fetches', 'ticks', 'multiView'],
