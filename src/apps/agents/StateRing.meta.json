@@ -1,7 +1,7 @@
 {
   "kind": "widget",
   "id": "state-ring",
-  "purpose": "The always-on-mic indicator: a ring just inside the bezel whose state is the whole message. Idle is near invisible, listening breathes, thinking rotates a conic gap, speaking holds steady.",
+  "purpose": "The live-voice indicator: a ring just inside the bezel whose state is the whole message, driven by the voice store (src/core/voice) and drawn over every app while a session is live. Idle is near invisible, listening breathes, thinking rotates a conic gap, speaking holds steady.",
   "tokens": [],
   "states": [
     { "state": "idle", "recipe": "The ring at 8 percent opacity; present but not read." },

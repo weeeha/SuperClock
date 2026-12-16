@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "commands": [
+    { "name": "start_timer", "rpc": "clock.start_timer",
+      "say": { "ok": "{duration}, starting now.", "timer_running": "A timer is already running.", "out_of_range": "The timer goes up to sixty minutes." } },
+    { "name": "cancel_timer", "rpc": "clock.cancel_timer",
+      "say": { "ok": "Timer cancelled.", "no_timer": "No timer is running." } },
+    { "name": "open_app", "rpc": "clock.open_app",
+      "say": { "ok": "Here's the {app_name}.", "app_not_enabled": "The {app_name} isn't on this clock." } },
+    { "name": "add_todo", "rpc": "clock.add_todo",
+      "say": { "ok": "Added {title}.", "empty": "I didn't catch what to add." } },
+    { "name": "go_home", "rpc": "clock.go_home", "say": { "ok": "Okay." } },
+    { "name": "end_session", "rpc": "clock.end_session", "say": { "ok": "Okay." } },
+    { "name": "unparsed_timer", "rpc": null,
+      "say": { "ok": "Say it like this: ten minute timer." } }
+  ],
+  "fallback": "That didn't work.",
+  "apps": {
+    "weather": ["weather", "forecast"],
+    "calendar": ["calendar", "schedule"],
+    "timer": ["timer"],
+    "todo": ["to do list", "todo list", "list"],
+    "clock": ["clock"],
+    "alarm": ["alarm"],
+    "habits": ["habits"],
+    "fitness": ["workout", "fitness"],
+    "github": ["github"],
+    "agents": ["agents"],
+    "countdown": ["countdown"],
+    "quote": ["quote"],
+    "photo-frame": ["photos", "photo frame"],
+    "fireplace": ["fireplace", "fire"],
+    "breathing": ["breathing"],
+    "time-tracking": ["time tracking"],
+    "claude-usage": ["usage", "claude usage"],
+    "ai-face": ["face"]
+  }
+}

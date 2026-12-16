@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { MIC_STATES, nextMicState } from './mic-state';
+import { MIC_STATES, MIC_STATUS } from './mic-state';
 
-describe('mic state cycle', () => {
-  it('cycles idle → listening → thinking → speaking → idle', () => {
+describe('mic states', () => {
+  it('are the four ring states, each with a status line', () => {
     expect(MIC_STATES).toEqual(['idle', 'listening', 'thinking', 'speaking']);
-    expect(nextMicState('idle')).toBe('listening');
-    expect(nextMicState('speaking')).toBe('idle');
+    expect(Object.keys(MIC_STATUS)).toEqual([...MIC_STATES]);
   });
 });

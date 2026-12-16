@@ -28,6 +28,24 @@
       "autoPort": false
     },
     {
+      "name": "dev-voice",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--host",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180,
+      "autoPort": false,
+      "env": {
+        "LIVEKIT_URL": "ws://127.0.0.1:7880",
+        "LIVEKIT_API_KEY": "devkey",
+        "LIVEKIT_API_SECRET": "secret"
+      }
+    },
+    {
       "name": "prod",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

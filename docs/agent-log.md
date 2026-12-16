@@ -64,6 +64,102 @@ Rechecked five defects from `docs/design/2026-11-01-app-functional-review.md` ag
 **Fixed:** `TimerDial.tsx` and `AlarmDial.tsx` wrap `setPointerCapture` in a try, so a NotFoundError no longer aborts pointerdown before the drag state is set. Tests first: `TimerDial.test.tsx`, `AlarmDial.test.tsx` failed (no onChange / onRotate call), pass after. Checked in the dev kiosk (Vite on 5181, Chromium): `setPointerCapture(4245)` throws NotFoundError, and synthetic pointer drags with that id moved the Timer 01:00 to 16:00 and the Alarm 07:00 to 07:05 with no page error. `docs/health.md` regenerated (tree file count).
 
 **Open, Nick's call (review item 6):** admin options the apps ignore: Quote `source: url` and `sourceUrl`, Photo Frame `source` and `sourcePath`, Habits `weekStart` and `theme`, Focus `weekStart`, Claude usage `scope` (already `unimplemented` in its meta, so the admin shows it disabled with a note). Remove from the schema (breaking: `FLEET_SCHEMA_VERSION` bump plus a `migrateFleet` step) or build them. Code left alone.
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: LiveKit installed, verified end to end on the Mac, Lifey's style fixed; fastclock and services still waiting
+
+Nick: "Yes, install it" (gate 1 of 4). `brew install livekit` put `livekit-server` 1.13.11 on the Mac Studio. It runs by hand, `--dev --bind 127.0.0.1` (the dev key pair is public, so not on the LAN), with `whisper-server` on 8891 and the agent; no service is installed.
+
+**Verified through a real LiveKit room:**
+- The join token signed by `server/voice-token.ts` with `node:crypto` is accepted by `livekit-server` ("join request validated"), so the claim layout is right.
+- `voice-agent/measure.py` (Task 5, rewritten to stand in for the clock in a real room: token from the kiosk route, Kokoro speech in real time, the `clock.*` RPCs answered) at Mac load about 12. Final run, agent in `start` mode, after the style change: first sound 2.12 s, Lifey's answer 2.24 s median (5.5, 2.2, 2.1), a command reaches the clock 0.79 s after speech ends and is confirmed aloud at 1.22 s, the agent is listening 2.4 s after the join. Earlier runs and their numbers are in `voice-agent/README.md`; JSON in `docs/drafts/live-voice/results/`.
+- The dev kiosk itself (the Browser pane blocks the mic, so pre-rendered speech went in through a patched `getUserMedia`; the store, transport, RPC handlers and Timer are the real ones): tap to `listening` 2.8 to 3.0 s in `start` mode (6.5 s in `dev`); "ten minute timer" started the Timer at 10:00 1.0 s after speech ended and switched to it; a question to Lifey got a real answer, and Lifey's chat in the Agents app showed the live turns; "that's all" ended the session; Talk to Lifey in quick settings on Weather, with a Timer running, answered "A timer is already running."; the session ended itself about 20 s after the last turn; afterwards no audio element, no home hold, and every one of the 14 kiosk sessions closed on the server. Screens: `docs/drafts/live-voice/screens/`.
+
+**Found and fixed:**
+- `livekit-server` refused to dispatch ("no servers available") while the worker reported the Mac's whole CPU (about 0.96) as its load; the worker now reports a quarter per active job (`main.py` `clock_load`). 3 of 3 failures before, none in 6 sessions after.
+- On auto, LiveKit Agents tried LiveKit's hosted adaptive-interruption service; interruption is pinned to VAD (`stack.silence_policy`).
+- The voice ring was missing on the Agents list (the layer gave way to the Agents app, whose list draws none); an app now claims the ring only while it draws it (`useRingOwner`).
+
+**Task 14 (Lifey's style), measured, no edit to `~/.openclaw/`:** the system line alone gave 0 of 5 short openers (the long markdown answers of the first runs); a bracketed prefix alone made OpenClaw answer the literal text "No response from OpenClaw." 4 of 5 times; both gave 4 of 5 short openers, median 3 sentences, no markdown. The agent now sends both (`clock_agent.brain_context`).
+
+**Gates:** `./scripts/gates.sh` green (147 files, 1523 tests); `cd voice-agent && uv run pytest -q` green (80). Final review was a self-review (no fresh reviewer: the task ruled out subagents).
+
+**Not verified:** a person speaking, echo on the clock's own speaker, talking over Lifey, anything on fastclock, the LaunchAgents, the night palette of the tell, Safari (not relevant to the kiosk).
+
+**Open for Nick (the remaining gates):** deploy to fastclock (Task 15: LiveKit on the LAN with a real key pair, three lines in `/etc/default/superclock`, the mic policy file, a deploy with `DEPLOY_ANYWAY=1`, test sounds); the three LaunchAgents (Task 16, only after this branch is merged to `main` and the main clone pulled; resident memory measured here: `livekit-server` 91 MB, `whisper-server` 50 MB plus the model it maps, the agent's main process 63 MB plus one job process per session). Left running on the Mac for now: `livekit-server`, `whisper-server`, the agent (`start` mode) and the dev kiosk on 5180, all from this worktree.
+
+---
+
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: Phases A to C built and unit-tested, waiting on the LiveKit install gate
+
+Task from the design session: execute `docs/superpowers/plans/2026-11-14-live-voice.md`. Tasks 1 to 4 and 6 to 13 are built as local commits (508fd38..HEAD). Task 5 (install `livekit-server`) is the first of the plan's four stops and has not been asked yet in this entry; every check that needs a running LiveKit server is open.
+
+**Built:**
+- `voice-agent/` (Python 3.12, uv, LiveKit Agents 1.8.12): `router.py` (the spoken-command router and the manifest reader), `brain.py` (OpenClaw model id, session key `superclock:<device>:<agent>`, gateway token read at start, history trim), `stack.py` (port of the spike's stack: whisper ears, Kokoro voice, OpenClaw brain), `clips.py`, `clock_agent.py`, `main.py`, `kokoro_tts.py` (copied from the spike). 78 pytest tests.
+- `src/shared/voice-commands.json` (the command manifest both sides test against), `src/shared/agent-ids.ts`.
+- `server/voice-token.ts`: `GET /api/voice/token`, an HS256 LiveKit join token signed with `node:crypto`, 503 when unconfigured, 400 for an unknown agent, `Cache-Control: no-store`. `.env.example` has the four new keys.
+- `src/core/voice/`: the store, the LiveKit transport (dynamic import, `livekit-client` 2.23.0), the clock command handlers, `VoiceLayer` (ring over every app, the five tells, Hold to talk), `useTap`. Timer and Todo own their handlers (`src/apps/timer/voice.ts`, `src/apps/todo/voice.ts`).
+- Agents app: the 4 s mock cycle is gone (and with it `ticks` in `app-capabilities.ts`); a tap on the portrait talks to that agent, the ring and chat follow the session. AI Face: new `main-agent` source (minor schema change, snapshot updated). Quick settings: a Talk to Lifey row.
+
+**Verified:** `./scripts/gates.sh` green (147 files, 1521 tests); `cd voice-agent && uv run pytest -q` green (78). In the dev kiosk (`localhost:5180`, 1080 by 1080): `/api/voice/token` answers 503 `voice_not_configured` with `no-store`; Weather, quick settings, Talk to Lifey, real click: the ring appears while connecting, then the session ends with "Voice is not set up on this clock"; the ring, the brain tell and the hold button drawn from the store over Weather (screens in `docs/drafts/live-voice/screens/`); with voice off the page has no layer, no ring and no home hold. Kokoro renders "Got it." in 0.30 s and 0.38 s on its thread. With ArtPC down (refused at 15:40), a text turn to Lifey ended in the brain-down path at 20.0 s with `superclock.voice.error=brain`.
+
+**Decisions taken (rulings, all in the plan's ledger):**
+- LiveKit Agents 1.8.12 runs preemptive generation before `on_user_turn_completed`, so the brain node refuses commands itself; otherwise "ten minute timer" would still reach Lifey.
+- The acknowledgment is yielded by the brain node as its own segment after 700 ms with no text (a `session.say` would queue behind the reply), and is filtered out of the transcript.
+- The brain is never retried by LiveKit (`max_retry=0`): a retry on a keyed OpenClaw session hands Lifey the same turn twice (seen in the text run).
+- `livekit-client` pinned to 2.23.0 (2026-10-16), not 2.24.1, which was published the morning of the install.
+- `end_session` ends the session 1.5 s after answering, so "Okay." is heard.
+- The voice layer is the first reader of `--ink`, `--surface-popover` and `--brand`; they left `UNCONSUMED_LEDGER`. They hold bare HSL triplets, so they are read as `hsl(var(...))`.
+- A click whose pointer moved more than 12 px does not start voice (`useTap`), on the portrait and the face.
+
+**Not verified:** any real conversation, the join token against a real `livekit-server` (claim layout untested until then), the agent's console mode (needs someone at the Mac's mic), every reply gap, the dev-kiosk timer by voice, fastclock (untouched), the LaunchAgents. Night palette of the tell not looked at.
+
+**Open:** the four gates in the plan (install LiveKit, edit `~/.openclaw/`, deploy to fastclock, LaunchAgents).
+
+---
+
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice: design doc and implementation plan written, for an Opus session to build
+
+Nick: "1: Yes, keep Lifey", then "wait I want you to plan and spec everything and then I will run it with opus".
+
+**Written, uncommitted:**
+- `docs/superpowers/specs/2026-11-14-live-voice-design.md`: the design. Read by one fresh reviewer (Sonnet); its seven questions were settled from the code or as build calls and folded in.
+- `docs/superpowers/plans/2026-11-14-live-voice.md`: 17 tasks in four phases (the Python agent on the Mac, the token route, the kiosk, tune and ship), tests first, with four points where the builder stops and asks Nick (install `livekit-server`, edit anything under `~/.openclaw/`, deploy to fastclock, install LaunchAgents).
+
+**Two more measurements, which changed the design** (same script folder, plus two throwaway probes that are not kept):
+- Asked "Set a timer for ten minutes" with a caller-supplied `start_timer` tool, Lifey ignored the tool and called her own `cron.add`, which failed validation over and over for 179 s until the caller hung up (gateway log; no cron job was created). So clock commands do not go to Lifey: a pattern router in the voice agent catches them first. This reverses part of Nick's "Lifey as the only brain" choice for commands only, is stated at the top of the design (section 3) and is his to overturn.
+- OpenClaw session keys: with a key (`user`) and only the new message sent, whole replies took 1.1 s and she remembered the earlier turn; without a key and with caller-carried history, 2.0 to 2.4 s. The first call after a pause took 33.8 s (59.5 s earlier). The design uses the key `superclock:<deviceId>:<agentId>`.
+
+**Decisions taken in the design (mine, flagged there):** commands bypass Lifey; self-hosted `livekit-server` on the Mac Studio; the clock's server signs the join token with `node:crypto` (no new server dependency); `livekit-client` in the kiosk behind a dynamic import; entry points are a tap in the Agents app, a tap on the AI Face, and a quick-settings row (no new gesture); fastclock only; `hold` activation as the fallback if the clock hears itself; `lifeos` has no OpenClaw agent and gets a tell.
+
+**Left on the Mac from testing:** OpenClaw's endpoint stays on; Lifey has sessions `superclock-voice-spike` and `superclock-voice-spike-2` and a handful of unkeyed ones from the probes.
+
+**Not done:** no product code, no dependency, no install, nothing on any clock. The echo test and every on-glass check are in the plan (Task 15).
+
+---
+
+## 2026-11-14 · branch claude/superclock-live-voice-2b2a57 · live voice brainstorm: scope chosen, Lifey timed through OpenClaw, nothing built
+
+Nick: "we worked in recent sessions on live voice, and we worked with livekit, let's think how can we apply that for superclock", then "1 and 2" (talk to Lifey, and voice commands for the clock), then "A: Lifey as the brain".
+
+**Prior work found, outside this repo:** the LiveKit Agents spike in `~/ClaudeCode Projects/Interview Simulator`, branch `spike/livekit-local-voice`, folder `agent/` (whisper on the Mac, Gemma on ArtPC, Kokoro in-process, 2.01 s median reply gap, console mode only, no LiveKit server and no browser client), and the hand-written gateway in `~/ClaudeCode Projects/AI Speaker`. This repo has no LiveKit code.
+
+**Direction (decided by Nick):** one voice agent on the Mac Studio with the real Lifey (OpenClaw agent `main`) as its brain through OpenClaw's OpenAI-style endpoint; clock commands are tools the voice agent attaches to each request and runs on the kiosk. Proposed and not yet confirmed: self-hosted `livekit-server` on the Mac Studio (not installed), `livekit-client` in the kiosk core, tap to start a session, fastclock first, no wake word in the first version.
+
+**Changed outside the repo:** `gateway.http.endpoints.chatCompletions.enabled` set to `true` in `~/.openclaw/openclaw.json` with `openclaw config set` (applied without a restart; backup `~/.openclaw/openclaw.json.bak-before-voice-spike-2026-11-14`). The gateway stays on loopback with token auth. `/v1/models` answers 200 and lists `openclaw/main`. Lifey now has a session `superclock-voice-spike` holding about 15 test turns.
+
+**Measured** (`docs/drafts/live-voice/measure_brain.py`, results in `docs/drafts/live-voice/results/`, Mac load 12 to 17, five short questions per target, streaming, time from request to the end of the first sentence):
+
+| Run | Bare Gemma on ArtPC | Lifey through OpenClaw |
+|---|---|---|
+| Each target back to back (warm) | first word 0.11 s, first sentence 0.59 s | first word 1.13 s, first sentence 2.21 s |
+| Targets alternating (ArtPC's one slot loses the other's cached prompt each call) | 0.37 s, 0.86 s | 1.45 s, 4.32 s |
+
+One Lifey turn, the first of the new session, took 59.5 s to its first word; the first turn of the next run took 1.5 s. Lifey ignored the "short spoken sentences, no markdown" system line (bold text, replies of 5 to 16 s). No end-to-end reply gap was measured: adding the warm 1.6 s difference to the spike's 2.01 s gives an estimate near 3.6 s, against the spike's 2.5 s target.
+
+**fastclock audio, read only over SSH:** the Fusion HAT card is present for playback and capture, the speaker amp reads `1`, Chromium 147 runs with `--autoplay-policy=no-user-gesture-required`, there is no `pactl`. Whether the HAT is Chromium's default input and output is unknown.
+
+**Not done:** the echo test (does the clock hear itself); it needs the LiveKit client playing a reply through Chromium, so it belongs to the first build step. No design doc yet, no dependency added, no product code. `docs/drafts/live-voice/` is uncommitted.
+
+**Open for Nick:** whether about 3 s with the real Lifey is acceptable (with an instant spoken acknowledgment and a voice instruction for Lifey), or whether commands should go to a fast bare model.
 
 ---
 

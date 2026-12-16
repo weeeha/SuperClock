@@ -5,6 +5,10 @@ import { aiFaceAppSchema } from '../../shared/schemas/app.ai-face';
 import { AVATAR_DESIGNS, findDesign } from '../../shared/ai-face-designs';
 import AvatarFrame from './AvatarFrame';
 import { applyNight, sourceFor, toExternalStore } from './sources';
+import { useDeviceConfig } from '../../core/device-config';
+import { voiceCapable } from '../../core/voice/capability';
+import { useTap } from '../../core/voice/tap';
+import { useVoice } from '../../core/voice/voice-store';
 
 const noopSubscribe = () => () => {};
 
@@ -24,11 +28,27 @@ export default function AiFaceApp({ isActive, config }: AppProps) {
   // a fresh object at night and the frame's apply effect keys on identity.
   const state = useMemo(() => applyNight(raw, isNight, cfg.sleepAtNight), [raw, isNight, cfg.sleepAtNight]);
 
+  // main-agent on a clock that can talk: the face is the button that starts
+  // and ends a voice session with Lifey, laid over the iframe it cannot reach into.
+  const toggleVoice = useVoice((s) => s.toggle);
+  const live = useVoice((s) => s.status !== 'off' && s.agentId === 'main');
+  const deviceId = useDeviceConfig()?.deviceId;
+  const canTalk = cfg.source === 'main-agent' && voiceCapable(deviceId);
+  const tap = useTap(() => void toggleVoice('main'));
+
   // The vendored artwork paints its own pure black stage and the injected page CSS
   // cannot read parent tokens, so the wrapper matches it.
   return (
     <div className="relative h-full w-full bg-black">
       <AvatarFrame design={design} state={state} active={isActive} />
+      {canTalk && (
+        <button
+          type="button"
+          aria-label={live ? 'Stop talking to Lifey' : 'Talk to Lifey'}
+          className="absolute inset-[18%] rounded-full"
+          {...tap}
+        />
+      )}
       {cfg.showTime && <TimeLabel active={isActive} />}
       {cfg.source === 'demo' && (
         <span className="absolute inset-x-0 top-[12%] text-center text-[2vmin] opacity-60 text-[hsl(var(--sheet-ink))]">Demo</span>

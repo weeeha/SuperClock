@@ -1,0 +1,134 @@
+{
+  "at": "2026-11-14T16:36:21",
+  "load": 10.6,
+  "valid": true,
+  "agent": "main",
+  "speaker_voice": "am_michael",
+  "agent_listening_after_s": 20.1,
+  "summary": {
+    "first_sound_median_s": 2.16,
+    "lifey_answer_median_s": 9.97,
+    "command_rpc_median_s": 0.81,
+    "command_spoken_median_s": 1.31
+  },
+  "turns": [
+    {
+      "text": "What is a good way to start a slow morning?",
+      "kind": "lifey",
+      "first_sound_s": 2.25,
+      "answer_s": 15.47,
+      "rpc": [],
+      "acked": true
+    },
+    {
+      "text": "Give me one idea for dinner tonight.",
+      "kind": "lifey",
+      "first_sound_s": 2.16,
+      "answer_s": 3.96,
+      "rpc": [],
+      "acked": true
+    },
+    {
+      "text": "What should I focus on this afternoon?",
+      "kind": "lifey",
+      "first_sound_s": 2.34,
+      "answer_s": 9.97,
+      "rpc": [],
+      "acked": true
+    },
+    {
+      "text": "Ten minute timer.",
+      "kind": "command",
+      "first_sound_s": 1.35,
+      "answer_s": 1.35,
+      "rpc": [
+        {
+          "method": "clock.start_timer",
+          "params": {
+            "minutes": 10
+          },
+          "after_s": 0.81
+        }
+      ],
+      "acked": false
+    },
+    {
+      "text": "Show the weather.",
+      "kind": "command",
+      "first_sound_s": 1.26,
+      "answer_s": null,
+      "rpc": [
+        {
+          "method": "clock.open_app",
+          "params": {
+            "app": "weather"
+          },
+          "after_s": 0.81
+        }
+      ],
+      "acked": false
+    }
+  ],
+  "transcripts": [
+    [
+      "clock-superclock-fast",
+      " What is a good way to start a slow morning?\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " What is a good way to start a slow morning?\n"
+    ],
+    [
+      "agent-AJ_rwh9fv5CC2RD",
+      "Since you're looking for another option, here are a couple more relaxed ideas:\n\n1.  **Sensory Focus:** Make yourself a warm beverage and just sit in silence for a few minutes. Focus only on the taste and warmth of it.\n2.  **Gentle Movement:** If you have the energy, a slow walk around the block or just some simple indoor stretches can wake you up gently."
+    ],
+    [
+      "clock-superclock-fast",
+      " Give me one idea for dinner tonight.\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " Give me one idea for dinner tonight.\n"
+    ],
+    [
+      "agent-AJ_rwh9fv5CC2RD",
+      "Let's go with homemade pizza. It's fun to make, and you can use leftover toppings or keep it super simple with cheese and pepperoni."
+    ],
+    [
+      "clock-superclock-fast",
+      " What should I focus on this afternoon?\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " What should I focus on this afternoon?\n"
+    ],
+    [
+      "agent-AJ_rwh9fv5CC2RD",
+      "Since it's Saturday, I suggest letting your focus be flexible.\n\nIf you want to be productive, spend an hour on something enjoyable that feels like progress\u2014like organizing a photo library or tackling a small personal project. If you want to relax, dedicate the time to a hobby that fully engages you, like reading or playing a game."
+    ],
+    [
+      "clock-superclock-fast",
+      " 10-minute timer\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " 10-minute timer\n"
+    ],
+    [
+      "agent-AJ_rwh9fv5CC2RD",
+      "Ten minutes, starting now."
+    ],
+    [
+      "clock-superclock-fast",
+      " Show the weather\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " Show the weather\n"
+    ],
+    [
+      "agent-AJ_rwh9fv5CC2RD",
+      "Here's the weather."
+    ]
+  ]
+}

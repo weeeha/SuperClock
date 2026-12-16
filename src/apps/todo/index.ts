@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { registerApp } from '../../core/registry';
+// Spoken clock commands this app owns (live voice).
+import './voice';
 
 registerApp({
   metadata: {
