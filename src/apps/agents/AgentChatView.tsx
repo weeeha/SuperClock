@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { mockAgentProvider, type Agent, type AgentMessage } from './provider';
 import AgentPortrait from './AgentPortrait';
 import StateRing from './StateRing';
-import type { MicState } from './mic-state';
+import { MIC_STATUS, type MicState } from './mic-state';
+import type { VoiceTurn } from '../../core/voice/types';
 
 const MASK =
   'linear-gradient(to bottom, transparent 0, black 48px, black calc(100% - 48px), transparent 100%)';
@@ -10,10 +11,14 @@ const MASK =
 export default function AgentChatView({
   agent,
   micState,
+  liveTurns = [],
   onBack,
 }: {
   agent: Agent;
   micState: MicState;
+  /** This agent's turns from live voice sessions on this clock. Once there are
+   *  any they are the conversation shown; the canned preview goes. */
+  liveTurns?: VoiceTurn[];
   onBack: () => void;
 }) {
   const [messages, setMessages] = useState<AgentMessage[]>([]);
@@ -63,7 +68,10 @@ export default function AgentChatView({
           WebkitMaskImage: MASK,
         }}
       >
-        {messages.map((m) => (
+        {(liveTurns.length > 0
+          ? liveTurns.map((t) => ({ id: t.id, from: t.role, text: t.text }))
+          : messages
+        ).map((m) => (
           <div
             key={m.id}
             className={
@@ -77,7 +85,7 @@ export default function AgentChatView({
         ))}
       </div>
 
-      <div className="pb-14 text-(--face-ink-muted) text-lg">●  listening…</div>
+      <div className="pb-14 h-8 text-(--face-ink-muted) text-lg">{MIC_STATUS[micState]}</div>
     </div>
   );
 }

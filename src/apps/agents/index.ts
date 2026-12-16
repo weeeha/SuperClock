@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { registerApp } from '../../core/registry';
+import { registerVoiceRing } from '../../core/voice/ring';
+import StateRing from './StateRing';
 
 registerApp({
   metadata: {
@@ -11,3 +13,6 @@ registerApp({
   },
   component: lazy(() => import('./AgentsApp')),
 });
+
+// The voice layer draws this ring over other apps while a session is live.
+registerVoiceRing(StateRing);

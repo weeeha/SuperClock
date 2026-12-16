@@ -1,0 +1,134 @@
+{
+  "at": "2026-11-14T16:28:03",
+  "load": 9.0,
+  "valid": true,
+  "agent": "main",
+  "speaker_voice": "am_michael",
+  "agent_listening_after_s": 4.6,
+  "summary": {
+    "first_sound_median_s": 2.09,
+    "lifey_answer_median_s": 15.89,
+    "command_rpc_median_s": 0.9,
+    "command_spoken_median_s": 1.4
+  },
+  "turns": [
+    {
+      "text": "What is a good way to start a slow morning?",
+      "kind": "lifey",
+      "first_sound_s": 2.75,
+      "answer_s": 15.89,
+      "rpc": [],
+      "acked": true
+    },
+    {
+      "text": "Give me one idea for dinner tonight.",
+      "kind": "lifey",
+      "first_sound_s": 2.18,
+      "answer_s": 7.23,
+      "rpc": [],
+      "acked": true
+    },
+    {
+      "text": "What should I focus on this afternoon?",
+      "kind": "lifey",
+      "first_sound_s": 2.09,
+      "answer_s": 21.37,
+      "rpc": [],
+      "acked": true
+    },
+    {
+      "text": "Ten minute timer.",
+      "kind": "command",
+      "first_sound_s": 1.42,
+      "answer_s": 1.42,
+      "rpc": [
+        {
+          "method": "clock.start_timer",
+          "params": {
+            "minutes": 10
+          },
+          "after_s": 0.87
+        }
+      ],
+      "acked": false
+    },
+    {
+      "text": "Show the weather.",
+      "kind": "command",
+      "first_sound_s": 1.39,
+      "answer_s": null,
+      "rpc": [
+        {
+          "method": "clock.open_app",
+          "params": {
+            "app": "weather"
+          },
+          "after_s": 0.92
+        }
+      ],
+      "acked": false
+    }
+  ],
+  "transcripts": [
+    [
+      "clock-superclock-fast",
+      " What is a good way to start a slow morning?\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " What is a good way to start a slow morning?\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " Give me one idea for dinner tonight.\n"
+    ],
+    [
+      "agent-AJ_ikJH3awL974m",
+      "A slow morning can be great for low-stakes activities. Here are a few ideas, depending on your energy level:\n\n1.  **Low Effort:** Make a nice cup of coffee/tea and just read something light (book, news, or a funny article).\n2.  **Mindful:** Try 10 minutes of gentle stretching or deep breathing. This is a simple way to ground yourself without pressure.\n3.  **Creative/Planning:** Spend 15 minutes journaling or just listing 3 things you want to accomplish today,"
+    ],
+    [
+      "clock-superclock-fast",
+      " Give me one idea for dinner tonight.\n"
+    ],
+    [
+      "agent-AJ_ikJH3awL974m",
+      "How about a simple sheet-pan meal? Roast chicken and whatever vegetables you have (potatoes, broccoli, carrots) tossed in some olive oil and herbs. It's minimal cleanup."
+    ],
+    [
+      "clock-superclock-fast",
+      " What should I focus on this afternoon?\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " What should I focus on this afternoon?\n"
+    ],
+    [
+      "agent-AJ_ikJH3awL974m",
+      "I don't have access to your specific task list right now. But since you're in an active job search, maybe use the afternoon to work on tailoring your resume/portfolio for a specific role, or dedicate some time to exploring new UX trends."
+    ],
+    [
+      "clock-superclock-fast",
+      " 10-minute timer\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " 10-minute timer\n"
+    ],
+    [
+      "agent-AJ_ikJH3awL974m",
+      "Ten minutes, starting now."
+    ],
+    [
+      "clock-superclock-fast",
+      " Show the weather\n"
+    ],
+    [
+      "clock-superclock-fast",
+      " Show the weather\n"
+    ],
+    [
+      "agent-AJ_ikJH3awL974m",
+      "Here's the weather."
+    ]
+  ]
+}

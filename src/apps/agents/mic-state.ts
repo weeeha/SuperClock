@@ -1,6 +1,10 @@
 export const MIC_STATES = ['idle', 'listening', 'thinking', 'speaking'] as const;
 export type MicState = (typeof MIC_STATES)[number];
 
-export function nextMicState(s: MicState): MicState {
-  return MIC_STATES[(MIC_STATES.indexOf(s) + 1) % MIC_STATES.length];
-}
+/** The line under the agent while a voice session is with it. The dot marks a live state. */
+export const MIC_STATUS: Record<MicState, string> = {
+  idle: ' ',
+  listening: '\u25CF  listening\u2026',
+  thinking: '\u25CF  thinking\u2026',
+  speaking: '\u25CF  speaking',
+};
