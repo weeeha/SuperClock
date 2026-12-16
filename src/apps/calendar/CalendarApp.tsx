@@ -27,9 +27,8 @@ export default function CalendarApp({ isActive, config }: AppProps) {
     const parsed = calendarAppSchema.safeParse(config ?? {});
     return parsed.success ? parsed.data : calendarAppSchema.parse({});
   }, [config]);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
   const setBackCallback = useNavigation((s) => s.setBackCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
 
   const [now, setNow] = useState(() => new Date());
   const [view, setView] = useState<LadderView>(cfg.defaultView);
@@ -97,31 +96,29 @@ export default function CalendarApp({ isActive, config }: AppProps) {
   // through to the shell's grid gesture (Habits pattern, guarded cleanup).
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
+    const cb = (dir: 'next' | 'prev') => {
       lastInteractionRef.current = Date.now();
       if (drill) {
-        if (dir === 'down') setDrill(popDrill(drill)); // same walk as the back gesture
+        if (dir === 'prev') setDrill(popDrill(drill)); // same walk as the back gesture
         return; // swipe up ignored while drilled
       }
       const idx = LADDER.indexOf(view);
-      if (dir === 'up') {
+      if (dir === 'next') {
         if (idx < LADDER.length - 1) setView(LADDER[idx + 1]);
       } else if (idx > 0) {
         setView(LADDER[idx - 1]);
-      } else {
-        showGrid(); // swipe down at cover = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, drill, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, drill, setPageCallback]);
 
   // System back (left-arc rim swipe): pop one drill level per fire — the same
   // "go up one level" walk the removed back chevron drove (details → day →

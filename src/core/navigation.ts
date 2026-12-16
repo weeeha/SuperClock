@@ -10,7 +10,7 @@ interface NavigationState {
   activeInstanceId: string | null;
   appOrder: string[];
   transitionDirection: 'left' | 'right' | null;
-  verticalSwipeCallback: ((dir: 'up' | 'down') => void) | null;
+  pageCallback: ((dir: 'next' | 'prev') => void) | null;
   /** epoch ms of last user-initiated gesture — used by playlist to pause auto-rotate. */
   lastGestureMs: number;
   /** Quick-settings sheet — an overlay FLAG, deliberately not a NavMode:
@@ -19,7 +19,7 @@ interface NavigationState {
   /** Live drag progress (0..1) of an arc peek gesture, for peek-follow UI. */
   peek: { target: 'settings' | 'grid'; progress: number } | null;
   /** System back (left-arc swipe). Registered by drilled-in apps, same
-   *  ownership pattern as verticalSwipeCallback — including guarded cleanup. */
+   *  ownership pattern as pageCallback — including guarded cleanup. */
   backCallback: (() => void) | null;
   /** The app holding the idle home-return while a session runs (a running
    *  timer or workout, an alarm being edited). One slot, same ownership and
@@ -39,7 +39,7 @@ interface NavigationState {
   /** 3-finger tap: panic/home — default clock, from any state (spec 2026-07-24). */
   panicHome: () => void;
   finishTransition: () => void;
-  setVerticalSwipeCallback: (fn: ((dir: 'up' | 'down') => void) | null) => void;
+  setPageCallback: (fn: ((dir: 'next' | 'prev') => void) | null) => void;
   noteUserGesture: () => void;
   showSettings: () => void;
   hideSettings: () => void;
@@ -55,7 +55,7 @@ export const useNavigation = create<NavigationState>((set, get) => ({
   activeInstanceId: null,
   appOrder: [],
   transitionDirection: null,
-  verticalSwipeCallback: null,
+  pageCallback: null,
   lastGestureMs: 0,
   settingsOpen: false,
   peek: null,
@@ -146,7 +146,7 @@ export const useNavigation = create<NavigationState>((set, get) => ({
     get().switchToApp(get().appOrder[0] ?? get().activeAppId);
   },
   finishTransition: () => set({ mode: 'app', transitionDirection: null }),
-  setVerticalSwipeCallback: (fn) => set({ verticalSwipeCallback: fn }),
+  setPageCallback: (fn) => set({ pageCallback: fn }),
   noteUserGesture: () => set({ lastGestureMs: Date.now() }),
   setHomeHold: (holder) => set({ homeHold: holder }),
 

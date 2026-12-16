@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 9, 2, 22, 38, 0)); // Friday 22:38
   useAlarms.setState({ alarms: [] });
   useAlerts.setState({ scheduled: [], ringing: null, leading: null, leadHidden: false });
-  useNavigation.setState({ verticalSwipeCallback: null, backCallback: null });
+  useNavigation.setState({ pageCallback: null, backCallback: null });
 });
 afterEach(() => {
   cleanup();
@@ -57,20 +57,20 @@ describe('AlarmApp', () => {
   it('swipes between resting and the list; a row switch toggles without opening edit', () => {
     useAlarms.setState({ alarms: [daily, weekdays] });
     render(<AlarmApp isActive />);
-    act(() => useNavigation.getState().verticalSwipeCallback?.('up'));
+    act(() => useNavigation.getState().pageCallback?.('next'));
     expect(screen.getByText('Alarms')).toBeTruthy();
     expect(screen.getAllByRole('switch')).toHaveLength(2);
     fireEvent.click(screen.getAllByRole('switch')[0]); // 06:30 sorts first
     expect(useAlarms.getState().alarms.find((a) => a.id === 'w1')?.enabled).toBe(false);
     expect(screen.queryByText('Done')).toBeNull();
-    act(() => useNavigation.getState().verticalSwipeCallback?.('down'));
+    act(() => useNavigation.getState().pageCallback?.('prev'));
     expect(screen.getByText('Next alarm')).toBeTruthy();
   });
 
   it('edit: the readout switches the dial to hours, pills toggle, back saves', () => {
     useAlarms.setState({ alarms: [weekdays] });
     render(<AlarmApp isActive />);
-    act(() => useNavigation.getState().verticalSwipeCallback?.('up'));
+    act(() => useNavigation.getState().pageCallback?.('next'));
     fireEvent.click(screen.getByText('06:30'));
     expect(screen.getByText(/Dial sets minutes/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Switch the dial to hours'));
@@ -86,7 +86,7 @@ describe('AlarmApp', () => {
     useAlarms.setState({ alarms: [weekdays] });
     useAlerts.getState().schedule({ id: 'alarm:w1:snooze', appId: 'alarm', firesAt: Date.now() + 60_000, sound: true, payload: { alarmId: 'w1' } });
     render(<AlarmApp isActive />);
-    act(() => useNavigation.getState().verticalSwipeCallback?.('up'));
+    act(() => useNavigation.getState().pageCallback?.('next'));
     fireEvent.click(screen.getByText('06:30'));
     fireEvent.click(screen.getByText('Delete'));
     expect(useAlarms.getState().alarms).toEqual([]);

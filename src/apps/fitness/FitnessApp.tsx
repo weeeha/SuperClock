@@ -104,8 +104,7 @@ export default function FitnessApp({ isActive, config }: AppProps) {
     return () => window.clearInterval(id);
   }, [isActive]);
 
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   const audio = useRef<WorkoutAudio | null>(null);
   if (audio.current === null) {
@@ -230,9 +229,9 @@ export default function FitnessApp({ isActive, config }: AppProps) {
   }, [dispatch]);
 
   useEffect(() => {
-    if (!isActive) { setVerticalSwipeCallback(null); return; }
-    const cb = (dir: 'up' | 'down'): void => {
-      if (dir === 'down') { showGrid(); return; }
+    if (!isActive) { setPageCallback(null); return; }
+    const cb = (dir: 'next' | 'prev'): void => {
+      if (dir === 'prev') return; // first page: stay (spec v1 NAV-I1)
       if (state.phase === 'ready') {
         // Cycling the workout while idle must also reset the circuit to a
         // clean state for the newly selected workout, not just point the
@@ -256,13 +255,13 @@ export default function FitnessApp({ isActive, config }: AppProps) {
         dispatch({ type: 'SKIP', now: Date.now() });
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours (guarded-cleanup contract).
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, state.phase, running, workoutIndex, setVerticalSwipeCallback, showGrid, dispatch]);
+  }, [isActive, state.phase, running, workoutIndex, setPageCallback, dispatch]);
 
   function handleTap(): void {
     const t = Date.now();

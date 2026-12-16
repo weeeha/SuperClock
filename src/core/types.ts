@@ -15,7 +15,7 @@ export interface AppMetadata {
 // via src/shared/capabilities.ts descriptors and pinned by
 // registry-coherence.test.ts. Apps that consume horizontal/vertical swipes
 // internally register a callback on the navigation store (see ClockApp's
-// setVerticalSwipeCallback usage) rather than declaring a metadata flag.
+// setPageCallback usage) rather than declaring a metadata flag.
 
 export interface AppProps {
   isActive: boolean;

@@ -546,8 +546,7 @@ function GithubGraph({
   // freeze the "cached <when>" pill.
   const [error, setError] = useState<{ message: string; at: number } | null>(null);
   const [view, setView] = useState<View>('today');
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   useEffect(() => {
     let cancelled = false;
@@ -594,25 +593,23 @@ function GithubGraph({
   // reaches the shell; it listens on the POINTER channel with capture).
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         if (view === 'today') setView('ring');
       } else if (view === 'ring') {
         setView('today');
-      } else {
-        showGrid(); // swipe down at today = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, setPageCallback]);
 
   const stats = useMemo(() => (data ? computeStats(data.weeks) : null), [data]);
 

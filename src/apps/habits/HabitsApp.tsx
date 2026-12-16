@@ -282,8 +282,7 @@ export default function HabitsApp({ isActive, config }: AppProps) {
   const habits = useMemo(() => habitsFromNames(cfg.habits), [cfg.habits]);
   const [view, setView] = useState<View>('daily');
   const [completions, setCompletions] = useState<Record<string, boolean>>(loadCompletions);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   // Ticks at most once a day: same-date checks return the previous state,
   // so a kiosk left on this screen overnight rolls over to the new day
@@ -308,25 +307,23 @@ export default function HabitsApp({ isActive, config }: AppProps) {
   // opened the app grid on top.
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         if (view === 'daily') setView('monthly');
       } else if (view === 'monthly') {
         setView('daily');
-      } else {
-        showGrid(); // swipe down at daily = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, setPageCallback]);
 
   function toggle(habitId: string) {
     const key = hKey(habitId, toDateStr(new Date()));

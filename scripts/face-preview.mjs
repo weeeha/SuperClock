@@ -151,8 +151,8 @@ try {
   await send('Page.navigate', { url: `${origin}/` });
   await waitFor('Boolean(window.__nav)', 'the kiosk nav store');
   await evaluate(`(() => { const s = window.__nav.getState(); s.switchToApp('clock'); window.__nav.getState().finishTransition(); return true; })()`);
-  await waitFor('Boolean(window.__nav.getState().verticalSwipeCallback)', 'the Clock app');
-  await evaluate(`(() => { const cb = window.__nav.getState().verticalSwipeCallback; for (let i = 0; i < ${index}; i++) cb('down'); return true; })()`);
+  await waitFor('Boolean(window.__nav.getState().pageCallback)', 'the Clock app');
+  await evaluate(`(() => { const cb = window.__nav.getState().pageCallback; for (let i = 0; i < ${index}; i++) cb('next'); return true; })()`);
   // Hide the dev build badge, then give fonts, lazy chunks and any frame a
   // moment to settle.
   await evaluate(`(() => { const st = document.createElement('style'); st.textContent = 'div.fixed.top-1.right-1 { display: none !important; }'; document.head.append(st); return true; })()`);

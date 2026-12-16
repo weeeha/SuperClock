@@ -302,8 +302,7 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
   const [autoPaused, setAutoPaused] = useState(false);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
   const [occupancy, setOccupancy] = useState<OccupancySummary | null>(null);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   const radar = useRadar();
   const radarLive = radar?.available === true;
@@ -381,25 +380,23 @@ export default function TimeTrackingApp({ isActive, config }: AppProps) {
   // swipe from also opening the app grid.
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         if (view < 2) setView((view + 1) as View);
       } else if (view > 0) {
         setView((view - 1) as View);
-      } else {
-        showGrid(); // swipe down at focus timer = the shell's default gesture
-      }
+      } // first page: stay (spec v1 NAV-I1, no app change from an inner swipe)
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, setPageCallback]);
 
   function toggleTimer() {
     setAutoPaused(false);

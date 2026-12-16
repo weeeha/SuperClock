@@ -3,7 +3,7 @@ import type { AppProps } from '../../core/types';
 import { useNavigation } from '../../core/navigation';
 import { agentsAppSchema } from '../../shared/schemas/app.agents';
 import { mockAgentProvider, type Agent } from './provider';
-import { openAgent, backToList, onVerticalSwipe, type AgentsView } from './view-state';
+import { openAgent, backToList, onPageSwipe, type AgentsView } from './view-state';
 import { MIC_STATES, nextMicState, type MicState } from './mic-state';
 import AgentListView from './AgentListView';
 import AgentChatView from './AgentChatView';
@@ -13,7 +13,7 @@ export default function AgentsApp({ isActive, config }: AppProps) {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [view, setView] = useState<AgentsView>({ kind: 'list' });
   const [micState, setMicState] = useState<MicState>(MIC_STATES[0]);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,17 +31,17 @@ export default function AgentsApp({ isActive, config }: AppProps) {
   // swipe-down → grid keeps working. In-app view changes never touch nav mode.
   useEffect(() => {
     if (!isActive || view.kind === 'list') {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = () => setView((v) => onVerticalSwipe(v));
-    setVerticalSwipeCallback(cb);
+    const cb = () => setView((v) => onPageSwipe(v));
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours (HabitsApp's guarded cleanup).
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback]);
+  }, [isActive, view, setPageCallback]);
 
   // Mock mic-state machine: cycles every 4s so all four ring states are
   // reviewable (spec acceptance #4). Gated on isActive — background apps
