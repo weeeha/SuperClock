@@ -10,12 +10,17 @@ import AppGrid from './core/components/AppGrid';
 import QuickSettings from './core/components/QuickSettings';
 import PresenceShade from './core/components/PresenceShade';
 import AlertLayer from './core/alerts/AlertLayer';
+import VoiceLayer from './core/voice/VoiceLayer';
 import { useAlertScheduler } from './core/alerts/scheduler';
 import { startConfigSync, stopConfigSync } from './shared/local-config';
 import { useDeviceConfig } from './core/device-config';
+import { wireVoice } from './core/voice/wire';
 
 // Register all apps
 import './apps';
+
+// Live voice: real token fetch, LiveKit transport and the core clock commands.
+wireVoice();
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -50,6 +55,7 @@ export default function App() {
       </AnimatePresence>
       <QuickSettings />
       <PresenceShade />
+      <VoiceLayer />
       <AlertLayer />
       {import.meta.env.DEV && (
         <div

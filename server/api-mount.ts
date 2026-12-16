@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { getCalendarEvents, listPhotos } from './handlers';
 import { claudeUsageHandler } from './claude-usage-proxy';
 import { githubContributionsHandler } from './github-proxy';
+import { voiceTokenHandler } from './voice-token';
 import deviceRoutes from './device-routes';
 import adminRoutes from './admin-routes';
 import radarRoutes from './radar/routes';
@@ -72,6 +73,8 @@ export function buildApiApp(opts: MountOptions): Express {
 
   // Before deviceRoutes: its own body parser and token gate (daily-face-routes.ts).
   mountDailyFace(app);
+  // Live voice: a LiveKit join token for this clock (secret stays here).
+  app.get('/api/voice/token', voiceTokenHandler);
 
   app.use('/api/device', deviceRoutes);
 

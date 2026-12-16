@@ -1,0 +1,61 @@
+{
+  "load_start": 16.361328125,
+  "load_end": 16.361328125,
+  "summary": {
+    "bare": {
+      "answered": 5,
+      "median_first_word_s": 0.11,
+      "median_first_sentence_s": 0.59,
+      "median_total_s": 0.81
+    }
+  },
+  "turns": {
+    "bare": [
+      {
+        "first_word_s": 0.5018009580089711,
+        "first_sentence_s": 0.6927457500132732,
+        "total_s": 0.8544026660092641,
+        "chars": 82,
+        "tool_call_chunks": 0,
+        "reply": "It's going wonderfully, thank you for asking! How are things going with you today?",
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 0.27542720799101517,
+        "first_sentence_s": 0.5371128749975469,
+        "total_s": 0.8091392499918584,
+        "chars": 131,
+        "tool_call_chunks": 0,
+        "reply": "Try starting with some gentle stretching and a warm cup of tea or coffee. It is a lovely way to wake up your body without any rush.",
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 0.11033175000920892,
+        "first_sentence_s": 0.866221707983641,
+        "total_s": 0.8842950830003247,
+        "chars": 87,
+        "tool_call_chunks": 0,
+        "reply": "How about making some cozy grilled cheese sandwiches with a side of creamy tomato soup?",
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 0.10938520799390972,
+        "first_sentence_s": 0.5923283330048434,
+        "total_s": 0.6101611670164857,
+        "chars": 133,
+        "tool_call_chunks": 0,
+        "reply": "Sleep is essential because it gives your brain and body the time they need to repair, recharge, and process everything from your day.",
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 0.10412491697934456,
+        "first_sentence_s": 0.5471559999859892,
+        "total_s": 0.7955372919968795,
+        "chars": 175,
+        "tool_call_chunks": 0,
+        "reply": "Why not tackle that one task you've been putting off, or perhaps take a little time to recharge with a walk? It really depends on how your energy levels are feeling right now.",
+        "question": "What should I focus on this afternoon?"
+      }
+    ]
+  }
+}

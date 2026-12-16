@@ -6,6 +6,7 @@ import { useNavigation } from '../../core/navigation';
 import RoundList from '../../core/widgets/RoundList';
 import { todoAppSchema } from '../../shared/schemas/app.todo';
 import { createTodoStore, type TodoItem } from './store';
+import { TODO_CHANGED_EVENT } from './voice';
 import PageDots from '../../core/widgets/PageDots';
 
 type View = 'active' | 'done';
@@ -121,15 +122,22 @@ export default function TodoApp({ isActive, config }: AppProps) {
   const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
   const showGrid = useNavigation((s) => s.showGrid);
 
+  // Load on mount, again whenever the app becomes active, and whenever a todo
+  // is added by voice (TODO_CHANGED_EVENT): the list on screen is the stored one.
   useEffect(() => {
     let mounted = true;
-    void store.load().then((loaded) => {
-      if (mounted) setItems(loaded);
-    });
+    const reload = () => {
+      void store.load().then((loaded) => {
+        if (mounted) setItems(loaded);
+      });
+    };
+    reload();
+    window.addEventListener(TODO_CHANGED_EVENT, reload);
     return () => {
       mounted = false;
+      window.removeEventListener(TODO_CHANGED_EVENT, reload);
     };
-  }, []);
+  }, [isActive]);
 
   // View switching consumes vertical swipes via the shell's callback slot —
   // the HabitsApp tier-2 contract, including the guarded cleanup: popLayout

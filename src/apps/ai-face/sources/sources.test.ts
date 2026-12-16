@@ -83,3 +83,41 @@ describe('external store bridge', () => {
     expect(onChange).toHaveBeenCalled();
   });
 });
+
+// ---- main-agent: the face follows the live voice session
+
+import { create } from 'zustand';
+import { activityFor, createMainAgentSource } from './main-agent';
+import { aiFaceAppSchema } from '../../../shared/schemas/app.ai-face';
+import type { VoiceError, VoiceStatus } from '../../../core/voice/types';
+
+describe('main-agent source', () => {
+  it('maps each voice status to an activity, and any error to error', () => {
+    expect(activityFor('off', null)).toBe('idle');
+    expect(activityFor('connecting', null)).toBe('starting');
+    expect(activityFor('listening', null)).toBe('listening');
+    expect(activityFor('thinking', null)).toBe('thinking');
+    expect(activityFor('speaking', null)).toBe('answering');
+    for (const e of ['brain', 'unreachable', 'mic_blocked', 'not_configured', 'no_agent'] as VoiceError[]) {
+      expect(activityFor('listening', e)).toBe('error');
+      expect(activityFor('off', e)).toBe('error');
+    }
+  });
+
+  it('starts from the store and follows it until unsubscribed', () => {
+    const voice = create<{ status: VoiceStatus; error: VoiceError | null }>(() => ({ status: 'thinking', error: null }));
+    const source = createMainAgentSource(voice);
+    expect(source.initial).toEqual({ activity: 'thinking', expression: 'neutral' });
+    const seen: string[] = [];
+    const off = source.subscribe((s) => seen.push(s.activity));
+    voice.setState({ status: 'speaking' });
+    off();
+    voice.setState({ status: 'listening' });
+    expect(seen).toEqual(['answering']);
+  });
+
+  it('is a source the schema accepts, and demo stays the default', () => {
+    expect(aiFaceAppSchema.parse({ source: 'main-agent' }).source).toBe('main-agent');
+    expect(aiFaceAppSchema.parse({}).source).toBe('demo');
+  });
+});

@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import TodoApp from './TodoApp';
 import { TODO_STORAGE_KEY, type TodoItem } from './store';
+import { TODO_CHANGED_EVENT } from './voice';
 import { useNavigation } from '../../core/navigation';
 
 afterEach(cleanup);
@@ -135,6 +136,17 @@ describe('TodoApp', () => {
   // The trap documented in CLAUDE.md: SwipeContainer's popLayout keeps the
   // exiting app mounted after the next app has registered, so an unconditional
   // null in cleanup stomps the incoming app's callback.
+  it('reloads when a todo is added by voice', async () => {
+    seed(SEED);
+    await renderApp();
+    expect(screen.queryByText('oat milk')).toBeNull();
+    seed([...SEED, item({ id: 'voice', title: 'oat milk', createdAt: 300 })]);
+    await act(async () => {
+      window.dispatchEvent(new Event(TODO_CHANGED_EVENT));
+    });
+    expect(screen.getByText('oat milk')).toBeTruthy();
+  });
+
   it('unmount does not stomp a successor registration', async () => {
     const { unmount } = await renderApp();
     const successor = () => {};
