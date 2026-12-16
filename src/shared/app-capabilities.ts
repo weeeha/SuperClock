@@ -31,7 +31,7 @@ export const APP_CAPABILITIES: Record<string, readonly AppCapability[]> = {
   fitness: ['ticks', 'multiView', 'audio'],
   github: ['fetches', 'ticks', 'multiView'],
   habits: ['ticks', 'multiView'],
-  'photo-frame': ['fetches', 'ticks'],
+  'photo-frame': ['fetches', 'ticks', 'multiView'],
   quote: ['ticks', 'multiView'],
   // radar: presence-driven tracking.
   'time-tracking': ['fetches', 'ticks', 'multiView', 'radar'],

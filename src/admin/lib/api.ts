@@ -54,6 +54,31 @@ async function jsonRequest<T>(
   return (await res.json()) as T;
 }
 
+export interface DevicePhoto {
+  name: string;
+  url: string;
+}
+
+/** Must match server/photo-routes.ts PHOTO_MEDIA_TYPE. */
+const PHOTO_MEDIA_TYPE = 'application/vnd.superclock.photo+json';
+
+async function photoUpload(deviceId: DeviceId, name: string, image: string): Promise<void> {
+  const res = await fetch(`/api/admin/fleet/${deviceId}/photos`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'content-type': PHOTO_MEDIA_TYPE },
+    body: JSON.stringify({ name, image }),
+  });
+  if (res.status === 401) {
+    handleUnauthorized();
+    throw new Error('unauthorized — redirecting to setup');
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `upload failed (${res.status})`);
+  }
+}
+
 export const adminApi = {
   getOwnCapabilities: () => jsonGet<DeviceCapabilities>('/api/device/capabilities'),
   getFleet: () => jsonGet<FleetConfig>('/api/admin/fleet'),
@@ -69,6 +94,10 @@ export const adminApi = {
     jsonRequest<{ pushOutcome: PushOutcome }>('DELETE', `/api/admin/fleet/${deviceId}/instances/${id}`),
   reorderPlaylist: (deviceId: DeviceId, order: string[]) =>
     jsonRequest<ConfigWriteResult>('POST', `/api/admin/fleet/${deviceId}/playlist/reorder`, { order }),
+  listPhotos: (deviceId: DeviceId) => jsonGet<{ photos: DevicePhoto[] }>(`/api/admin/fleet/${deviceId}/photos`),
+  uploadPhoto: photoUpload,
+  deletePhoto: (deviceId: DeviceId, name: string) =>
+    jsonRequest<void>('DELETE', `/api/admin/fleet/${deviceId}/photos/${encodeURIComponent(name)}`),
   getHealthStamp: () => jsonGet<{ build?: { commit?: string; builtAt?: string } }>('/api/health'),
 };
 

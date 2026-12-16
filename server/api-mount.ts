@@ -4,6 +4,8 @@ import { getCalendarEvents, listPhotos } from './handlers';
 import { claudeUsageHandler } from './claude-usage-proxy';
 import { githubContributionsHandler } from './github-proxy';
 import { agentsRouter } from './agents-proxy';
+import { photoRouter } from './photo-routes';
+import { adminPhotoRouter } from './admin-photo-routes';
 import deviceRoutes from './device-routes';
 import adminRoutes from './admin-routes';
 import radarRoutes from './radar/routes';
@@ -77,6 +79,9 @@ export function buildApiApp(opts: MountOptions): Express {
   // Before deviceRoutes: its own body parser and token gate (daily-face-routes.ts).
   mountDailyFace(app);
 
+  // Before deviceRoutes, like the daily face: its own media type and token gate.
+  app.use('/api/device/photos', photoRouter(join(opts.publicRoot, 'photos')));
+
   app.use('/api/device', deviceRoutes);
 
   // A121 mmWave radar (presence / breathing). Service self-starts here so
@@ -92,6 +97,7 @@ export function buildApiApp(opts: MountOptions): Express {
   });
 
   if (opts.adminHost) {
+    app.use('/api/admin/fleet/:deviceId/photos', adminPhotoRouter(join(opts.publicRoot, 'photos')));
     app.use('/api/admin', adminRoutes);
     // Only the admin host pushes config to other devices; drain failed pushes.
     startPushRetryLoop();
