@@ -6,6 +6,28 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking: desk time back on the day ring (corrects the entry below)
+
+Nick chose "bring back" for the radar desk time. The app polls `/api/occupancy` again while active (60 s, keeps the last summary on failure) and the Day View shows "at desk 4h 20m / 8h" with the presence dot above the 6 o'clock tick, or "desk time unavailable" with no summary. `dailyTargetHours` is read again (declared-vs-read back to weekStart only), capability row back to `fetches`. Not in the Figma frame; placed on Nick's call. Gates green (1514 tests); rendered with a stubbed summary: `/mnt/project-files/time-tracking/day-with-desk-time.png`.
+
+---
+
+## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking rebuilt to the Figma "Timetrack" design
+
+Asked by Nick ("work in parallel on this app, repeat the design in figma", Clock-Design-WIP node 627:25624). Read as: make the existing `time-tracking` app match the four Figma frames.
+
+**Built:** three views on the existing vertical-swipe pattern. Timer (Figma Working/Rest): band ring at r 441 / 95.8 wide with round caps and the task's gradient, marker dots at 12/3/6, filled laptop glyph for work tasks or the task's line icon, name, m:ss countdown, four pomodoro dots; Rest uses the green ring. Task tiles (Figma Task View): up to seven 229px rounded tiles at r 325.5, 360/7 apart, rotated with their icon, glow per colour, the active task glows stronger. Day ring (Figma Day View): analog clock (ticks, hands, orange second hand, "Mon 31") inside a ring of per-task segments for the last 12 hours on the 12-hour dial. Logic moved to a wall-clock Pomodoro reducer (`timer-state.ts`): work/rest rounds from new defaulted fields `workMinutes`/`restMinutes` (minor schema add, snapshot regenerated), work time logged per task to localStorage (`superclock.time-tracking.log`, 24 h kept), radar auto-pause kept. Icons are the Figma "habbit icons" Size=20 paths (`TaskIcon.tsx`); each task gets a tile by keyword, else the first unused one (`task-kinds.ts`).
+
+**Dropped:** the `/api/occupancy` desk-time summary and hourly strip (not in the design), so the app no longer `fetches` (capability row updated) and `dailyTargetHours` is now unread (declared-vs-read grew by one, flagged to Nick). `--brand-ink` lost its only reader (the old pill) and is ledgered beside `--brand`.
+
+**Ratchets:** Figma hexes snapped to colours already on the tree where they differ by a few points; the two Working blues (#284BFF, #263999) are the only new colours; font sizes 140 and 76 are new (design 141.37/77.26). Inks, ground and track go through `--face-*`, so light theme paints a white face.
+
+**Verified:** `./scripts/gates.sh` green (148 files, 1513 tests) before the last token swap, `npx vitest run` green after it. Rendered all four states in headless Chromium against the dev kiosk with a stubbed config and seeded log: `/mnt/project-files/time-tracking/figma-vs-build.png` (project files, not in repo).
+
+**Open:** whether to keep `dailyTargetHours`/desk-time at all (remove with a migrate step, or bring desk time back); per-task icon/colour choice in admin (today it is inferred from the name); no clock tested; v1 edge-swipe navigation will change how the three views are paged.
+
+---
+
 ## 2026-12-07 · branch feat/daily-face · Daily face: generated dial art once a day, code-drawn hands, archived; PR for the Runway AI Festival design entry
 
 Asked by the controller session (Super Clock design project category) on Nick's "Yes, build it". Phase 1 only; Runway loops later (`loop?` field already in the record).
