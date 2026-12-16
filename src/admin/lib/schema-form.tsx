@@ -1,7 +1,8 @@
 // Generic zod schema → form renderer.
 // Supports: string (with format: 'color' | 'url' | 'time' | 'date'), number (with
 // min/max/step), enum (select), boolean (switch), array-of-string (list
-// editor), array-of-enum (ordered multi-select). Dispatch logic lives in
+// editor), array-of-enum (ordered multi-select), record-of-enum keyed by a
+// sibling list (FieldMeta.keysFrom: one select per entry). Dispatch logic lives in
 // schema-introspect.ts (unit-tested), array widgets in array-fields.tsx.
 // Unwraps ZodOptional / ZodDefault / ZodNullable. Sidecar `meta` provides
 // labels, descriptions, ranges, and conditional visibility — schemas stay
@@ -11,7 +12,7 @@ import type { ChangeEvent } from 'react';
 import { z } from 'zod';
 import { Switch } from '../components/ui/switch';
 import { EnumOrderField, StringListField } from './array-fields';
-import { describeArray, humanize, unwrap } from './schema-introspect';
+import { describeArray, describeEnumRecord, humanize, recordKeysFrom, unwrap } from './schema-introspect';
 import type { FieldMeta, FieldMetaMap } from '../../shared/types';
 
 interface Props {
@@ -232,6 +233,42 @@ export function SchemaForm({ schema, meta, value, onChange }: Props) {
                   onChange={(items) => set(key, items)}
                 />
               )}
+            </FieldShell>
+          );
+        }
+
+        const recordShape = fmeta.keysFrom ? describeEnumRecord(fieldSchema) : null;
+        if (recordShape && fmeta.keysFrom) {
+          const keys = recordKeysFrom(value[fmeta.keysFrom], shape[fmeta.keysFrom]);
+          const map = (current && typeof current === 'object' ? current : {}) as Record<string, string>;
+          const setEntry = (id: string, v: string) => {
+            const next = { ...map };
+            if (v) next[id] = v;
+            else delete next[id];
+            set(key, next);
+          };
+          return (
+            <FieldShell key={key} label={label} description={fmeta.description}>
+              <div className="space-y-1.5">
+                {keys.map(({ id, label: entryLabel }) => (
+                  <div key={id} className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1 truncate text-sm">{entryLabel}</span>
+                    <select
+                      aria-label={`${label} for ${entryLabel}`}
+                      value={map[id] ?? ''}
+                      onChange={(e: ChangeEvent<HTMLSelectElement>) => setEntry(id, e.target.value)}
+                      className={`${inputClass} max-w-[12rem]`}
+                    >
+                      <option value="">Default</option>
+                      {recordShape.options.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {humanize(opt)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              </div>
             </FieldShell>
           );
         }
