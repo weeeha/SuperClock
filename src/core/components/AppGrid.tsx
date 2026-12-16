@@ -91,7 +91,7 @@ function Card({ card, onOpen }: { card: SwitcherCard; onOpen: () => void }) {
         style={{
           width: `${g.size}vmin`,
           height: `${g.size}vmin`,
-          boxShadow: centre ? '0 0 0 0.4vmin var(--color-accent, #ff6b35)' : '0 0 0 0.15vmin rgba(255,255,255,0.18)',
+          boxShadow: centre ? '0 0 0 0.4vmin var(--color-accent)' : '0 0 0 0.15vmin hsl(var(--line))',
         }}
       >
         <img
@@ -115,7 +115,7 @@ function Card({ card, onOpen }: { card: SwitcherCard; onOpen: () => void }) {
       <span
         className="mt-[1.4vmin] whitespace-nowrap text-center"
         style={{
-          color: 'var(--sheet-ink, #f2f0ec)',
+          color: 'hsl(var(--sheet-ink))',
           fontSize: centre ? '3.2vmin' : '2.2vmin',
           fontWeight: centre ? 600 : 400,
         }}
