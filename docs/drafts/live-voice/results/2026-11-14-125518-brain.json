@@ -1,0 +1,114 @@
+{
+  "load_start": 12.330078125,
+  "load_end": 11.59228515625,
+  "summary": {
+    "bare": {
+      "answered": 5,
+      "median_first_word_s": 0.37,
+      "median_first_sentence_s": 0.86,
+      "median_total_s": 0.92
+    },
+    "lifey": {
+      "answered": 5,
+      "median_first_word_s": 1.45,
+      "median_first_sentence_s": 4.32,
+      "median_total_s": 12.23
+    }
+  },
+  "turns": {
+    "bare": [
+      {
+        "first_word_s": 1.7059090829861816,
+        "first_sentence_s": 2.087158374983119,
+        "total_s": 2.2671004999720026,
+        "chars": 71,
+        "tool_call_chunks": 0,
+        "reply": "It is going wonderfully, thank you for asking! How are you doing today?",
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 0.5765160419978201,
+        "first_sentence_s": 1.3898134999908507,
+        "total_s": 2.835819832980633,
+        "chars": 133,
+        "tool_call_chunks": 0,
+        "reply": "Try starting with some gentle stretching and a warm cup of tea or coffee. It is a lovely way to wake up your senses without any rush.",
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 0.31803675001719967,
+        "first_sentence_s": 0.5510775840084534,
+        "total_s": 0.8313974589982536,
+        "chars": 118,
+        "tool_call_chunks": 0,
+        "reply": "How about making some creamy garlic pasta with roasted vegetables? It is quick, comforting, and very easy to clean up.",
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 0.37112479098141193,
+        "first_sentence_s": 0.8599292910075746,
+        "total_s": 0.8788356249860954,
+        "chars": 131,
+        "tool_call_chunks": 0,
+        "reply": "Sleep is essential because it allows your body to repair itself and helps your brain process everything you learned during the day.",
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 0.30155012500472367,
+        "first_sentence_s": 0.6340067499841098,
+        "total_s": 0.9217220830032602,
+        "chars": 143,
+        "tool_call_chunks": 0,
+        "reply": "Why don't you tackle your most important task first while your energy is high? Once that's done, you can treat yourself to a little relaxation.",
+        "question": "What should I focus on this afternoon?"
+      }
+    ],
+    "lifey": [
+      {
+        "first_word_s": 59.477051292022225,
+        "first_sentence_s": 59.85872791701695,
+        "total_s": 60.55048404200352,
+        "chars": 60,
+        "tool_call_chunks": 0,
+        "reply": "It's going well, thanks for asking! How are things with you?",
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 0.8564589169982355,
+        "first_sentence_s": 4.320368750020862,
+        "total_s": 16.49019979199511,
+        "chars": 1106,
+        "tool_call_chunks": 0,
+        "reply": "Since you're looking for a slow start, it's usually best to avoid anything that triggers immediate \"productivity pressure.\" Depending on your energy, here are a few directions:\n\n**Low-Stimulation (The \"Soft\" Start)**\n* **Analog activity:** ",
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 1.4511984580021817,
+        "first_sentence_s": 1.9903780829918105,
+        "total_s": 8.204418792010983,
+        "chars": 425,
+        "tool_call_chunks": 0,
+        "reply": "How about a **Sheet Pan Roasted Sausage and Veggies**?\n\nIt\u2019s low-effort and easy to clean up. You just chop up some smoked sausage (like kielbasa or chicken sausage), bell peppers, red onion, and broccoli (or whatever is in your fridge), to",
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 2.1874751250143163,
+        "first_sentence_s": 4.332030207995558,
+        "total_s": 4.448815250012558,
+        "chars": 156,
+        "tool_call_chunks": 0,
+        "reply": "Sleep is the essential process that repairs your body, consolidates your memories, and clears the mental clutter necessary for you to function at your best.",
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 0.7913185409852304,
+        "first_sentence_s": 2.3060999999870546,
+        "total_s": 12.232737124984851,
+        "chars": 808,
+        "tool_call_chunks": 0,
+        "reply": "Since I don't know exactly what's on your plate today, I can't give you a specific task, but I can help you choose based on how your energy feels. \n\nPick a \"lane\" based on your current state:\n\n* **If you're feeling high energy:** Tackle you",
+        "question": "What should I focus on this afternoon?"
+      }
+    ]
+  }
+}

@@ -97,7 +97,8 @@
           "default": "demo",
           "enum": [
             "demo",
-            "fixed"
+            "fixed",
+            "main-agent"
           ],
           "type": "string"
         }

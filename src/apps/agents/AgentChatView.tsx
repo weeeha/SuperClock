@@ -3,7 +3,8 @@ import { gatewayAgentProvider, type Agent, type AgentMessage } from './provider'
 import { replyLabel, replyState } from './reply-state';
 import AgentPortrait from './AgentPortrait';
 import StateRing from './StateRing';
-import type { MicState } from './mic-state';
+import { MIC_STATUS, type MicState } from './mic-state';
+import type { VoiceTurn } from '../../core/voice/types';
 
 const MASK =
   'linear-gradient(to bottom, transparent 0, black 48px, black calc(100% - 48px), transparent 100%)';
@@ -12,11 +13,23 @@ export default function AgentChatView({
   agent,
   isActive,
   micState,
+  liveTurns = [],
+  talking = false,
+  canTalk = false,
   onBack,
 }: {
   agent: Agent;
   isActive: boolean;
   micState: MicState;
+  /** This agent's turns from voice sessions on this clock. They are the
+   *  conversation shown while a session is on. The store keeps them for as long
+   *  as the page lives, so afterwards the gateway's history takes over again
+   *  and they stay only where it has none. */
+  liveTurns?: VoiceTurn[];
+  /** A voice session with this agent is on. */
+  talking?: boolean;
+  /** This clock has a mic and a speaker, so the portrait starts a session. */
+  canTalk?: boolean;
   onBack: () => void;
 }) {
   const [messages, setMessages] = useState<AgentMessage[]>([]);
@@ -60,9 +73,17 @@ export default function AgentChatView({
     };
   }, [agent.id, isActive]);
 
-  const footer = offline
-    ? 'Agents offline, showing saved messages'
-    : replyLabel(replyState(messages, now), agent.name) ?? 'Voice not connected yet';
+  const showLive = liveTurns.length > 0 && (talking || messages.length === 0);
+
+  // A live session owns the line. Otherwise it describes the gateway's
+  // messages, but only while those are what the timeline shows.
+  const footer =
+    micState !== 'idle' || showLive
+      ? MIC_STATUS[micState]
+      : offline
+        ? 'Agents offline, showing saved messages'
+        : replyLabel(replyState(messages, now), agent.name) ??
+          (canTalk ? MIC_STATUS.idle : 'No voice on this clock');
 
   return (
     <div className="relative w-full h-full bg-(--face-bg) text-(--face-ink) flex flex-col items-center">
@@ -89,7 +110,10 @@ export default function AgentChatView({
           WebkitMaskImage: MASK,
         }}
       >
-        {messages.map((m) => (
+        {(showLive
+          ? liveTurns.map((t) => ({ id: t.id, from: t.role, text: t.text }))
+          : messages
+        ).map((m) => (
           <div
             key={m.id}
             className={
@@ -103,7 +127,7 @@ export default function AgentChatView({
         ))}
       </div>
 
-      <div className="pb-14 text-(--face-ink-muted) text-lg">{footer}</div>
+      <div className="pb-14 h-8 text-(--face-ink-muted) text-lg">{footer}</div>
     </div>
   );
 }

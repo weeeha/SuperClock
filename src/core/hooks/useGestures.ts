@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useGesture } from '@use-gesture/react';
 import { useNavigation } from '../navigation';
+import { useVoice } from '../voice/voice-store';
 import { classifyTouchStart, isClaimedTarget } from '../gesture-zones';
 import type { TouchZone } from '../gesture-zones';
 import { resolveDragEnd } from '../gesture-resolve';
@@ -27,8 +28,12 @@ export function useAppGestures(containerRef: React.RefObject<HTMLDivElement | nu
       if (debug) debug.textContent = `${label}: ptr=${active.size}`;
     };
     // Panic/home per spec: unconditional, from any state — not gated on mode.
+    // It also ends a live voice session (spec 2026-11-14 section 5.3); the
+    // spoken go_home command calls panicHome() too and must not, so the stop
+    // lives here, in the gesture, not in the nav action.
     const trigger = () => {
       useNavigation.getState().panicHome();
+      if (useVoice.getState().status !== 'off') void useVoice.getState().stop();
     };
     const onPointerDown = (e: PointerEvent) => {
       active.add(e.pointerId);

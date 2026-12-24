@@ -16,14 +16,16 @@ export default function StateRing({ state }: { state: MicState }) {
     border: `7px solid ${RING}`,
     pointerEvents: 'none',
   };
-  if (state === 'idle') return <div style={{ ...base, opacity: 0.08 }} />;
+  const tag = { 'data-ring': '', 'data-state': state };
+  if (state === 'idle') return <div {...tag} style={{ ...base, opacity: 0.08 }} />;
   if (state === 'listening')
     return (
-      <div style={{ ...base, animation: 'agents-ring-breathe 2.4s ease-in-out infinite' }} />
+      <div {...tag} style={{ ...base, animation: 'agents-ring-breathe 2.4s ease-in-out infinite' }} />
     );
   if (state === 'thinking')
     return (
       <div
+        {...tag}
         style={{
           ...base,
           border: 'none',
@@ -35,5 +37,5 @@ export default function StateRing({ state }: { state: MicState }) {
         }}
       />
     );
-  return <div style={{ ...base, opacity: 1 }} />; // speaking
+  return <div {...tag} style={{ ...base, opacity: 1 }} />; // speaking
 }

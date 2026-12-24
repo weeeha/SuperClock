@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigation } from '../navigation';
+import { Mic } from 'lucide-react';
 import { useLocalOverrides, effectiveBrightness, effectiveNight } from '../local-overrides';
+import { useDeviceConfig } from '../device-config';
+import { voiceCapable } from '../voice/capability';
+import { useVoice } from '../voice/voice-store';
 
 // Read-only Wi-Fi status (GET /api/device/network). A network TOGGLE on a
 // device administered over wifi is a footgun, so the sheet only reports.
@@ -37,6 +41,12 @@ export default function QuickSettings() {
   const brightnessOverride = useLocalOverrides((s) => s.brightness);
   const nightOverride = useLocalOverrides((s) => s.night);
   const bases = useLocalOverrides((s) => s.bases);
+  // Live voice from any screen: the one way to speak a clock command while
+  // another app is up, without a new gesture (spec 2026-11-14 section 5.3).
+  const canTalk = voiceCapable(useDeviceConfig()?.deviceId);
+  const voiceLive = useVoice((s) => s.status !== 'off');
+  const toggleVoice = useVoice((s) => s.toggle);
+  const stopVoice = useVoice((s) => s.stop);
 
   // Resolve against the published bases so the slider/toggle reflect whatever
   // apply-settings currently drives (config, override, or night baseline).
@@ -147,6 +157,21 @@ export default function QuickSettings() {
                       : 'not connected'}
               </span>
             </div>
+
+            {canTalk && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (voiceLive) void stopVoice();
+                  else void toggleVoice('main');
+                  hideSettings();
+                }}
+                className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[rgb(var(--fill-subtle))] text-[2.4vmin] text-[hsl(var(--sheet-ink))] active:bg-[rgb(var(--fill-strong))]"
+              >
+                <Mic size={28} strokeWidth={2} aria-hidden="true" />
+                {voiceLive ? 'Stop listening' : 'Talk to Lifey'}
+              </button>
+            )}
           </motion.div>
         </>
       )}

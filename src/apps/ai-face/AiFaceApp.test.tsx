@@ -9,9 +9,14 @@ vi.mock('./AvatarFrame', () => ({
   default: (p: Record<string, unknown>) => { frame.props = p; return null; },
 }));
 
-import AiFaceApp from './AiFaceApp';
+const device = vi.hoisted(() => ({ id: 'superclock-fast' as string }));
+vi.mock('../../core/device-config', () => ({ useDeviceConfig: () => ({ deviceId: device.id }) }));
 
-afterEach(() => { cleanup(); night.value = false; vi.useRealTimers(); });
+import AiFaceApp from './AiFaceApp';
+import { fireEvent } from '@testing-library/react';
+import { useVoice } from '../../core/voice/voice-store';
+
+afterEach(() => { cleanup(); night.value = false; device.id = 'superclock-fast'; vi.useRealTimers(); });
 
 describe('AiFaceApp', () => {
   it('defaults to Wheatley in demo with the Demo tell', () => {
@@ -76,5 +81,22 @@ describe('AiFaceApp', () => {
     const first = frame.props!.state;
     rerender(<AiFaceApp isActive config={{ ...cfg }} />);
     expect(frame.props!.state).toBe(first);
+  });
+
+  it('main-agent on a clock that can talk: a tap on the face talks to Lifey', () => {
+    const toggle = vi.fn(async () => {});
+    useVoice.setState({ status: 'off', error: null, toggle });
+    render(<AiFaceApp isActive config={{ source: 'main-agent' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Talk to Lifey' }));
+    expect(toggle).toHaveBeenCalledWith('main');
+  });
+
+  it('has no tap target for demo, or on a clock that cannot talk', () => {
+    render(<AiFaceApp isActive />);
+    expect(screen.queryByRole('button', { name: 'Talk to Lifey' })).toBeNull();
+    cleanup();
+    device.id = 'superclock-small';
+    render(<AiFaceApp isActive config={{ source: 'main-agent' }} />);
+    expect(screen.queryByRole('button', { name: 'Talk to Lifey' })).toBeNull();
   });
 });

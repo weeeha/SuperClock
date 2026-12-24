@@ -1,0 +1,61 @@
+{
+  "load_start": 16.91064453125,
+  "load_end": 16.361328125,
+  "summary": {
+    "lifey": {
+      "answered": 5,
+      "median_first_word_s": 1.13,
+      "median_first_sentence_s": 2.21,
+      "median_total_s": 5.55
+    }
+  },
+  "turns": {
+    "lifey": [
+      {
+        "first_word_s": 1.5020164999878034,
+        "first_sentence_s": 1.681545625004219,
+        "total_s": 3.3900702919927426,
+        "chars": 81,
+        "tool_call_chunks": 0,
+        "reply": "It's going well! Just hanging out here in the workspace. How are things with you?",
+        "question": "Hey, how is it going?"
+      },
+      {
+        "first_word_s": 0.8857224580133334,
+        "first_sentence_s": 3.975868708017515,
+        "total_s": 11.440518332994543,
+        "chars": 1106,
+        "tool_call_chunks": 0,
+        "reply": "Since you're looking for a slow start, it's usually best to avoid anything that triggers immediate \"productivity pressure.\" Depending on your energy, here are a few directions:\n\n**Low-Stimulation (The \"Soft\" Start)**\n* **Analog activity:** ",
+        "question": "What is a good way to start a slow morning?"
+      },
+      {
+        "first_word_s": 1.4295338329975493,
+        "first_sentence_s": 1.9648743750003632,
+        "total_s": 5.553992916975403,
+        "chars": 358,
+        "tool_call_chunks": 0,
+        "reply": "How about a **Sheet Pan Roasted Sausage and Veggies**?\n\nIt\u2019s low-effort and easy to clean up. You just chop up some smoked sausage, bell peppers, red onion, and broccoli, toss them in olive oil and seasonings, and roast them at 400\u00b0F (200\u00b0C",
+        "question": "Give me one idea for dinner tonight."
+      },
+      {
+        "first_word_s": 1.1332967919879593,
+        "first_sentence_s": 2.368533374974504,
+        "total_s": 2.446856624999782,
+        "chars": 156,
+        "tool_call_chunks": 0,
+        "reply": "Sleep is the essential process that repairs your body, consolidates your memories, and clears the mental clutter necessary for you to function at your best.",
+        "question": "Remind me why sleep matters, in a sentence."
+      },
+      {
+        "first_word_s": 0.7729721670038998,
+        "first_sentence_s": 2.213107166986447,
+        "total_s": 9.210640917008277,
+        "chars": 808,
+        "tool_call_chunks": 0,
+        "reply": "Since I don't know exactly what's on your plate today, I can't give you a specific task, but I can help you choose based on how your energy feels. \n\nPick a \"lane\" based on your current state:\n\n* **If you're feeling high energy:** Tackle you",
+        "question": "What should I focus on this afternoon?"
+      }
+    ]
+  }
+}

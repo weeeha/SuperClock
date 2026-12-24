@@ -320,11 +320,6 @@ describe('UNCONSUMED_LEDGER — shrink-only, every entry carries a reason', () =
         // sub-project 2.
         '--surface-card',
         '--surface-sheet',
-        '--surface-popover',
-        '--brand',
-        // 2026-12-16: its last kiosk reader, the Time Tracking task pill,
-        // became the Figma task tiles. Ledgered beside --brand, its pair.
-        '--brand-ink',
         '--status-danger',
         '--status-ok',
         '--status-warn',

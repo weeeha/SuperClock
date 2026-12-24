@@ -6,6 +6,8 @@
 // stays for tests and review; the app never imports it, so canned chats never
 // ship as if live (spec v1, AGT-1).
 
+import { AGENT_IDS, type AgentId } from '../../shared/agent-ids';
+
 export interface Agent {
   id: string;
   name: string;
@@ -74,14 +76,10 @@ export const gatewayAgentProvider: AgentProvider = {
   },
 };
 
-// The real OpenClaw agent ids on the Mac Studio gateway.
-export const AGENT_IDS = [
-  'main', 'chat', 'health', 'selfhelp', 'builder', 'jobsearcher', 'gardener',
-  'artist', 'financeer', 'speaker', 'knowledge', 'design-business',
-  'dating-coach', 'filmmaker', 'lifeos',
-] as const;
 
-export type AgentId = (typeof AGENT_IDS)[number];
+// The real OpenClaw agent ids live in src/shared/agent-ids.ts, shared with the
+// clock's server (the voice token route checks requests against them).
+export { AGENT_IDS, type AgentId };
 
 const NAMES: Record<AgentId, string> = {
   main: 'Lifey', chat: 'MyAI', health: "Dr. O'Body", selfhelp: 'Selfhelp',

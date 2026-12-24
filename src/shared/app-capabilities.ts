@@ -18,7 +18,8 @@ export type { AppCapability } from './types';
 export const HARDWARE_CAPABILITIES = ['audio', 'mic', 'radar'] as const satisfies readonly AppCapability[];
 
 export const APP_CAPABILITIES: Record<string, readonly AppCapability[]> = {
-  // mic: the voice pipeline the app is designed around (a mock mic state today).
+  // mic: a real voice session with the agent on screen (src/core/voice). The
+  // timers are the gateway polls for the list and the open chat.
   agents: ['fetches', 'ticks', 'multiView', 'mic'],
   // radar: breathing detection reads the A121 through /api/occupancy.
   breathing: ['ticks', 'radar'],

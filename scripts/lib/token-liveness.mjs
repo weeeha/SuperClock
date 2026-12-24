@@ -145,14 +145,6 @@ export function findReaders(token, sources) {
 // work still never adds a token here, named future consumer or not; wire it
 // or do not declare it.
 export const UNCONSUMED_LEDGER = [
-  // Kiosk (src/styles/tokens.css). Text on a --brand fill. Its one reader was
-  // the Time Tracking task pill, replaced on 2026-12-16 by the Figma task tiles
-  // (white icons on each task's own colour). token-contrast.test.ts still pins
-  // the --brand-ink/--brand pair, so it stays declared for the next brand fill.
-  {
-    token: '--brand-ink',
-    reason: 'text-on-brand role with no kiosk reader since the Time Tracking pill picker became tiles; contrast pair still pinned',
-  },
   // Kiosk (src/index.css). Both declared in the first @theme block and never
   // read: WeatherApp colours its dials without them. Deleting changes nothing
   // on glass; wiring them is a weather design decision, not a cleanup.
@@ -209,9 +201,11 @@ export const UNCONSUMED_LEDGER = [
   // mode-invariant roles instead (--sheet-ink, --fill-knob, both declared
   // in src/styles/tokens.css tier 2), wired in the same change that added
   // them, so neither ever entered this ledger. --ink and --ink-muted left
-  // the ledger 2026-10-09 with --surface-ground: the kiosk's crash tell
+  // the ledger with --surface-ground: the kiosk's crash tell
   // (src/core/components/AppErrorBoundary.tsx) is the mode-dependent
-  // consumer they were waiting for.
+  // consumer they were waiting for. The voice layer's tell and hold button
+  // (src/core/voice/VoiceLayer.tsx) then read --surface-popover, --brand and
+  // --brand-ink.
   // Group 2: the admin's shadcn vocabulary, deferred whole to sub-project 2
   // on 2026-09-06 (spec Scope section) because an @theme inline block would
   // otherwise ship dead utility variables ahead of any consumer. Each entry
@@ -224,14 +218,6 @@ export const UNCONSUMED_LEDGER = [
   {
     token: '--surface-sheet',
     reason: 'admin secondary/muted surface; the --color-secondary and --color-muted aliases sub-project 2 plans are declaration lines the gate strips, leaving this ledgered until a component writes hsl(var(--surface-sheet)) directly or the gate learns to see through the alias-plus-utility path',
-  },
-  {
-    token: '--surface-popover',
-    reason: 'admin popover background; aliasing --color-popover onto this role only creates a declaration line the gate strips, so this stays unreachable until a component writes hsl(var(--surface-popover)) directly or the gate gains a tier-aware predicate that credits the alias',
-  },
-  {
-    token: '--brand',
-    reason: 'admin primary/accent colour; the --color-primary and --color-accent aliases sub-project 2 plans are declaration lines the gate strips, so retiring this entry needs a component that writes hsl(var(--brand)) directly or a consumedRamps-style predicate for the alias-plus-utility path',
   },
   {
     token: '--status-danger',

@@ -5,6 +5,10 @@ import { agentsAppSchema } from '../../shared/schemas/app.agents';
 import { openAgent, backToList, onPageSwipe, type AgentsView } from './view-state';
 import type { MicState } from './mic-state';
 import { useAgents } from './useAgents';
+import { useDeviceConfig } from '../../core/device-config';
+import { voiceCapable } from '../../core/voice/capability';
+import { micStateFor, useVoice } from '../../core/voice/voice-store';
+import { useRingOwner } from '../../core/voice/useRingOwner';
 import AgentListView from './AgentListView';
 import AgentChatView from './AgentChatView';
 import AgentAvatarView from './AgentAvatarView';
@@ -49,13 +53,25 @@ export default function AgentsApp({ isActive, config }: AppProps) {
     );
   }, [agents, config]);
 
-  // No voice pipeline is connected yet, so the ring rests at idle. The old
-  // mock cycled through listening and thinking on a timer, which read on the
-  // glass as a clock that was listening and never answered (AGT-3).
-  const shownMicState: MicState = 'idle';
-
   const agent =
     view.kind === 'list' ? undefined : visible.find((a) => a.id === view.agentId);
+
+  // The ring and the chat follow the live voice session (src/core/voice), and
+  // only for the agent that session is with. Backgrounded apps stay mounted
+  // (the grid overlay only deactivates them), so an inactive app shows the
+  // static 'idle' ring and no CSS animation runs.
+  const voiceStatus = useVoice((s) => s.status);
+  const voiceAgentId = useVoice((s) => s.agentId);
+  const toggleVoice = useVoice((s) => s.toggle);
+  const turns = useVoice((s) => s.turns);
+  const canTalk = voiceCapable(useDeviceConfig()?.deviceId);
+  const withThisAgent = agent !== undefined && voiceAgentId === agent.id;
+  const shownMicState: MicState = isActive && withThisAgent ? micStateFor(voiceStatus) : 'idle';
+  const liveTurns = useMemo(() => turns.filter((t) => agent !== undefined && t.agentId === agent.id), [turns, agent]);
+  const onTalk = canTalk && agent !== undefined ? () => void toggleVoice(agent.id) : undefined;
+  const talking = withThisAgent && voiceStatus !== 'off';
+  // The chat and avatar views draw the ring for the live agent; the list draws none.
+  useRingOwner('agents', isActive && talking && view.kind !== 'list');
 
   // Viewed agent vanished (disabled via config mid-view): snap back to the
   // list during render so the swipe effect re-runs and releases the vertical
@@ -80,9 +96,12 @@ export default function AgentsApp({ isActive, config }: AppProps) {
       agent={agent}
       isActive={isActive}
       micState={shownMicState}
+      liveTurns={liveTurns}
+      talking={talking}
+      canTalk={canTalk}
       onBack={() => setView(backToList())}
     />
   ) : (
-    <AgentAvatarView agent={agent} micState={shownMicState} />
+    <AgentAvatarView agent={agent} micState={shownMicState} onTalk={onTalk} talking={talking} />
   );
 }
