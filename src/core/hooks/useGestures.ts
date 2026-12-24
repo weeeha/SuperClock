@@ -78,7 +78,9 @@ export function useAppGestures(containerRef: React.RefObject<HTMLDivElement | nu
 
   useGesture(
     {
-      onDragStart: ({ xy: [x, y], event }) => {
+      // `initial` is the touch-down point. `xy` here is already past the 10px
+      // threshold, so a fast edge flick would read as an inner swipe.
+      onDragStart: ({ initial: [x, y], event }) => {
         claimedRef.current = isClaimedTarget(event.target) || isScreenHeld();
         zoneRef.current = classifyTouchStart(x, y, window.innerWidth, window.innerHeight);
       },

@@ -12,6 +12,7 @@ import TimerDial from './TimerDial';
 const R = 380;
 const C = 2 * Math.PI * R;
 const LONG_PRESS_MS = 600;
+const PRESS_SLOP_PX = 10;
 
 type Tone = 'ink' | 'accent' | 'muted';
 const TONE: Record<Tone, string> = {
@@ -46,12 +47,14 @@ function Ring({ fraction, tone, draining }: { fraction: number; tone: Tone; drai
 function usePress(onTap: () => void, onLongPress: () => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longFired = useRef(false);
+  const origin = useRef({ x: 0, y: 0 });
   const clear = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
   return {
-    onPointerDown: () => {
+    onPointerDown: (e: React.PointerEvent) => {
+      origin.current = { x: e.clientX, y: e.clientY };
       longFired.current = false;
       clear();
       timer.current = setTimeout(() => {
@@ -60,6 +63,12 @@ function usePress(onTap: () => void, onLongPress: () => void) {
         onLongPress();
       }, LONG_PRESS_MS);
     },
+    // Past the shell's drag threshold it is a swipe, not a press. Touch keeps
+    // the pointer captured here, so pointerleave never says so.
+    onPointerMove: (e: React.PointerEvent) => {
+      if (Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > PRESS_SLOP_PX) clear();
+    },
+    onPointerCancel: clear,
     onPointerUp: () => {
       const wasPending = timer.current !== null;
       clear();

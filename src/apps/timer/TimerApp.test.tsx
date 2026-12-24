@@ -60,6 +60,18 @@ describe('TimerApp', () => {
     expect(useTimer.getState().state.status).toBe('idle');
   });
 
+  it('a swipe across the readout neither pauses nor resets', () => {
+    useTimer.setState({ state: { status: 'running', durationMs: 600_000, endsAt: Date.now() + 600_000 } });
+    render(<TimerApp isActive config={config} />);
+    const press = screen.getByRole('button', { name: /timer/i });
+    fireEvent.pointerDown(press, { clientX: 600, clientY: 540 });
+    fireEvent.pointerMove(press, { clientX: 480, clientY: 540 });
+    fireEvent.pointerUp(press, { clientX: 400, clientY: 540 });
+    expect(useTimer.getState().state.status).toBe('running');
+    act(() => vi.advanceTimersByTime(700));
+    expect(useTimer.getState().state.status).toBe('running');
+  });
+
   it('runs no interval while inactive', () => {
     useTimer.setState({ state: { status: 'running', durationMs: 600_000, endsAt: Date.now() + 600_000 } });
     render(<TimerApp isActive={false} config={config} />);
