@@ -162,7 +162,8 @@ echo "Verified: $PI_ADDR runs $(git rev-parse --short HEAD) ($(git rev-parse --a
 
 # Restart the kiosk too. The rsync above ran with --delete, so the page
 # Chromium is already showing has lost its hashed chunks: the next app it
-# lazy-loads 404s, and with no error boundary the kiosk goes black (fastclock,
+# lazy-loads 404s. The page now reloads itself when that happens
+# (src/core/stale-bundle.ts), but restarting avoids the crash tell (fastclock,
 # 2026-11-01, a deploy that deliberately left a running Timer alone). The
 # labwc autostart loop (scripts/kiosk.sh) respawns Chromium on the new build
 # within about ten seconds. KEEP_KIOSK=1 skips it, for a deploy that touched

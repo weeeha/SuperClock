@@ -6,6 +6,26 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/project-thread-pidanz · Crash guard ported to main, extended to alerts and stale bundles
+
+Asked by Nick ("review the project, roadmap, next steps, plan them, start implementing"). First roadmap item. Ports `34f0be9` from `claude/youthful-galileo-f4d23d` (2026-10-09, never merged) onto main, keeping the 2026-11-01 transition watchdog in `SwipeContainer`.
+
+**Changed:**
+- `src/core/components/AppErrorBoundary.tsx`, `SwipeContainer.tsx`: per-app boundary plus `ShellGuard`, as designed on 2026-10-09. New optional `fallback` prop.
+- `src/core/alerts/AlertLayer.tsx`: an alert or lead view that throws falls back to the plain "Tap to dismiss" view, so a broken view can neither blank the kiosk nor leave a ring that cannot be stopped.
+- `src/core/stale-bundle.ts`, wired in `src/main.tsx`: a failed chunk import (`vite:preloadError`, a page open across a deploy) reloads the page once the server answers `/api/health`, at most once per 5 minutes. The boundary shows the tell meanwhile.
+- `--ink`, `--ink-muted` and `--surface-ground` leave the unconsumed-token ledger (the tell reads them).
+
+**Not covered:** errors in event handlers, timers and promise callbacks (React never sees them), and a throw in the shell itself outside the app slot and the alert layer.
+
+**Verified:** production builds of main and of this branch driven in headless Chromium: app chunks removed and the server stopped, then a swipe. Main went to an empty root and stayed empty after the server and files came back. This branch showed "Weather, Something went wrong", then reloaded itself when the server returned. Lint, token gate, full test suite and build green.
+
+**Found in review, not fixed here (PR 87):** the new switcher mounts real apps as previews. `FitnessApp` claims its suspended workout on mount (`takeSuspendedCircuit`, take-once), so a preview takes a paused workout from the app itself. Reproduced with a unit test. The preview cards need this boundary too, since up to five apps mount at once.
+
+**Open:** not seen on a clock.
+
+---
+
 ## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking: desk time back on the day ring (corrects the entry below)
 
 Nick chose "bring back" for the radar desk time. The app polls `/api/occupancy` again while active (60 s, keeps the last summary on failure) and the Day View shows "at desk 4h 20m / 8h" with the presence dot above the 6 o'clock tick, or "desk time unavailable" with no summary. `dailyTargetHours` is read again (declared-vs-read back to weekStart only), capability row back to `fetches`. Not in the Figma frame; placed on Nick's call. Gates green (1514 tests); rendered with a stubbed summary: `/mnt/project-files/time-tracking/day-with-desk-time.png`.
