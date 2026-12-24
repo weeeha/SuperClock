@@ -21,6 +21,9 @@ function TestView({ phase, dismiss }: AlertViewProps) {
   );
 }
 registerAlertView('test-app', TestView);
+registerAlertView('broken-app', () => {
+  throw new Error('alert view failed');
+});
 
 const ringing = (over: Partial<RingingAlert> = {}): RingingAlert => ({
   id: 'r', appId: 'test-app', firesAt: 0, firedAt: 0, sound: true, settled: false, payload: {}, ...over,
@@ -59,6 +62,16 @@ describe('AlertLayer', () => {
     render(<AlertLayer />);
     fireEvent.click(screen.getByText('Tap to dismiss'));
     expect(useAlerts.getState().ringing).toBeNull();
+  });
+
+  it('stays dismissable when the app view throws', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    useAlerts.setState({ ringing: ringing({ appId: 'broken-app' }) });
+    render(<AlertLayer />);
+    expect(log.mock.calls.some((c) => c[0] === '[app-crash] broken-app')).toBe(true);
+    fireEvent.click(screen.getByText('Tap to dismiss'));
+    expect(useAlerts.getState().ringing).toBeNull();
+    log.mockRestore();
   });
 
   it('chimes only while ringing, with sound, on a clock with audio', () => {

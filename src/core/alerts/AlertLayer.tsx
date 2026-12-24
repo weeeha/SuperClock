@@ -5,14 +5,16 @@ import { createChime, deviceHasAudio } from './chime';
 import { requestPanelWake } from './wake';
 import { acquireBrightnessLease, releaseBrightnessLease } from '../brightness-lease';
 import { useDeviceConfig } from '../device-config';
+import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 /** The brightness lease lasts 90 s; renew well inside it. */
 const LEASE_RENEW_MS = 60_000;
 /** Keep the panel on a minute past the settle time. */
 const WAKE_GRACE_MS = 60_000;
 
-// An alert whose app registered no view still has to be clearable.
-function FallbackAlert({ dismiss }: AlertViewProps) {
+// An alert whose app registered no view, or whose view threw, still has to be
+// clearable.
+function FallbackAlert({ dismiss }: Pick<AlertViewProps, 'dismiss'>) {
   return (
     <button
       type="button"
@@ -78,7 +80,16 @@ export default function AlertLayer() {
     });
     return (
       <div role="alertdialog" aria-label="Alert" className="fixed inset-0 z-[9500]">
-        <Suspense fallback={null}>{view}</Suspense>
+        {/* A view that throws must not take the kiosk down mid-ring, and the
+            person still needs a way to stop it. */}
+        <AppErrorBoundary
+          key={ringing.id}
+          appId={ringing.appId}
+          appName={ringing.appId}
+          fallback={<FallbackAlert dismiss={dismiss} />}
+        >
+          <Suspense fallback={null}>{view}</Suspense>
+        </AppErrorBoundary>
       </div>
     );
   }
@@ -87,7 +98,14 @@ export default function AlertLayer() {
   if (leadAlert && Lead) {
     return (
       <div role="dialog" aria-label="Alarm coming up" className="fixed inset-0 z-[9500]">
-        <Suspense fallback={null}>{createElement(Lead, { alert: leadAlert, hide: hideLead })}</Suspense>
+        <AppErrorBoundary
+          key={leadAlert.id}
+          appId={leadAlert.appId}
+          appName={leadAlert.appId}
+          fallback={<FallbackAlert dismiss={hideLead} />}
+        >
+          <Suspense fallback={null}>{createElement(Lead, { alert: leadAlert, hide: hideLead })}</Suspense>
+        </AppErrorBoundary>
       </div>
     );
   }
