@@ -61,7 +61,9 @@ export const CEILINGS = {
   // nearest were 48 to 79 away: bluer, paler, redder). A face palette is
   // content and Nick's call; this is the first raise and it is recorded so
   // the next one has to be argued the same way.
-  colours: 103,
+  // 103 → 93 on 2026-12-24: the last seven faces moved onto the --face-*
+  // roles, and ten literals had no other reader.
+  colours: 93,
 };
 
 // Files whose colours are data rather than design, so they are not counted.

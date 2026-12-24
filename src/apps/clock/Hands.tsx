@@ -64,8 +64,8 @@ function Stroke({
 function Hand({ hand }: { hand: HandSpec }) {
   return (
     <>
-      <Stroke hand={hand} width={hand.width} stroke={hand.stroke} />
-      {hand.core && <Stroke hand={hand} width={hand.core.width} stroke={hand.core.stroke} />}
+      <Stroke hand={hand} width={hand.width} stroke={hand.stroke} className="theme-fade" />
+      {hand.core && <Stroke hand={hand} width={hand.core.width} stroke={hand.core.stroke} className="theme-fade" />}
     </>
   );
 }

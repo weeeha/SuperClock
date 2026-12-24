@@ -4,7 +4,7 @@ import { handShadowSchema, handShadowMeta } from '../hand-shadow';
 
 export const complicationsDarkFaceSchema = z.object({
   accent: z.string().default('#22c55e'),
-  // none by default: black on a black dial contributes nothing (agent log
+  // none by default: black on the near-black night dial contributes nothing (agent log
   // 2026-09-09).
   handShadow: handShadowSchema.default('none'),
 });

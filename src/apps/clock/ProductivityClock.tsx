@@ -17,8 +17,8 @@ export default function ProductivityClock({ isActive, faceConfig }: FaceProps) {
 
   // The hands, bottom first; the second hand is the face.productivity showSeconds option.
   const hands: HandSpec[] = [
-    { deg: hourDeg, tip: 240, width: 22, stroke: 'white' },
-    { deg: minuteDeg, tip: 325, width: 16, stroke: 'white' },
+    { deg: hourDeg, tip: 240, width: 22, stroke: 'var(--face-ink)' },
+    { deg: minuteDeg, tip: 325, width: 16, stroke: 'var(--face-ink)' },
   ];
   if (showSeconds) {
     hands.push({ deg: secondDeg, tip: 320, tail: 60, width: 4, stroke: accent, transition: SECOND_HAND_SPRING });
@@ -48,7 +48,7 @@ export default function ProductivityClock({ isActive, faceConfig }: FaceProps) {
         y1={isHour ? 90 : 105}
         x2="500"
         y2={isHour ? 130 : 122}
-        stroke="white"
+        className="theme-fade stroke-(--face-tick)"
         strokeWidth={isHour ? 6 : 2}
         strokeLinecap="round"
         transform={`rotate(${angle} 500 500)`}
@@ -75,10 +75,10 @@ export default function ProductivityClock({ isActive, faceConfig }: FaceProps) {
   }
 
   return (
-    <div className="flex h-full w-full items-center justify-center bg-black">
+    <div className="flex h-full w-full items-center justify-center bg-(--face-bg) theme-fade">
       <svg viewBox="0 0 1000 1000" className="h-full w-full max-h-screen max-w-screen">
         {/* Dark inner circle */}
-        <circle cx="500" cy="500" r="500" fill="#000000" />
+        <circle cx="500" cy="500" r="500" className="theme-fade fill-(--face-bg)" />
 
         {/* Colored segments */}
         {segments.map((seg, i) => (
@@ -86,13 +86,13 @@ export default function ProductivityClock({ isActive, faceConfig }: FaceProps) {
         ))}
 
         {/* Inner black circle */}
-        <circle cx="500" cy="500" r="435" fill="#000000" />
+        <circle cx="500" cy="500" r="435" className="theme-fade fill-(--face-bg)" />
 
         {/* Tick marks */}
         {ticks}
 
         {/* Date display */}
-        <text x="500" y="310" textAnchor="middle" fill="white" fontSize="48" fontWeight="500" fontFamily="Inter, sans-serif">
+        <text x="500" y="310" textAnchor="middle" className="theme-fade fill-(--face-ink)" fontSize="48" fontWeight="500" fontFamily="Inter, sans-serif">
           {day}
         </text>
         <text x="555" y="310" textAnchor="start" fill={accent} fontSize="48" fontWeight="700" fontFamily="Inter, sans-serif">
@@ -104,7 +104,7 @@ export default function ProductivityClock({ isActive, faceConfig }: FaceProps) {
 
         {/* Center dot */}
         <circle cx="500" cy="500" r="10" fill={accent} />
-        <circle cx="500" cy="500" r="5" fill="black" />
+        <circle cx="500" cy="500" r="5" className="theme-fade fill-(--face-bg)" />
       </svg>
     </div>
   );

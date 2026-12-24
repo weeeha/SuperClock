@@ -502,7 +502,7 @@
         "how": "npm test: the parity gate parses slow-native/src/clock_face.c (its geom_t initializer and its colour calls) and diffs it against the spec block in src/apps/clock/AnalogClock.meta.json. A mismatch fails unless PARITY_DRIFT_LEDGER (scripts/lib/lvgl-parity.mjs, shrink-only) names the field with a reason, and a ledger entry that no longer mismatches fails as stale. The parser also fails when it cannot read a geometry field or a colour, so an unreadable C file cannot report clean."
       },
       "fix": "Change slow-native/src/clock_face.c together with the React face, or ledger the difference in PARITY_DRIFT_LEDGER with the reason each renderer does what it does. Never edit the C file or the face meta to turn the gate green.",
-      "why": "Analog, not Minimalismo, is the face both renderers draw, and until 2026-09-06 nothing compared them: the two disagree on the dial colour, the ink, the tick and minute-hand colours, the face radius and all four tick edges. Nine mismatches are ledgered; which renderer is right is a design decision, not a fix-forward."
+      "why": "Analog, not Minimalismo, is the face both renderers draw, and until 2026-09-06 nothing compared them: the two disagree on the face radius and all four tick edges (the four colour mismatches closed on 2026-12-24, when Analog moved onto the --face-* tokens). Five mismatches are ledgered; which renderer is right is a design decision, not a fix-forward."
     },
     {
       "id": "FCE-3",
@@ -511,7 +511,7 @@
       "detect": {
         "method": "delegated",
         "gate": "scripts/check-tokens.mjs",
-        "how": "The face rule of npm run check:tokens, reconciled from face-components.ts's real imports; FACE_TOKEN_EXEMPT lists the seven legacy faces and may only shrink."
+        "how": "The face rule of npm run check:tokens, reconciled from face-components.ts's real imports; FACE_TOKEN_EXEMPT is empty and may not grow."
       },
       "fix": "Consume --face-bg and --face-ink at minimum; never fork a night variant of the component.",
       "why": "Night is a token flip, not per-face logic (unslop Phase 0)."
