@@ -73,3 +73,36 @@ export function splitEnumSelection(
   const disabled = options.filter((o) => !enabled.includes(o));
   return { enabled, disabled };
 }
+
+/** A record of string keys to one enum: the admin renders one select per key,
+ *  with the keys read from a sibling list field (FieldMeta.keysFrom). */
+export function describeEnumRecord(schema: unknown): { options: readonly string[] } | null {
+  const inner = unwrap(schema);
+  if (!(inner instanceof z.ZodRecord)) return null;
+  const value: unknown = (inner as unknown as { valueType: unknown }).valueType;
+  if (value instanceof z.ZodEnum) return { options: value.options as readonly string[] };
+  return null;
+}
+
+/** The keys a keysFrom record edits: the sibling list's entries as ids
+ *  (trimmed, lowercased, de-duplicated), each with its display text. Falls
+ *  back to the sibling field's schema default when the stored value is absent. */
+export function recordKeysFrom(
+  siblingValue: unknown,
+  siblingSchema: unknown,
+): { id: string; label: string }[] {
+  let list: unknown = siblingValue;
+  if (!Array.isArray(list)) {
+    const parsed = (siblingSchema as z.ZodTypeAny | undefined)?.safeParse(undefined);
+    list = parsed?.success ? parsed.data : [];
+  }
+  const out: { id: string; label: string }[] = [];
+  for (const entry of Array.isArray(list) ? list : []) {
+    if (typeof entry !== 'string') continue;
+    const label = entry.trim();
+    const id = label.toLowerCase();
+    if (!id || out.some((o) => o.id === id)) continue;
+    out.push({ id, label });
+  }
+  return out;
+}

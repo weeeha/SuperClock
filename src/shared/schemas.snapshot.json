@@ -327,6 +327,37 @@
           },
           "type": "array"
         },
+        "icons": {
+          "additionalProperties": {
+            "enum": [
+              "dot",
+              "heart",
+              "book",
+              "dumbbell",
+              "code",
+              "droplet",
+              "leaf",
+              "palette",
+              "moon",
+              "sun",
+              "coffee",
+              "music",
+              "pen",
+              "bike",
+              "footprints",
+              "brain",
+              "pill",
+              "utensils",
+              "bed"
+            ],
+            "type": "string"
+          },
+          "default": {},
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
         "theme": {
           "default": "auto",
           "enum": [
@@ -433,6 +464,12 @@
           },
           "type": "array"
         },
+        "restMinutes": {
+          "default": 5,
+          "maximum": 60,
+          "minimum": 1,
+          "type": "number"
+        },
         "weekStart": {
           "default": "monday",
           "enum": [
@@ -440,6 +477,12 @@
             "sunday"
           ],
           "type": "string"
+        },
+        "workMinutes": {
+          "default": 25,
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
         }
       },
       "type": "object"

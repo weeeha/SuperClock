@@ -5,6 +5,7 @@ import { ChevronLeft, Plus, RotateCcw } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { FaceCard } from '../components/FaceCard';
 import { PushOutcomeChip } from '../components/PushOutcomeChip';
+import { PhotosManager } from '../components/PhotosManager';
 import { SchemaForm } from '../lib/schema-form';
 import { adminApi } from '../lib/api';
 import { useDeviceId, useDeviceStatus, deviceDisplayName } from '../lib/device-scope';
@@ -114,6 +115,7 @@ export default function AppDetail() {
     <div className="space-y-4">
       <DetailHeader deviceId={deviceId} appId={appId} on={isOn} />
       <AppSettingsSection appId={appId} instance={instances[0]} writesDisabled={offline} />
+      {appId === 'photo-frame' && <PhotosManager deviceId={deviceId} disabled={offline} />}
     </div>
   );
 }

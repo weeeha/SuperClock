@@ -163,6 +163,10 @@ export interface FieldMeta {
    *  (a backend that cannot serve it, a renderer not built). The admin renders
    *  the control disabled with this note: never hidden, never silently broken. */
   unimplemented?: string;
+  /** For a record field: the sibling array-of-string field whose entries are
+   *  its keys. Each entry is keyed by its trimmed, lowercased text (the habit
+   *  id convention), and the admin shows one picker per entry. */
+  keysFrom?: string;
 }
 
 export type FieldMetaMap = Record<string, FieldMeta>;

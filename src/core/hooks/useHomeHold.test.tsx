@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // An app that is mid-session (a running timer, a workout, an alarm being
 // edited) asks the idle return to wait. The hold follows the same guarded
-// cleanup as verticalSwipeCallback: SwipeContainer's popLayout keeps the
+// cleanup as pageCallback: SwipeContainer's popLayout keeps the
 // exiting app mounted after the next one registers, so an exiting app may
 // only release a hold it still owns.
 import { describe, it, expect, beforeEach } from 'vitest';

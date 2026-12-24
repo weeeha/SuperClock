@@ -15,7 +15,7 @@ import '../../apps';
 beforeEach(() => {
   useNavigation.setState({
     mode: 'app', activeAppId: '', activeInstanceId: null, transitionDirection: null,
-    settingsOpen: false, backCallback: null, peek: null, verticalSwipeCallback: null, homeHold: null,
+    settingsOpen: false, backCallback: null, peek: null, pageCallback: null, homeHold: null,
   });
   useNavigation.getState().initApps();
 });

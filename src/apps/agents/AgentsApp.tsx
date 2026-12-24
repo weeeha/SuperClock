@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import type { AppProps } from '../../core/types';
 import { useNavigation } from '../../core/navigation';
 import { agentsAppSchema } from '../../shared/schemas/app.agents';
-import { mockAgentProvider, type Agent } from './provider';
-import { openAgent, backToList, onVerticalSwipe, type AgentsView } from './view-state';
+import { openAgent, backToList, onPageSwipe, type AgentsView } from './view-state';
 import type { MicState } from './mic-state';
+import { useAgents } from './useAgents';
 import { useDeviceConfig } from '../../core/device-config';
 import { voiceCapable } from '../../core/voice/capability';
 import { micStateFor, useVoice } from '../../core/voice/voice-store';
@@ -14,19 +14,9 @@ import AgentChatView from './AgentChatView';
 import AgentAvatarView from './AgentAvatarView';
 
 export default function AgentsApp({ isActive, config }: AppProps) {
-  const [agents, setAgents] = useState<Agent[]>([]);
+  const { agents, status, lastSeen } = useAgents(isActive);
   const [view, setView] = useState<AgentsView>({ kind: 'list' });
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-
-  useEffect(() => {
-    let cancelled = false;
-    mockAgentProvider.listAgents().then((a) => {
-      if (!cancelled) setAgents(a);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   // Vertical swipe toggles chat ⇅ avatar — registered ONLY while a per-agent
   // view is active, cleared on deactivate/unmount (navigation invariant; the
@@ -34,17 +24,17 @@ export default function AgentsApp({ isActive, config }: AppProps) {
   // swipe-down → grid keeps working. In-app view changes never touch nav mode.
   useEffect(() => {
     if (!isActive || view.kind === 'list') {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = () => setView((v) => onVerticalSwipe(v));
-    setVerticalSwipeCallback(cb);
+    const cb = () => setView((v) => onPageSwipe(v));
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours (HabitsApp's guarded cleanup).
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback]);
+  }, [isActive, view, setPageCallback]);
 
   const visible = useMemo(() => {
     // Calendar pattern: the admin's config validated against app.agents, or
@@ -92,15 +82,23 @@ export default function AgentsApp({ isActive, config }: AppProps) {
 
   if (view.kind === 'list' || !agent) {
     return (
-      <AgentListView agents={visible} onSelect={(a) => setView(openAgent(a.id))} />
+      <AgentListView
+        agents={visible}
+        status={status}
+        lastSeen={lastSeen}
+        onSelect={(a) => setView(openAgent(a.id))}
+      />
     );
   }
 
   return view.kind === 'chat' ? (
     <AgentChatView
       agent={agent}
+      isActive={isActive}
       micState={shownMicState}
       liveTurns={liveTurns}
+      talking={talking}
+      canTalk={canTalk}
       onBack={() => setView(backToList())}
     />
   ) : (

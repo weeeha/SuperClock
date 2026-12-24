@@ -7,6 +7,7 @@ import { usePlaylistAutoRotate } from './core/playlist';
 import { useApplySettings } from './core/apply-settings';
 import SwipeContainer from './core/components/SwipeContainer';
 import AppGrid from './core/components/AppGrid';
+import { ShellGuard } from './core/components/AppErrorBoundary';
 import QuickSettings from './core/components/QuickSettings';
 import PresenceShade from './core/components/PresenceShade';
 import AlertLayer from './core/alerts/AlertLayer';
@@ -21,6 +22,8 @@ import './apps';
 
 // Live voice: real token fetch, LiveKit transport and the core clock commands.
 wireVoice();
+
+const closeSwitcher = () => useNavigation.getState().hideGrid();
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -50,9 +53,13 @@ export default function App() {
   return (
     <div ref={containerRef} className="h-screen w-screen overflow-hidden bg-black">
       <SwipeContainer />
-      <AnimatePresence>
-        {mode === 'grid' && <AppGrid />}
-      </AnimatePresence>
+      {/* A preview whose cleanup throws as its card leaves escapes the card's
+          own boundary; drop back to the app rather than lose the kiosk. */}
+      <ShellGuard onRecover={closeSwitcher}>
+        <AnimatePresence>
+          {mode === 'grid' && <AppGrid />}
+        </AnimatePresence>
+      </ShellGuard>
       <QuickSettings />
       <PresenceShade />
       <VoiceLayer />

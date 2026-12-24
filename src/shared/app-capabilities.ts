@@ -18,9 +18,9 @@ export type { AppCapability } from './types';
 export const HARDWARE_CAPABILITIES = ['audio', 'mic', 'radar'] as const satisfies readonly AppCapability[];
 
 export const APP_CAPABILITIES: Record<string, readonly AppCapability[]> = {
-  // mic: a real voice session with the agent on screen (src/core/voice); the
-  // ring follows the session, so the app owns no timer any more.
-  agents: ['multiView', 'mic'],
+  // mic: a real voice session with the agent on screen (src/core/voice). The
+  // timers are the gateway polls for the list and the open chat.
+  agents: ['fetches', 'ticks', 'multiView', 'mic'],
   // radar: breathing detection reads the A121 through /api/occupancy.
   breathing: ['ticks', 'radar'],
   calendar: ['fetches', 'ticks', 'multiView'],
@@ -32,8 +32,8 @@ export const APP_CAPABILITIES: Record<string, readonly AppCapability[]> = {
   fitness: ['ticks', 'multiView', 'audio'],
   github: ['fetches', 'ticks', 'multiView'],
   habits: ['ticks', 'multiView'],
-  'photo-frame': ['fetches', 'ticks'],
-  quote: ['ticks'],
+  'photo-frame': ['fetches', 'ticks', 'multiView'],
+  quote: ['ticks', 'multiView'],
   // radar: presence-driven tracking.
   'time-tracking': ['fetches', 'ticks', 'multiView', 'radar'],
   todo: ['multiView'],

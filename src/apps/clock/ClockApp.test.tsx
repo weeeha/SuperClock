@@ -13,7 +13,7 @@ import { startIndexFor } from './face-cycle';
 import { FACE_COMPONENTS, SWIPE_CYCLE_ORDER } from './face-components';
 
 beforeEach(() => {
-  useNavigation.setState({ verticalSwipeCallback: null });
+  useNavigation.setState({ pageCallback: null });
 });
 afterEach(cleanup);
 
@@ -35,20 +35,20 @@ describe('ClockApp with a configured face', () => {
   it('shows the configured face and still registers the vertical swipe', () => {
     const { container } = render(<ClockApp isActive config={{ faceId: 'analog' }} />);
     expect(faceOnGlass(container)).toBe('analog');
-    expect(useNavigation.getState().verticalSwipeCallback).not.toBeNull();
+    expect(useNavigation.getState().pageCallback).not.toBeNull();
   });
 
   it('cycles from the configured face on a swipe', () => {
     const { container } = render(<ClockApp isActive config={{ faceId: 'minimalismo' }} />);
-    act(() => useNavigation.getState().verticalSwipeCallback?.('down'));
+    act(() => useNavigation.getState().pageCallback?.('next'));
     expect(faceOnGlass(container)).toBe('analog');
-    act(() => useNavigation.getState().verticalSwipeCallback?.('up'));
+    act(() => useNavigation.getState().pageCallback?.('prev'));
     expect(faceOnGlass(container)).toBe('minimalismo');
   });
 
   it('resets the cycle when the admin configures another face', () => {
     const { container, rerender } = render(<ClockApp isActive config={{ faceId: 'minimalismo' }} />);
-    act(() => useNavigation.getState().verticalSwipeCallback?.('down'));
+    act(() => useNavigation.getState().pageCallback?.('next'));
     expect(faceOnGlass(container)).toBe('analog');
     rerender(<ClockApp isActive config={{ faceId: 'square' }} />);
     expect(faceOnGlass(container)).toBe('square');
@@ -56,6 +56,6 @@ describe('ClockApp with a configured face', () => {
 
   it('drops the callback while inactive, as every multi-view app does', () => {
     render(<ClockApp isActive={false} config={{ faceId: 'analog' }} />);
-    expect(useNavigation.getState().verticalSwipeCallback).toBeNull();
+    expect(useNavigation.getState().pageCallback).toBeNull();
   });
 });

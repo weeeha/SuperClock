@@ -4,6 +4,9 @@ import { getCalendarEvents, listPhotos } from './handlers';
 import { claudeUsageHandler } from './claude-usage-proxy';
 import { githubContributionsHandler } from './github-proxy';
 import { voiceTokenHandler } from './voice-token';
+import { agentsRouter } from './agents-proxy';
+import { photoRouter } from './photo-routes';
+import { adminPhotoRouter } from './admin-photo-routes';
 import deviceRoutes from './device-routes';
 import adminRoutes from './admin-routes';
 import radarRoutes from './radar/routes';
@@ -71,10 +74,16 @@ export function buildApiApp(opts: MountOptions): Express {
 
   app.get('/api/github/contributions', githubContributionsHandler);
 
+  // Agents gateway proxy: 503 until AGENTS_GATEWAY_URL is set (agents-proxy.ts).
+  app.use('/api/agents', agentsRouter());
+
   // Before deviceRoutes: its own body parser and token gate (daily-face-routes.ts).
   mountDailyFace(app);
   // Live voice: a LiveKit join token for this clock (secret stays here).
   app.get('/api/voice/token', voiceTokenHandler);
+
+  // Before deviceRoutes, like the daily face: its own media type and token gate.
+  app.use('/api/device/photos', photoRouter(join(opts.publicRoot, 'photos')));
 
   app.use('/api/device', deviceRoutes);
 
@@ -91,6 +100,7 @@ export function buildApiApp(opts: MountOptions): Express {
   });
 
   if (opts.adminHost) {
+    app.use('/api/admin/fleet/:deviceId/photos', adminPhotoRouter(join(opts.publicRoot, 'photos')));
     app.use('/api/admin', adminRoutes);
     // Only the admin host pushes config to other devices; drain failed pushes.
     startPushRetryLoop();

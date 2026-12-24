@@ -6,6 +6,91 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/live-voice · PR 88: voice joined with version 1
+
+Merged the version 1 branch (PR 87, with main and the crash guard) into live voice. The conflicts were mostly the Agents app.
+
+- Agents: list and chats come from the gateway proxy (version 1); the ring, the tap to talk and the live turns come from the voice session. `AGENT_IDS` lives in `src/shared/agent-ids.ts` only.
+- `AgentChatView`: spoken turns show while a session is on, then the gateway's history returns. Before, the turns would have hidden new gateway messages until a reload, because the store never clears them. The line under the chat shows the session first, then offline or reply state. "Voice not connected yet" is gone; a clock without mic and speaker says "No voice on this clock".
+- Token ledger: `--brand`, `--brand-ink` and `--surface-popover` leave it (the voice layer reads them).
+- `AgentsApp.test.tsx` moved to page swipes and a stubbed gateway.
+
+**Open:** a voice session has not been run against this join on fastclock.
+
+---
+
+## 2026-12-24 · branch claude/project-thread-9ull4w · PR 87: switcher previews made safe, main merged in
+
+Nick chose "Fix, then merge all three" (PR 89, 87, 88). Merged main (crash guard) and fixed the two review findings below.
+
+- `FitnessApp` mounted inactive is a switcher preview: it peeks at the suspended workout (`peekSuspendedCircuit`) instead of claiming it, and writes nothing back on unmount. Test: `FitnessApp.preview.test.tsx`.
+- `AppGrid` wraps each preview in `AppErrorBoundary` with no tell, so a broken preview shows the app icon. `App.tsx` puts a `ShellGuard` around the switcher for a cleanup that throws as a card leaves; it falls back to the app. Test: `AppGrid.crash.test.tsx`.
+
+**Open:** not seen on a clock.
+
+---
+
+## 2026-12-24 · branch claude/project-thread-pidanz · Crash guard ported to main, extended to alerts and stale bundles
+
+Asked by Nick ("review the project, roadmap, next steps, plan them, start implementing"). First roadmap item. Ports `34f0be9` from `claude/youthful-galileo-f4d23d` (2026-10-09, never merged) onto main, keeping the 2026-11-01 transition watchdog in `SwipeContainer`.
+
+**Changed:**
+- `src/core/components/AppErrorBoundary.tsx`, `SwipeContainer.tsx`: per-app boundary plus `ShellGuard`, as designed on 2026-10-09. New optional `fallback` prop.
+- `src/core/alerts/AlertLayer.tsx`: an alert or lead view that throws falls back to the plain "Tap to dismiss" view, so a broken view can neither blank the kiosk nor leave a ring that cannot be stopped.
+- `src/core/stale-bundle.ts`, wired in `src/main.tsx`: a failed chunk import (`vite:preloadError`, a page open across a deploy) reloads the page once the server answers `/api/health`, at most once per 5 minutes. The boundary shows the tell meanwhile.
+- `--ink`, `--ink-muted` and `--surface-ground` leave the unconsumed-token ledger (the tell reads them).
+
+**Not covered:** errors in event handlers, timers and promise callbacks (React never sees them), and a throw in the shell itself outside the app slot and the alert layer.
+
+**Verified:** production builds of main and of this branch driven in headless Chromium: app chunks removed and the server stopped, then a swipe. Main went to an empty root and stayed empty after the server and files came back. This branch showed "Weather, Something went wrong", then reloaded itself when the server returned. Lint, token gate, full test suite and build green.
+
+**Found in review, not fixed here (PR 87):** the new switcher mounts real apps as previews. `FitnessApp` claims its suspended workout on mount (`takeSuspendedCircuit`, take-once), so a preview takes a paused workout from the app itself. Reproduced with a unit test. The preview cards need this boundary too, since up to five apps mount at once.
+
+**Open:** not seen on a clock.
+
+## 2026-12-16 · branch claude/project-thread-9ull4w · Spec v1: edge-swipe navigation, carousel switcher and six app fixes (PR 87)
+
+Asked by Nick (spoken feedback, then "so what about all interaction updates and design updates?"). Specs are artifacts (index https://claude.ai/artifact/CPuLLHwmEUnF5ojx39HRSQ). Where a spec had an open question I took the recommended option; each is listed in PR 87.
+
+**Navigation:** an arc (bezel ring) swipe left/right switches app; an inner sideways swipe pages inside the app; inner vertical does nothing at the shell (apps scroll). `verticalSwipeCallback` became `pageCallback` with dir `'next'|'prev'` (`gesture-resolve.ts`, `useGestures.ts`, every multi-view app, rules doc, NAV fixtures). Apps no longer drop to the grid from their first page. Top/bottom edges unchanged.
+**Switcher:** `AppGrid.tsx` is a five-card carousel of live, inactive app previews (`app-grid-layout.ts`: `switcherCards`, `SLOT_GEOMETRY`).
+**Calendar:** first page is a dark 24-hour Today dial (`TodayDial.tsx`, `today-dial.ts`); the fetch rejects a non-array body. CoverView/FieldsCalendar are now unused but kept (FieldsCalendar keeps the --fields-calendar tokens live); delete them deliberately.
+**Habits:** Lucide icons (`habit-icons.ts`), accent done state, tap marks / 600 ms hold undoes, "2/7" centre. New defaulted `icons` record in `app.habits` (minor snapshot change); the admin form renders a record-of-enum keyed by a sibling list (`FieldMeta.keysFrom`, `describeEnumRecord`, `recordKeysFrom`). Per-habit colours are gone (one accent).
+**Quote:** Fraunces italic via `@fontsource/fraunces` (new dependency, bundled), `quoteFontVmin` fit, daily-face art blurred behind a scrim (reuses `useDailyFace`), sideways paging (`multiView`).
+**Agents:** `server/agents-proxy.ts` (`/api/agents`, env `AGENTS_GATEWAY_URL`/`AGENTS_GATEWAY_TOKEN`, contract in its header); kiosk `gatewayAgentProvider`, `useAgents` (last-good cache, "Agents offline, last seen"), chat poll with sent/thinking/no-answer (`reply-state.ts`). The mock mic cycle and canned chats are gone from the app (mock kept for tests). Capability now `fetches`.
+**Photos:** `server/photo-routes.ts` (token-gated `POST/DELETE /api/device/photos`, sniffed, atomic) and `server/admin-photo-routes.ts` (`/api/admin/fleet/:deviceId/photos`, dev writes to other clocks suppressed); admin `PhotosManager` on the Photo Frame page resizes to 1080 px in the browser. Kiosk empty state "Add photos in the admin", sideways paging with a 20 s hold.
+**Fireplace:** `ShaderFire.tsx` WebGL scene (hearth, flame, logs, embers), half-res, 30 fps; `shader-params.ts` maps intensity/hue; particle fire kept as the no-WebGL fallback.
+
+**Verified:** full vitest (155 files, 1548 tests), lint, tsc, check:tokens, report, analyze, `npm run build`. Every change driven in headless Chromium against the dev kiosk with real mouse drags or stubbed APIs (screens in the thread). Photos upload/view/delete ran end to end against the dev server.
+
+**Not verified:** any clock (fastclock is reachable only from Nick's Mac session). Shader heat on a Pi (FIR-3, 60 C over 30 min) is untested. Fitness "not working" on the clock is not reproduced (it runs in the dev kiosk) and needs on-device logs.
+
+**Open (Nick):** agents transport behind the gateway contract; voice input and wake word; Fireplace pre-rendered loop vs keeping the shader; photo source beyond admin upload (and what to do with `app.photo-frame.source/sourcePath`); quote rotation interval and own-quotes list.
+
+---
+
+## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking: desk time back on the day ring (corrects the entry below)
+
+Nick chose "bring back" for the radar desk time. The app polls `/api/occupancy` again while active (60 s, keeps the last summary on failure) and the Day View shows "at desk 4h 20m / 8h" with the presence dot above the 6 o'clock tick, or "desk time unavailable" with no summary. `dailyTargetHours` is read again (declared-vs-read back to weekStart only), capability row back to `fetches`. Not in the Figma frame; placed on Nick's call. Gates green (1514 tests); rendered with a stubbed summary: `/mnt/project-files/time-tracking/day-with-desk-time.png`.
+
+---
+
+## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking rebuilt to the Figma "Timetrack" design
+
+Asked by Nick ("work in parallel on this app, repeat the design in figma", Clock-Design-WIP node 627:25624). Read as: make the existing `time-tracking` app match the four Figma frames.
+
+**Built:** three views on the existing vertical-swipe pattern. Timer (Figma Working/Rest): band ring at r 441 / 95.8 wide with round caps and the task's gradient, marker dots at 12/3/6, filled laptop glyph for work tasks or the task's line icon, name, m:ss countdown, four pomodoro dots; Rest uses the green ring. Task tiles (Figma Task View): up to seven 229px rounded tiles at r 325.5, 360/7 apart, rotated with their icon, glow per colour, the active task glows stronger. Day ring (Figma Day View): analog clock (ticks, hands, orange second hand, "Mon 31") inside a ring of per-task segments for the last 12 hours on the 12-hour dial. Logic moved to a wall-clock Pomodoro reducer (`timer-state.ts`): work/rest rounds from new defaulted fields `workMinutes`/`restMinutes` (minor schema add, snapshot regenerated), work time logged per task to localStorage (`superclock.time-tracking.log`, 24 h kept), radar auto-pause kept. Icons are the Figma "habbit icons" Size=20 paths (`TaskIcon.tsx`); each task gets a tile by keyword, else the first unused one (`task-kinds.ts`).
+
+**Dropped:** the `/api/occupancy` desk-time summary and hourly strip (not in the design), so the app no longer `fetches` (capability row updated) and `dailyTargetHours` is now unread (declared-vs-read grew by one, flagged to Nick). `--brand-ink` lost its only reader (the old pill) and is ledgered beside `--brand`.
+
+**Ratchets:** Figma hexes snapped to colours already on the tree where they differ by a few points; the two Working blues (#284BFF, #263999) are the only new colours; font sizes 140 and 76 are new (design 141.37/77.26). Inks, ground and track go through `--face-*`, so light theme paints a white face.
+
+**Verified:** `./scripts/gates.sh` green (148 files, 1513 tests) before the last token swap, `npx vitest run` green after it. Rendered all four states in headless Chromium against the dev kiosk with a stubbed config and seeded log: `/mnt/project-files/time-tracking/figma-vs-build.png` (project files, not in repo).
+
+**Open:** whether to keep `dailyTargetHours`/desk-time at all (remove with a migrate step, or bring desk time back); per-task icon/colour choice in admin (today it is inferred from the name); no clock tested; v1 edge-swipe navigation will change how the three views are paged.
+
+---
+
 ## 2026-12-07 · branch feat/daily-face · Daily face: generated dial art once a day, code-drawn hands, archived; PR for the Runway AI Festival design entry
 
 Asked by the controller session (Super Clock design project category) on Nick's "Yes, build it". Phase 1 only; Runway loops later (`loop?` field already in the record).

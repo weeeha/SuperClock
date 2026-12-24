@@ -200,24 +200,17 @@ export const UNCONSUMED_LEDGER = [
   // says so). The sheet's text and its toggle knob read new, deliberately
   // mode-invariant roles instead (--sheet-ink, --fill-knob, both declared
   // in src/styles/tokens.css tier 2), wired in the same change that added
-  // them, so neither ever entered this ledger.
-  // On 2026-11-14 the voice layer's tell (src/core/voice/VoiceLayer.tsx) became
-  // the first reader of --ink, on --surface-popover: both invert together, the
-  // mode-dependent pairing --ink was waiting for. Its hold button is the first
-  // reader of --brand. All three left the ledger in that change.
-  {
-    token: '--ink-muted',
-    reason: 'admin muted text-on-surface colour, inverts between modes by design; wrong for the always-dark quick-settings sheet, which reads the new mode-invariant --sheet-ink for its labels and wifi value instead (see the Group 1 comment above). Awaits a genuinely mode-dependent consumer, e.g. the admin in sub-project 2',
-  },
+  // them, so neither ever entered this ledger. --ink and --ink-muted left
+  // the ledger with --surface-ground: the kiosk's crash tell
+  // (src/core/components/AppErrorBoundary.tsx) is the mode-dependent
+  // consumer they were waiting for. The voice layer's tell and hold button
+  // (src/core/voice/VoiceLayer.tsx) then read --surface-popover, --brand and
+  // --brand-ink.
   // Group 2: the admin's shadcn vocabulary, deferred whole to sub-project 2
   // on 2026-09-06 (spec Scope section) because an @theme inline block would
   // otherwise ship dead utility variables ahead of any consumer. Each entry
   // is deleted when a component writes hsl(var(--role-name)) directly, or
   // when the gate gains a tier-aware alias-plus-utility predicate.
-  {
-    token: '--surface-ground',
-    reason: 'admin app background; the --color-background alias sub-project 2 plans only adds a declaration line the gate strips, so this stays unreachable until a component writes hsl(var(--surface-ground)) directly or the gate gains a tier-aware alias-plus-utility predicate',
-  },
   {
     token: '--surface-card',
     reason: 'admin card background; aliasing --color-card onto this role is a declaration line stripDeclarations removes along with the reference inside it, so retiring this entry needs a component that writes hsl(var(--surface-card)) directly or a consumedRamps-style predicate that credits the alias',
@@ -241,10 +234,6 @@ export const UNCONSUMED_LEDGER = [
   {
     token: '--status-warn-ink',
     reason: 'admin text on --status-warn; aliasing --color-warning-foreground onto this role only adds a declaration line the gate strips, so this stays unreachable until a component writes hsl(var(--status-warn-ink)) directly or the gate gains a tier-aware predicate that credits the alias',
-  },
-  {
-    token: '--line',
-    reason: 'admin border colour; the --color-border and --color-input aliases sub-project 2 plans are declaration lines the gate strips, so retiring this entry needs a component that writes hsl(var(--line)) directly or a consumedRamps-style predicate for the alias-plus-utility path',
   },
   {
     token: '--focus',

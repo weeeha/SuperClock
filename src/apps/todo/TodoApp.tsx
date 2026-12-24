@@ -119,8 +119,7 @@ export default function TodoApp({ isActive, config }: AppProps) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   // Load on mount, again whenever the app becomes active, and whenever a todo
   // is added by voice (TODO_CHANGED_EVENT): the list on screen is the stored one.
@@ -145,11 +144,11 @@ export default function TodoApp({ isActive, config }: AppProps) {
   // clear the slot if it is still ours.
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         if (view === 'active' && cfg.showCompleted) {
           setView('done');
           setConfirmClear(false); // arm state never survives a view switch
@@ -157,15 +156,13 @@ export default function TodoApp({ isActive, config }: AppProps) {
       } else if (view === 'done') {
         setView('active');
         setConfirmClear(false);
-      } else {
-        showGrid(); // swipe down at view 0 = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, cfg.showCompleted, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, cfg.showCompleted, setPageCallback]);
 
   const activeItems = useMemo(
     () =>

@@ -39,15 +39,15 @@ async function renderApp(config?: Record<string, unknown>) {
   return view;
 }
 
-function swipe(dir: 'up' | 'down') {
-  const cb = useNavigation.getState().verticalSwipeCallback;
+function swipe(dir: 'next' | 'prev') {
+  const cb = useNavigation.getState().pageCallback;
   expect(cb).toBeTruthy();
   act(() => cb!(dir));
 }
 
 beforeEach(() => {
   localStorage.clear();
-  useNavigation.setState({ verticalSwipeCallback: null, mode: 'app' });
+  useNavigation.setState({ pageCallback: null, mode: 'app' });
 });
 
 describe('TodoApp', () => {
@@ -68,19 +68,19 @@ describe('TodoApp', () => {
     seed(SEED);
     await renderApp();
 
-    swipe('up');
+    swipe('next');
     expect(screen.getByRole('heading', { name: 'Done' })).toBeTruthy();
     const done = screen.getAllByText(/wash car|pay rent/);
     expect(done.map((r) => r.textContent)).toEqual(['pay rent', 'wash car']);
 
-    swipe('down');
+    swipe('prev');
     expect(screen.getByRole('heading', { name: 'Todo' })).toBeTruthy();
   });
 
-  it('swipe down while on Active falls through to the app grid', async () => {
+  it('paging back from Active stays in the app (spec v1 NAV-I1)', async () => {
     await renderApp();
-    swipe('down');
-    expect(useNavigation.getState().mode).not.toBe('app');
+    swipe('prev');
+    expect(useNavigation.getState().mode).toBe('app');
   });
 
   it('tapping a row completes it and persists the change', async () => {
@@ -99,7 +99,7 @@ describe('TodoApp', () => {
   it('clear all needs a second tap, then empties Done and persists', async () => {
     seed(SEED);
     await renderApp();
-    swipe('up');
+    swipe('next');
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(screen.getByText('pay rent')).toBeTruthy();
@@ -115,11 +115,11 @@ describe('TodoApp', () => {
   it('the clear-all arm state never survives a view switch', async () => {
     seed(SEED);
     await renderApp();
-    swipe('up');
+    swipe('next');
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
-    swipe('down');
-    swipe('up');
+    swipe('prev');
+    swipe('next');
 
     expect(screen.getByRole('button', { name: 'Clear all' })).toBeTruthy();
   });
@@ -128,7 +128,7 @@ describe('TodoApp', () => {
     seed(SEED);
     const { container } = await renderApp({ showCompleted: false });
 
-    swipe('up');
+    swipe('next');
     expect(screen.getByRole('heading', { name: 'Todo' })).toBeTruthy();
     expect(container.querySelectorAll('.rounded-full.w-1\\.5').length).toBe(0);
   });
@@ -150,10 +150,10 @@ describe('TodoApp', () => {
   it('unmount does not stomp a successor registration', async () => {
     const { unmount } = await renderApp();
     const successor = () => {};
-    useNavigation.setState({ verticalSwipeCallback: successor });
+    useNavigation.setState({ pageCallback: successor });
 
     unmount();
 
-    expect(useNavigation.getState().verticalSwipeCallback).toBe(successor);
+    expect(useNavigation.getState().pageCallback).toBe(successor);
   });
 });

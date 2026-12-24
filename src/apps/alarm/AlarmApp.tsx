@@ -76,9 +76,8 @@ export default function AlarmApp({ isActive, config }: AppProps) {
     return parsed.success ? parsed.data : alarmAppSchema.parse({});
   }, [config]);
   const alarms = useAlarms((s) => s.alarms);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
   const setBackCallback = useNavigation((s) => s.setBackCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
   const [view, setView] = useState<View>({ kind: 'resting' });
   useHomeHold('alarm', isActive && view.kind === 'edit');
 
@@ -99,22 +98,21 @@ export default function AlarmApp({ isActive, config }: AppProps) {
   // Resting ⇅ list through the shell's slot, HabitsApp's guarded shape.
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
     if (view.kind === 'edit') return;
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up' && view.kind === 'resting') setView({ kind: 'list' });
-      else if (dir === 'down' && view.kind === 'list') setView({ kind: 'resting' });
-      else if (dir === 'down') showGrid(); // swipe down at resting = the shell's default
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next' && view.kind === 'resting') setView({ kind: 'list' });
+      else if (dir === 'prev' && view.kind === 'list') setView({ kind: 'resting' });
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers;
       // only clear the slot if it is still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view.kind, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view.kind, setPageCallback]);
 
   // The back gesture saves the alarm being edited, CalendarApp's guarded shape.
   useEffect(() => {
