@@ -46,7 +46,8 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
 
   render() {
     if (!this.state.failed) return this.props.children;
-    return this.props.fallback ?? <AppErrorTell appName={this.props.appName} />;
+    if (this.props.fallback !== undefined) return this.props.fallback;
+    return <AppErrorTell appName={this.props.appName} />;
   }
 }
 

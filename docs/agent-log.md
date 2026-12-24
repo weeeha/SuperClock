@@ -6,6 +6,17 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/project-thread-9ull4w · PR 87: switcher previews made safe, main merged in
+
+Nick chose "Fix, then merge all three" (PR 89, 87, 88). Merged main (crash guard) and fixed the two review findings below.
+
+- `FitnessApp` mounted inactive is a switcher preview: it peeks at the suspended workout (`peekSuspendedCircuit`) instead of claiming it, and writes nothing back on unmount. Test: `FitnessApp.preview.test.tsx`.
+- `AppGrid` wraps each preview in `AppErrorBoundary` with no tell, so a broken preview shows the app icon. `App.tsx` puts a `ShellGuard` around the switcher for a cleanup that throws as a card leaves; it falls back to the app. Test: `AppGrid.crash.test.tsx`.
+
+**Open:** not seen on a clock.
+
+---
+
 ## 2026-12-24 · branch claude/project-thread-pidanz · Crash guard ported to main, extended to alerts and stale bundles
 
 Asked by Nick ("review the project, roadmap, next steps, plan them, start implementing"). First roadmap item. Ports `34f0be9` from `claude/youthful-galileo-f4d23d` (2026-10-09, never merged) onto main, keeping the 2026-11-01 transition watchdog in `SwipeContainer`.
@@ -23,6 +34,25 @@ Asked by Nick ("review the project, roadmap, next steps, plan them, start implem
 **Found in review, not fixed here (PR 87):** the new switcher mounts real apps as previews. `FitnessApp` claims its suspended workout on mount (`takeSuspendedCircuit`, take-once), so a preview takes a paused workout from the app itself. Reproduced with a unit test. The preview cards need this boundary too, since up to five apps mount at once.
 
 **Open:** not seen on a clock.
+
+## 2026-12-16 · branch claude/project-thread-9ull4w · Spec v1: edge-swipe navigation, carousel switcher and six app fixes (PR 87)
+
+Asked by Nick (spoken feedback, then "so what about all interaction updates and design updates?"). Specs are artifacts (index https://claude.ai/artifact/CPuLLHwmEUnF5ojx39HRSQ). Where a spec had an open question I took the recommended option; each is listed in PR 87.
+
+**Navigation:** an arc (bezel ring) swipe left/right switches app; an inner sideways swipe pages inside the app; inner vertical does nothing at the shell (apps scroll). `verticalSwipeCallback` became `pageCallback` with dir `'next'|'prev'` (`gesture-resolve.ts`, `useGestures.ts`, every multi-view app, rules doc, NAV fixtures). Apps no longer drop to the grid from their first page. Top/bottom edges unchanged.
+**Switcher:** `AppGrid.tsx` is a five-card carousel of live, inactive app previews (`app-grid-layout.ts`: `switcherCards`, `SLOT_GEOMETRY`).
+**Calendar:** first page is a dark 24-hour Today dial (`TodayDial.tsx`, `today-dial.ts`); the fetch rejects a non-array body. CoverView/FieldsCalendar are now unused but kept (FieldsCalendar keeps the --fields-calendar tokens live); delete them deliberately.
+**Habits:** Lucide icons (`habit-icons.ts`), accent done state, tap marks / 600 ms hold undoes, "2/7" centre. New defaulted `icons` record in `app.habits` (minor snapshot change); the admin form renders a record-of-enum keyed by a sibling list (`FieldMeta.keysFrom`, `describeEnumRecord`, `recordKeysFrom`). Per-habit colours are gone (one accent).
+**Quote:** Fraunces italic via `@fontsource/fraunces` (new dependency, bundled), `quoteFontVmin` fit, daily-face art blurred behind a scrim (reuses `useDailyFace`), sideways paging (`multiView`).
+**Agents:** `server/agents-proxy.ts` (`/api/agents`, env `AGENTS_GATEWAY_URL`/`AGENTS_GATEWAY_TOKEN`, contract in its header); kiosk `gatewayAgentProvider`, `useAgents` (last-good cache, "Agents offline, last seen"), chat poll with sent/thinking/no-answer (`reply-state.ts`). The mock mic cycle and canned chats are gone from the app (mock kept for tests). Capability now `fetches`.
+**Photos:** `server/photo-routes.ts` (token-gated `POST/DELETE /api/device/photos`, sniffed, atomic) and `server/admin-photo-routes.ts` (`/api/admin/fleet/:deviceId/photos`, dev writes to other clocks suppressed); admin `PhotosManager` on the Photo Frame page resizes to 1080 px in the browser. Kiosk empty state "Add photos in the admin", sideways paging with a 20 s hold.
+**Fireplace:** `ShaderFire.tsx` WebGL scene (hearth, flame, logs, embers), half-res, 30 fps; `shader-params.ts` maps intensity/hue; particle fire kept as the no-WebGL fallback.
+
+**Verified:** full vitest (155 files, 1548 tests), lint, tsc, check:tokens, report, analyze, `npm run build`. Every change driven in headless Chromium against the dev kiosk with real mouse drags or stubbed APIs (screens in the thread). Photos upload/view/delete ran end to end against the dev server.
+
+**Not verified:** any clock (fastclock is reachable only from Nick's Mac session). Shader heat on a Pi (FIR-3, 60 C over 30 min) is untested. Fitness "not working" on the clock is not reproduced (it runs in the dev kiosk) and needs on-device logs.
+
+**Open (Nick):** agents transport behind the gateway contract; voice input and wake word; Fireplace pre-rendered loop vs keeping the shader; photo source beyond admin upload (and what to do with `app.photo-frame.source/sourcePath`); quote rotation interval and own-quotes list.
 
 ---
 

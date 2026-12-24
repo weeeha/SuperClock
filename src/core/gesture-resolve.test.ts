@@ -43,9 +43,28 @@ describe('resolveDragEnd — arc origins own their gesture (spec: one gesture, o
     expect(action).toEqual({ type: 'showGrid' });
   });
 
-  it('committed left-arc goes back', () => {
+  it('committed left-arc drag right shows the previous app (spec v1 NAV-E1)', () => {
     const action = resolveDragEnd('left-arc', 'app', false, ARC_MIN_TRAVEL + 5, 0, V, 0, SHEET);
-    expect(action).toEqual({ type: 'back' });
+    expect(action).toEqual({ type: 'prev' });
+  });
+
+  it('committed right-arc drag left shows the next app (spec v1 NAV-E1)', () => {
+    const action = resolveDragEnd('right-arc', 'app', false, -(ARC_MIN_TRAVEL + 5), 0, V, 0, SHEET);
+    expect(action).toEqual({ type: 'next' });
+  });
+
+  it('an edge drag that is slow still commits on distance alone', () => {
+    expect(resolveDragEnd('right-arc', 'app', false, -(ARC_MIN_TRAVEL + 5), 0, 0.01, 0, SHEET)).toEqual({ type: 'next' });
+  });
+
+  it('an edge dragged the wrong way, or mostly vertically, is a snap-back no-op (NAV-E3)', () => {
+    expect(resolveDragEnd('left-arc', 'app', false, -(ARC_MIN_TRAVEL + 5), 0, V, 0, SHEET)).toEqual({ type: 'none' });
+    expect(resolveDragEnd('right-arc', 'app', false, ARC_MIN_TRAVEL + 5, 0, V, 0, SHEET)).toEqual({ type: 'none' });
+    expect(resolveDragEnd('left-arc', 'app', false, ARC_MIN_TRAVEL + 5, 200, V, V, SHEET)).toEqual({ type: 'none' });
+  });
+
+  it('sub-threshold right-arc swipe-left does not switch apps', () => {
+    expect(resolveDragEnd('right-arc', 'app', false, -60, 0, V, 0, SHEET)).toEqual({ type: 'none' });
   });
 });
 
@@ -66,20 +85,28 @@ describe('resolveDragEnd — grid dismissal reachable from any origin', () => {
   });
 });
 
-describe('resolveDragEnd — inner + right-arc origins reach app gestures', () => {
-  it('inner vertical maps to an app-owned vertical action', () => {
-    expect(resolveDragEnd('inner', 'app', false, 0, -80, 0, V, SHEET)).toEqual({ type: 'vertical', dir: 'up' });
-    expect(resolveDragEnd('inner', 'app', false, 0, 80, 0, V, SHEET)).toEqual({ type: 'vertical', dir: 'down' });
+describe('resolveDragEnd — the inner disc belongs to the app (spec v1)', () => {
+  it('inner vertical is the app\'s own scroll, never a shell action (NAV-I2)', () => {
+    expect(resolveDragEnd('inner', 'app', false, 0, -80, 0, V, SHEET)).toEqual({ type: 'none' });
+    expect(resolveDragEnd('inner', 'app', false, 0, 80, 0, V, SHEET)).toEqual({ type: 'none' });
   });
 
-  it('unassigned right-arc origin falls through to app switching', () => {
-    expect(resolveDragEnd('right-arc', 'app', false, -80, 0, V, 0, SHEET)).toEqual({ type: 'next' });
-    expect(resolveDragEnd('right-arc', 'app', false, 80, 0, V, 0, SHEET)).toEqual({ type: 'prev' });
+  it('inner horizontal pages inside the app, content following the finger (NAV-I1)', () => {
+    expect(resolveDragEnd('inner', 'app', false, -80, 0, V, 0, SHEET)).toEqual({ type: 'page', dir: 'next' });
+    expect(resolveDragEnd('inner', 'app', false, 80, 0, V, 0, SHEET)).toEqual({ type: 'page', dir: 'prev' });
   });
 
-  it('inner horizontal switches apps', () => {
-    expect(resolveDragEnd('inner', 'app', false, -80, 0, V, 0, SHEET)).toEqual({ type: 'next' });
-    expect(resolveDragEnd('inner', 'app', false, 80, 0, V, 0, SHEET)).toEqual({ type: 'prev' });
+  it('inner horizontal never switches apps', () => {
+    for (const mx of [-300, 300]) {
+      const a = resolveDragEnd('inner', 'app', false, mx, 0, V, 0, SHEET);
+      expect(a.type).not.toBe('next');
+      expect(a.type).not.toBe('prev');
+    }
+  });
+
+  it('a slow or short inner swipe does nothing', () => {
+    expect(resolveDragEnd('inner', 'app', false, -30, 0, V, 0, SHEET)).toEqual({ type: 'none' });
+    expect(resolveDragEnd('inner', 'app', false, -80, 0, 0.05, 0, SHEET)).toEqual({ type: 'none' });
   });
 });
 

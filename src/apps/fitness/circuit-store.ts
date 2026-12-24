@@ -37,6 +37,15 @@ export function suspendCircuit(state: CircuitState, workoutId: string, now: numb
   emit();
 }
 
+/** The entry `takeSuspendedCircuit` would hand over, without claiming it: for
+ *  the app switcher's preview, which must leave it for the real app. */
+export function peekSuspendedCircuit(workoutId: string, now: number): CircuitState | null {
+  if (suspended === null || suspended.workoutId !== workoutId) return null;
+  if (now - suspended.savedAt > SUSPEND_TTL_MS) return null;
+  if (suspended.state.phase === 'ready' || suspended.state.phase === 'complete') return null;
+  return suspended.state;
+}
+
 /**
  * Take-once: when the saved entry matches `workoutId`, returns it and clears
  * it immediately, so it can never be resurrected twice (e.g. re-mounting

@@ -2,7 +2,7 @@
 // activity, but a 25-minute focus block or a workout's work interval is five
 // minutes without touching the glass, and the home return would pull the
 // person off the app mid-session. The hold is a single slot, like
-// verticalSwipeCallback, with the same guarded release: SwipeContainer's
+// pageCallback, with the same guarded release: SwipeContainer's
 // popLayout keeps the exiting app mounted after the next one registers, so an
 // app only releases a hold it still owns.
 import { useEffect } from 'react';

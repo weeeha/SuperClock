@@ -1,29 +1,35 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { AppProps } from '../../core/types';
 import { useNavigation } from '../../core/navigation';
 import { habitsAppSchema } from '../../shared/schemas/app.habits';
 import PageDots from '../../core/widgets/PageDots';
+import type { HabitIconName } from '../../shared/schemas/app.habits';
+import { HABIT_ICON_COMPONENTS, iconFor } from './habit-icons';
 
 type View = 'daily' | 'monthly';
 
-type Habit = { id: string; name: string; color: string };
-
-const HABIT_COLORS = ['#FF3333', '#19A340', '#FF7012', '#0044FF', '#00B7FF', '#16DD73', '#FFD400'];
+type Habit = { id: string; name: string; icon: HabitIconName };
 
 // Ids are lowercased names — identical to the ids the old hardcoded list used,
 // so completions stored under STORAGE_KEY keep resolving after the move to
-// config-driven habits. Colors assign by position (palette cycles past 7).
-function habitsFromNames(names: string[]): Habit[] {
+// config-driven habits. Done is one accent for every habit (HAB-3), so a
+// habit no longer carries its own colour.
+function habitsFromNames(names: string[], picks: Record<string, HabitIconName>): Habit[] {
   const habits: Habit[] = [];
   const seen = new Set<string>();
   for (const name of names) {
     const id = name.trim().toLowerCase();
     if (!id || seen.has(id)) continue; // duplicate ids would collide in storage + React keys
     seen.add(id);
-    habits.push({ id, name: name.trim(), color: HABIT_COLORS[habits.length % HABIT_COLORS.length] });
+    habits.push({ id, name: name.trim(), icon: iconFor(id, picks) });
   }
   return habits;
 }
+
+/** Hold this long on a done habit to undo it (HAB-3). */
+const UNDO_HOLD_MS = 600;
+/** A press that travels further than this is a swipe, not a hold. */
+const HOLD_SLOP_PX = 14;
 
 const CX = 500;
 const CY = 500;
@@ -69,57 +75,68 @@ function arcPath(r: number, startDeg: number, endDeg: number): string {
 
 // ── Daily view ──────────────────────────────────────────────────────────────
 
+function HabitGlyph({ icon, x, y, size, color }: { icon: HabitIconName; x: number; y: number; size: number; color: string }) {
+  if (icon === 'dot') return <circle cx={x} cy={y} r={size * 0.14} fill={color} />;
+  const Icon = HABIT_ICON_COMPONENTS[icon];
+  return (
+    <Icon
+      x={x - size / 2} y={y - size / 2} width={size} height={size}
+      color={color} strokeWidth={2.4} absoluteStrokeWidth={false}
+      aria-hidden
+    />
+  );
+}
+
 function DailyView({
   habits,
   completions,
-  toggle,
+  onPress,
   now,
+  hint,
 }: {
   habits: Habit[];
   completions: Record<string, boolean>;
-  toggle: (id: string) => void;
+  onPress: (habit: Habit, done: boolean, e: React.PointerEvent) => void;
   now: Date;
+  hint: string | null;
 }) {
   const todayStr = toDateStr(now);
-  const day = now.getDate();
-  const weekday = now.toLocaleDateString('en-US', { weekday: 'short' });
-  const month = now.toLocaleDateString('en-US', { month: 'short' });
+  const dateLine = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const doneCount = habits.filter(h => completions[hKey(h.id, todayStr)]).length;
-  const ORBIT = 310;
-  const BTN_R = 88;
+  const ORBIT = 318;
+  const BTN_R = 104;
+  const ICON = 64;
 
   return (
     <svg viewBox="0 0 1000 1000" className="w-full h-full">
-      <defs>
-        {habits.map(h => (
-          <filter key={h.id} id={`gd-${h.id}`} x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="18" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        ))}
-      </defs>
-
       {habits.map((habit, i) => {
         const angle = (i / habits.length) * 360;
         const [bx, by] = polarToXY(ORBIT, angle);
         const done = !!completions[hKey(habit.id, todayStr)];
+        // Done: the accent with always-dark ink. Not done: the plate with a
+        // hairline, the icon in full ink so it still reads across a room.
+        const ink = done ? 'var(--color-sheet)' : 'var(--face-ink)';
         return (
-          <g key={habit.id} onClick={() => toggle(habit.id)} style={{ cursor: 'pointer' }}>
+          <g
+            key={habit.id}
+            role="button"
+            aria-label={`${habit.name}, ${done ? 'done, hold to undo' : 'not done'}`}
+            aria-pressed={done}
+            onPointerDown={(e) => onPress(habit, done, e)}
+            style={{ cursor: 'pointer' }}
+          >
             <circle
               cx={bx} cy={by} r={BTN_R}
-              fill={done ? habit.color : 'var(--face-plate)'}
-              stroke={done ? habit.color : 'var(--face-ghost)'}
-              strokeWidth="3"
-              filter={done ? `url(#gd-${habit.id})` : undefined}
+              fill={done ? ACCENT : 'var(--face-plate)'}
+              stroke={done ? ACCENT : 'var(--face-ghost)'}
+              strokeWidth="2"
             />
+            <HabitGlyph icon={habit.icon} x={bx} y={by - 20} size={ICON} color={ink} />
             <text
-              x={bx} y={by}
+              x={bx} y={by + 46}
               textAnchor="middle" dominantBaseline="middle"
-              fill={done ? 'var(--face-bg)' : 'var(--face-ink-muted)'}
-              fontSize="34" fontFamily="Inter, sans-serif" fontWeight="600"
+              fill={done ? ink : 'var(--face-ink-muted)'}
+              fontSize="26" fontFamily="Inter, sans-serif" fontWeight="600"
             >
               {habit.name}
             </text>
@@ -127,16 +144,15 @@ function DailyView({
         );
       })}
 
-      {/* Center disc */}
-      <circle cx={CX} cy={CY} r={168} fill="var(--face-plate)" />
-      <text x={CX} y={CY - 62} textAnchor="middle" fill="var(--face-ink-muted)"
-        fontSize="34" fontFamily="Inter, sans-serif">{weekday}</text>
-      <text x={CX} y={CY + 28} textAnchor="middle" dominantBaseline="middle" fill="var(--face-ink)"
-        fontSize="90" fontFamily="Inter, sans-serif" fontWeight="700">{day}</text>
-      <text x={CX} y={CY + 98} textAnchor="middle" fill="var(--face-ink-muted)"
-        fontSize="34" fontFamily="Inter, sans-serif">{month}</text>
-      <text x={CX} y={CY + 136} textAnchor="middle" fill="var(--face-ink-muted)"
-        fontSize="30" fontFamily="Inter, sans-serif">{doneCount} of {habits.length} today</text>
+      {/* Centre: the count is what you glance for (HAB-4); the date is small. */}
+      <circle cx={CX} cy={CY} r={150} fill="var(--face-plate)" />
+      <text x={CX} y={CY - 8} textAnchor="middle" dominantBaseline="middle" fill="var(--face-ink)"
+        fontSize="90" fontFamily="Inter, sans-serif" fontWeight="700"
+        style={{ fontVariantNumeric: 'tabular-nums' }}>
+        {doneCount}/{habits.length}
+      </text>
+      <text x={CX} y={CY + 72} textAnchor="middle" fill="var(--face-ink-muted)"
+        fontSize="30" fontFamily="Inter, sans-serif">{hint ?? dateLine}</text>
     </svg>
   );
 }
@@ -279,11 +295,10 @@ export default function HabitsApp({ isActive, config }: AppProps) {
     const parsed = habitsAppSchema.safeParse(config ?? {});
     return parsed.success ? parsed.data : habitsAppSchema.parse({});
   }, [config]);
-  const habits = useMemo(() => habitsFromNames(cfg.habits), [cfg.habits]);
+  const habits = useMemo(() => habitsFromNames(cfg.habits, cfg.icons), [cfg.habits, cfg.icons]);
   const [view, setView] = useState<View>('daily');
   const [completions, setCompletions] = useState<Record<string, boolean>>(loadCompletions);
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   // Ticks at most once a day: same-date checks return the previous state,
   // so a kiosk left on this screen overnight rolls over to the new day
@@ -308,37 +323,85 @@ export default function HabitsApp({ isActive, config }: AppProps) {
   // opened the app grid on top.
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         if (view === 'daily') setView('monthly');
       } else if (view === 'monthly') {
         setView('daily');
-      } else {
-        showGrid(); // swipe down at daily = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, setPageCallback]);
 
-  function toggle(habitId: string) {
+  function setDone(habitId: string, done: boolean) {
     const key = hKey(habitId, toDateStr(new Date()));
-    const next = { ...completions, [key]: !completions[key] };
-    setCompletions(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setCompletions((prev) => {
+      const next = { ...prev, [key]: done };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  // Tap marks a habit done; undo takes a deliberate hold, so a brush against
+  // the glass never erases a day (HAB-3). A tap on a done habit says how to
+  // undo instead of silently doing nothing. The press is followed on window:
+  // the shell captures the pointer, so the button itself may never see the
+  // release. Moving past the slop makes it a swipe and cancels the hold.
+  const [hint, setHint] = useState<string | null>(null);
+  const pressRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!hint || !isActive) return;
+    const id = setTimeout(() => setHint(null), 2000);
+    return () => clearTimeout(id);
+  }, [hint, isActive]);
+  useEffect(() => () => pressRef.current?.(), []);
+
+  function onPress(habit: Habit, done: boolean, e: React.PointerEvent) {
+    pressRef.current?.();
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    let held = false;
+    const timer = done
+      ? setTimeout(() => {
+          held = true;
+          setDone(habit.id, false);
+          setHint(null);
+        }, UNDO_HOLD_MS)
+      : undefined;
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', cleanup);
+      window.removeEventListener('pointermove', onMove);
+      pressRef.current = null;
+    };
+    const onMove = (ev: PointerEvent) => {
+      if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > HOLD_SLOP_PX) cleanup();
+    };
+    const onUp = () => {
+      cleanup();
+      if (held) return;
+      if (!done) setDone(habit.id, true);
+      else setHint('Hold to undo');
+    };
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', cleanup);
+    window.addEventListener('pointermove', onMove);
+    pressRef.current = cleanup;
   }
 
   return (
     <div className="relative w-full h-full bg-(--face-bg) overflow-hidden">
       {view === 'daily'
-        ? <DailyView habits={habits} completions={completions} toggle={toggle} now={now} />
+        ? <DailyView habits={habits} completions={completions} onPress={onPress} now={now} hint={hint} />
         : <MonthlyView habits={habits} completions={completions} now={now} />
       }
       <div className="text-(--face-ink)">

@@ -1,8 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { AppProps } from '../../core/types';
 import { photoFrameAppSchema } from '../../shared/schemas/app.photo-frame';
+import { useNavigation } from '../../core/navigation';
 
 const FADE_MS = 500;
+/** After a swipe the slideshow holds the chosen photo this long (PHO-5). */
+const SWIPE_HOLD_MS = 20_000;
 /** How long the list fetch may run before the screen admits it is loading.
  *  Below this the device's own Express answers and a tell would only flash. */
 const LOADING_TELL_MS = 600;
@@ -40,6 +43,29 @@ export default function PhotoFrameApp({ isActive, config }: AppProps) {
   // returns an equal-length array (a new array identity every 60s would
   // otherwise restart the interval and stall the show).
   const photosRef = useRef<string[]>([]);
+  // A swipe pins the photo it landed on; the timer skips ticks until then.
+  const holdUntil = useRef(0);
+
+  // Inner sideways swipe steps through the photos (Global navigation, PHO-5).
+  const setPageCallback = useNavigation((st) => st.setPageCallback);
+  useEffect(() => {
+    if (!isActive || photos.length < 2) {
+      setPageCallback(null);
+      return;
+    }
+    const cb = (dir: 'next' | 'prev') => {
+      const n = photosRef.current.length;
+      if (n < 2) return;
+      slideCursor = (slideCursor + (dir === 'next' ? 1 : n - 1)) % n;
+      holdUntil.current = Date.now() + SWIPE_HOLD_MS;
+      setIncoming(null);
+      setCurrent(slideCursor);
+    };
+    setPageCallback(cb);
+    return () => {
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
+    };
+  }, [isActive, photos.length, setPageCallback]);
 
   // Fetch the photo list; while active, refresh every 60s (also the retry).
   useEffect(() => {
@@ -88,7 +114,7 @@ export default function PhotoFrameApp({ isActive, config }: AppProps) {
 
     const id = window.setInterval(() => {
       const list = photosRef.current;
-      if (list.length < 2) return;
+      if (list.length < 2 || Date.now() < holdUntil.current) return;
       const next = (slideCursor + 1) % list.length;
 
       const begin = () => {
@@ -134,9 +160,9 @@ export default function PhotoFrameApp({ isActive, config }: AppProps) {
           </>
         ) : status === 'ok' ? (
           <>
-            <p className="theme-fade text-[3vmin] text-(--face-ink)">No photos on this clock</p>
+            <p className="theme-fade text-[3vmin] text-(--face-ink)">Add photos in the admin</p>
             <p className="theme-fade text-[2.2vmin] text-(--face-ink-muted)">
-              pictures are added to this clock with a deploy, not from the admin
+              Apps, Photos, Add photos
             </p>
           </>
         ) : slowLoad ? (

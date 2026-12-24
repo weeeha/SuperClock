@@ -329,7 +329,6 @@ describe('UNCONSUMED_LEDGER — shrink-only, every entry carries a reason', () =
         '--status-ok',
         '--status-warn',
         '--status-warn-ink',
-        '--line',
         '--focus',
       ].sort(),
     );

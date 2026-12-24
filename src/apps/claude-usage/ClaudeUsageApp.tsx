@@ -83,8 +83,7 @@ export default function ClaudeUsageApp({ isActive, config }: AppProps) {
   const { mood, ratePerMin } = useMood(sessionPct);
 
   const [view, setView] = useState<View>('pet');
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   const [rotation, setRotation] = useState(0);
   useEffect(() => {
@@ -107,25 +106,23 @@ export default function ClaudeUsageApp({ isActive, config }: AppProps) {
   // gestures can't be stopped from inside the app).
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         if (view === 'pet') setView('detail');
       } else if (view === 'detail') {
         setView('pet');
-      } else {
-        showGrid(); // swipe down at the resting view = the shell's default gesture
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours.
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, view, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, view, setPageCallback]);
 
   const sprite = useMemo(() => pickSpriteForMood(mood, rotation), [mood, rotation]);
 

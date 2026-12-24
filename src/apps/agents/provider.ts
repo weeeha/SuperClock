@@ -1,8 +1,10 @@
 // src/apps/agents/provider.ts
 //
-// AgentProvider is the seam for the future real backend (OpenClaw gateway via
-// Telegram or lifeos API/MCP) — the adapter replaces mockAgentProvider, the
-// app never changes. Same pattern as TodoStore in the RoundList spec.
+// AgentProvider is the seam between the app and its backend. The app uses
+// gatewayAgentProvider, which talks only to the clock's own /api/agents proxy
+// (server/agents-proxy.ts holds the gateway URL and token). mockAgentProvider
+// stays for tests and review; the app never imports it, so canned chats never
+// ship as if live (spec v1, AGT-1).
 
 export interface Agent {
   id: string;
@@ -22,9 +24,55 @@ export interface AgentMessage {
 export interface AgentProvider {
   listAgents(): Promise<Agent[]>;
   getConversation(agentId: string): Promise<AgentMessage[]>;
-  // reserved for the real backend:
-  // sendMessage(agentId: string, text: string): Promise<void>;
+  sendMessage(agentId: string, text: string): Promise<void>;
 }
+
+/** Why the gateway could not answer: no gateway set on the clock's server, or
+ *  set but not answering. The app shows each as its own tell. */
+export class AgentsUnavailable extends Error {
+  readonly reason: 'not_configured' | 'offline';
+  constructor(reason: 'not_configured' | 'offline') {
+    super(`agents ${reason}`);
+    this.reason = reason;
+  }
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/agents${path}`, init);
+  } catch {
+    throw new AgentsUnavailable('offline');
+  }
+  if (res.status === 503) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    if (body?.error === 'agents_not_configured') throw new AgentsUnavailable('not_configured');
+  }
+  if (!res.ok) throw new AgentsUnavailable('offline');
+  if (res.status === 202 || res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+/** The gateway's agents, with the portraits this clock ships for them. */
+export const gatewayAgentProvider: AgentProvider = {
+  async listAgents() {
+    const rows = await call<Omit<Agent, 'portrait'>[]>('');
+    if (!Array.isArray(rows)) throw new AgentsUnavailable('offline');
+    return rows.map((a) => ({ ...a, portrait: `/agents/${a.id}.png`, unread: a.unread ?? 0 }));
+  },
+  async getConversation(agentId) {
+    const rows = await call<AgentMessage[]>(`/${encodeURIComponent(agentId)}/messages`);
+    if (!Array.isArray(rows)) throw new AgentsUnavailable('offline');
+    return rows;
+  },
+  async sendMessage(agentId, text) {
+    await call<void>(`/${encodeURIComponent(agentId)}/messages`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+  },
+};
 
 // The real OpenClaw agent ids on the Mac Studio gateway.
 export const AGENT_IDS = [
@@ -100,4 +148,5 @@ export const mockAgentProvider: AgentProvider = {
   listAgents: () => Promise.resolve(AGENTS),
   getConversation: (agentId) =>
     Promise.resolve((CONVERSATIONS as Record<string, AgentMessage[] | undefined>)[agentId] ?? []),
+  sendMessage: () => Promise.reject(new Error('the mock provider cannot send')),
 };

@@ -5,7 +5,7 @@
 //   - fetches ⇔ the app directory calls fetch(); and a fetching app carries an
 //     honest offline / not-configured tell (AGENTS.md Conventions);
 //   - ticks ⇔ the directory owns a setInterval or requestAnimationFrame;
-//   - multiView ⇔ the directory registers setVerticalSwipeCallback;
+//   - multiView ⇔ the directory registers setPageCallback;
 //   - every hardware capability is a device FeatureFlag that at least one
 //     fleet device provides (capabilities.ts), so a designed "no speaker" chip
 //     or "no mic on this device" tell has a flag to read;
@@ -39,7 +39,7 @@ function dirMatches(id: string, re: RegExp): boolean {
 
 const FETCH = /\bfetch\(/;
 const TIMER = /setInterval\(|requestAnimationFrame\(/;
-const MULTI_VIEW = /setVerticalSwipeCallback\(/;
+const MULTI_VIEW = /setPageCallback\(/;
 const HONEST_TELL = /offline|stale|not configured|not connected|unavailable|auth expired|no data/i;
 
 const kioskAppIds = buildCapabilities('superclock-fast').apps.map((a) => a.id);

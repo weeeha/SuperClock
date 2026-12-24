@@ -24,8 +24,7 @@ export default function WeatherApp({ isActive, config }: AppProps) {
 
   const [page, setPage] = useState(0);
   const [now, setNow] = useState(new Date());
-  const setVerticalSwipeCallback = useNavigation((s) => s.setVerticalSwipeCallback);
-  const showGrid = useNavigation((s) => s.showGrid);
+  const setPageCallback = useNavigation((s) => s.setPageCallback);
 
   // The raw config goes in, not `cfg`: resolveWeatherQuery has to distinguish
   // "operator chose celsius" from "operator chose nothing", and zod's
@@ -60,25 +59,23 @@ export default function WeatherApp({ isActive, config }: AppProps) {
   // shell's default gesture. Same mechanism as HabitsApp.
   useEffect(() => {
     if (!isActive) {
-      setVerticalSwipeCallback(null);
+      setPageCallback(null);
       return;
     }
-    const cb = (dir: 'up' | 'down') => {
-      if (dir === 'up') {
+    const cb = (dir: 'next' | 'prev') => {
+      if (dir === 'next') {
         setPage((p) => Math.min(p + 1, pages.length - 1));
       } else if (safePage > 0) {
         setPage((p) => Math.max(p - 1, 0));
-      } else {
-        showGrid();
       }
     };
-    setVerticalSwipeCallback(cb);
+    setPageCallback(cb);
     return () => {
       // popLayout keeps the exiting app mounted after the next app registers —
       // only clear the slot if it's still ours (HabitsApp's guarded cleanup).
-      if (useNavigation.getState().verticalSwipeCallback === cb) setVerticalSwipeCallback(null);
+      if (useNavigation.getState().pageCallback === cb) setPageCallback(null);
     };
-  }, [isActive, safePage, pages.length, setVerticalSwipeCallback, showGrid]);
+  }, [isActive, safePage, pages.length, setPageCallback]);
 
   // A kiosk never swipes itself home. Without this, checking the UV dial on
   // Tuesday leaves UV on screen until Friday.
