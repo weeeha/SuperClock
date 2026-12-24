@@ -6,6 +6,22 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/project-thread-8ipfd6 · Timer in the Fields skin; skin coverage declared
+
+Built from `docs/superpowers/plans/2026-11-29-fields-skin-timer.md`, one item of the roadmap Nick asked for.
+
+**Built:** `src/apps/timer/FieldsTimer.tsx`, the running and paused screen (rim ring, numerals, end time, cancel and pause/resume buttons), chosen by `TimerApp` when `settings.skin` is `fields`. Set-up dial and the ringing alert stay Classic. New `--fields-timer*` roles, day and night, with contrast pairs. `src/shared/skin-coverage.ts` lists the apps each skin draws, held to the `Fields*.tsx` files by a test and shown in `docs/health.md`.
+
+**Differs from the plan:** ring stroke 36, as Countdown has, not 34; numerals at y 392, not 380, because at size 280 (a size already on the tree) the last digit crowded the ring; no arc at zero, where the round cap would leave a dot.
+
+**Verified:** lint, check:tokens, check:rules, tests, build. Headless Chromium at 1080, day and night: start, pause, resume, cancel, 60 minutes, last seconds, hand-over to the alert (`docs/design/2026-12-24-fields-timer.png`). Merged locally with PR 87 (`claude/project-thread-9ull4w`): edge swipes that start on the ring change app, inner swipes and a drag off the pause button leave the timer running. The only merge conflict is the generated `docs/health.md`; rerun `npm run report`.
+
+**Found, not fixed:** (1) `useGestures.ts` classifies the zone from `xy` at drag start, which is the position after the first move past the threshold, not the touch-down point (`initial`). An edge drag whose first move is about 45 px is read as an inner swipe, on main and on PR 87. (2) With PR 87, an inner swipe across the Classic running Timer pauses it, because `usePress` takes any pointerup under 600 ms as a tap.
+
+**Not verified:** WebKit, any clock. No independent review.
+
+---
+
 ## 2026-12-16 · branch claude/project-thread-xr8q3b · Time Tracking: desk time back on the day ring (corrects the entry below)
 
 Nick chose "bring back" for the radar desk time. The app polls `/api/occupancy` again while active (60 s, keeps the last summary on failure) and the Day View shows "at desk 4h 20m / 8h" with the presence dot above the 6 o'clock tick, or "desk time unavailable" with no summary. `dailyTargetHours` is read again (declared-vs-read back to weekStart only), capability row back to `fetches`. Not in the Figma frame; placed on Nick's call. Gates green (1514 tests); rendered with a stubbed summary: `/mnt/project-files/time-tracking/day-with-desk-time.png`.
