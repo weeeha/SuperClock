@@ -7,7 +7,7 @@ Heuristics, deliberately simple: a schema field counts as read when its key appe
 ## Summary
 
 - Apps: 18 registered; 17 with a schema; config read by 18 (safeParse 17, parse 0, cast 0, raw 1); never read by 0.
-- Faces: 21 registered; 20 with a schema; faceConfig read by 20 (safeParse 20, parse 0, cast 0, raw 0); never read by 1; night-exempt 7.
+- Faces: 21 registered; 20 with a schema; faceConfig read by 20 (safeParse 20, parse 0, cast 0, raw 0); never read by 1; night-exempt 0.
 - Schema fields: 104 declared (60 app, 44 face); 6 unread (6 app, 0 face).
 
 ## Apps
@@ -37,24 +37,24 @@ Heuristics, deliberately simple: a schema field counts as read when its key appe
 
 | Face | Component | Parse | Declared | Unread | Tokens | Slots | Night-exempt |
 |---|---|---|---|---|---|---|---|
-| analog | AnalogClock | safeParse | 4 | none | none | 0 | yes |
+| analog | AnalogClock | safeParse | 4 | none | --face-bg | 0 | no |
 | aperture | ApertureClock | safeParse | 3 | none | --face-bg --face-ink --face-ink-muted --face-plate | 0 | no |
-| complications-dark | ComplicationsDark | safeParse | 2 | none | none | 4 declared, rendered | yes |
+| complications-dark | ComplicationsDark | safeParse | 2 | none | --face-bg --face-ghost --face-ink --face-ink-muted --face-plate --face-tick | 4 declared, rendered | no |
 | complications-light | ComplicationsLight | safeParse | 2 | none | --face-bg --face-tick | 0 | no |
 | daily | DailyClock | safeParse | 3 | none | --face-bg --face-ink --face-ink-muted --face-shadow | 0 | no |
 | daylight | DaylightClock | safeParse | 3 | none | --face-bg --face-dusk --face-ink --face-ink-muted --face-tick | 0 | no |
 | depletion | DepletionClock | safeParse | 3 | none | --face-bg --face-ink --face-ink-muted --face-spent --face-tick | 0 | no |
-| flip | FlipClock | safeParse | 2 | none | none | 0 | yes |
-| floral | FloralClock | safeParse | 2 | none | none | 0 | yes |
+| flip | FlipClock | safeParse | 2 | none | --face-bg --face-ink --face-plate --face-spent | 0 | no |
+| floral | FloralClock | safeParse | 2 | none | --face-bg | 0 | no |
 | minimalismo | MinimalismoClock | none | 0 | none | --face-bg --face-ink | 0 | no |
 | neon-horizon | NeonHorizonClock | safeParse | 1 | none | --face-bg | 0 | no |
 | neon-nixie | NeonNixieClock | safeParse | 1 | none | --face-bg | 0 | no |
 | neon-plasma | NeonPlasmaClock | safeParse | 1 | none | --face-bg | 0 | no |
 | neon-sign | NeonSignClock | safeParse | 1 | none | --face-bg | 0 | no |
 | neon-tube | NeonTubeClock | safeParse | 1 | none | --face-bg | 0 | no |
-| productivity | ProductivityClock | safeParse | 3 | none | none | 0 | yes |
+| productivity | ProductivityClock | safeParse | 3 | none | --face-bg --face-ink --face-tick | 0 | no |
 | rally | RallyClock | safeParse | 6 | none | --face-bg --face-ink --face-ink-muted --face-shadow | 0 | no |
-| square | SquareClock | safeParse | 1 | none | none | 0 | yes |
+| square | SquareClock | safeParse | 1 | none | --face-bg --face-ink --face-tick | 0 | no |
 | strokes | StrokesClock | safeParse | 1 | none | --face-bg --face-ghost --face-plate | 0 | no |
 | vinyl | VinylClock | safeParse | 2 | none | --face-bg --face-ink --face-ink-muted | 0 | no |
-| world | WorldClock | safeParse | 2 | none | none | 0 | yes |
+| world | WorldClock | safeParse | 2 | none | --face-bg --face-ink --face-ink-muted --face-plate --face-tick | 0 | no |

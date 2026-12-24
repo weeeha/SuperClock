@@ -8,7 +8,7 @@ export const analogFaceSchema = z.object({
   accent: z.string().default('#FFD700'),
   numeralStyle: z.enum(['none', 'arabic', 'roman']).default('none'),
   showSeconds: z.boolean().default(true),
-  // none by default: a black dial, and the LVGL twin draws no shadow (agent
+  // none by default: the night dial is black, and the LVGL twin draws no shadow (agent
   // log 2026-09-09).
   handShadow: handShadowSchema.default('none'),
 });

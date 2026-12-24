@@ -41,8 +41,8 @@ This repo has already decided, and these are law:
   `npm run check:tokens` is the write-time half and joins Phase 2.
 - **Faces respond to night mode through tokens.** Night is a `--face-*`
   palette flip, not per-face logic; a face must read the tokens and survive
-  both palettes (`FACE_TOKEN_EXEMPT` in `scripts/lib/token-rules.mjs` holds
-  the seven legacy faces and may only shrink). The **one-accent-quantity
+  both palettes (`FACE_TOKEN_EXEMPT` in `scripts/lib/token-rules.mjs` is
+  empty and may not grow). The **one-accent-quantity
   rule** from the three-faces study holds: one saturated accent quantity
   per face (`FCE-1`).
 - **Apps paint the palette, not a hardcoded surface** (`SUR-1`, decided

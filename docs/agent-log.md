@@ -6,6 +6,20 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/project-thread-bdmbqb · the last seven faces follow the night palette
+
+Part of the roadmap Nick asked for. Ports `66b56ca` from `claude/watchfaces-app-design-status-ea9ed9` (2026-09-12) onto main by hand; the per-face decisions are the ones Nick took then. That branch's own hand shadow (`e2f2732`) is not ported: #62 shipped it differently, so the branch has nothing left to land.
+
+**Changed:** Analog, Complications Dark, Flip, Floral, Productivity, Square and World read `--face-*` tokens; `FACE_TOKEN_EXEMPT` is empty. They were black in both palettes, so the visible change is mostly by day, when they now turn light. Floral gets a `--face-bg` wash at 0.22; Flip's untouched white accent means "follow the ink"; Complications Dark sits on `--face-plate` with `--face-ghost` tiles. The parity test compares a token by its light value, which closed the four colour rows of `PARITY_DRIFT_LEDGER` (9 to 5, all geometry left). Colour ceiling 103 to 93.
+
+**New here, not in the old branch:** `Hands.tsx` strokes carry `theme-fade`, so hands fade with the dial instead of snapping; the Complications Dark cloud is one group opacity (its lobes darkened where they overlapped); docs and rule records that said seven faces are exempt.
+
+**Verified:** lint, token gate, full test suite and build green. All seven rendered in headless Chromium against main, day and night: `/mnt/project-files/watch-faces/seven-faces-day-night.png` (project files, not in repo).
+
+**Open:** by day some fixed colours are faint on the light ground: the 42°C demo text on Complications Dark (1.2:1), Analog's gold second hand (1.4:1), the habit count (1.6:1), World's city labels (2.0:1). Palette calls for Nick, left alone. The admin thumbnails still show the old black dials. Not seen on a clock; slowclock draws the light Analog around the clock.
+
+---
+
 ## 2026-12-24 · branch claude/project-thread-pidanz · Crash guard ported to main, extended to alerts and stale bundles
 
 Asked by Nick ("review the project, roadmap, next steps, plan them, start implementing"). First roadmap item. Ports `34f0be9` from `claude/youthful-galileo-f4d23d` (2026-10-09, never merged) onto main, keeping the 2026-11-01 transition watchdog in `SwipeContainer`.
