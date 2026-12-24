@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useNavigation } from '../navigation';
 import { getApp } from '../registry';
 import { useDeviceConfig } from '../device-config';
+import { AppErrorBoundary } from './AppErrorBoundary';
 import {
   SLOT_GEOMETRY,
   initialCentre,
@@ -106,9 +107,12 @@ function Card({ card, onOpen }: { card: SwitcherCard; onOpen: () => void }) {
             className="pointer-events-none absolute left-0 top-0 origin-top-left overflow-hidden"
             style={{ width: '100vmin', height: '100vmin', transform: `scale(${g.size / 100})` }}
           >
-            <Suspense fallback={null}>
-              <Preview isActive={false} config={config} />
-            </Suspense>
+            {/* A preview that throws shows the icon beneath it. */}
+            <AppErrorBoundary appId={card.id} appName={name} fallback={null}>
+              <Suspense fallback={null}>
+                <Preview isActive={false} config={config} />
+              </Suspense>
+            </AppErrorBoundary>
           </div>
         )}
       </button>

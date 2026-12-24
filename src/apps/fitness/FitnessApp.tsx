@@ -22,7 +22,7 @@ import { getWorkout, WORKOUTS } from './exercises';
 import type { Workout } from './exercises';
 import { initialState, reduce } from './circuit';
 import type { CircuitState, CircuitEvent } from './circuit';
-import { suspendCircuit, takeSuspendedCircuit, clearSuspendedCircuit } from './circuit-store';
+import { suspendCircuit, peekSuspendedCircuit, takeSuspendedCircuit, clearSuspendedCircuit } from './circuit-store';
 import { useCircuitTimer } from './useCircuitTimer';
 import { WorkoutAudio } from './audio';
 import { loadStreak, saveStreak, completeWorkout, settleMissedDays, toDateKey, HEARTS_PER_MONTH } from './streak';
@@ -72,8 +72,15 @@ export default function FitnessApp({ isActive, config }: AppProps) {
   // react-hooks/refs, and this never does that. Every update after mount
   // keeps the two in lockstep by construction (dispatch and the
   // workout-swipe handler always write both together).
+  //
+  // Only the app switcher mounts an app inactive (AppGrid's previews). A
+  // preview shows the suspended workout but must neither claim it nor write
+  // its copy back on unmount, or the real app would lose it.
+  const [isPreview] = useState(() => !isActive);
   const [state, setState] = useState<CircuitState>(
-    () => takeSuspendedCircuit(workout.id, Date.now()) ?? initialState(workout.id),
+    () =>
+      (isPreview ? peekSuspendedCircuit : takeSuspendedCircuit)(workout.id, Date.now()) ??
+      initialState(workout.id),
   );
   const stateRef = useRef<CircuitState>(state);
 
@@ -198,13 +205,14 @@ export default function FitnessApp({ isActive, config }: AppProps) {
   useEffect(() => {
     return () => {
       audio.current?.dispose();
+      if (isPreview) return;
       const current = stateRef.current;
       const { state: maybePaused } = reduce(current, { type: 'PAUSE', now: Date.now() }, workoutRef.current);
       if (maybePaused.phase === 'paused') {
         suspendCircuit(maybePaused, workoutRef.current.id, Date.now());
       }
     };
-  }, []);
+  }, [isPreview]);
 
   // Dev-only handle for stepping the circuit by hand, mirroring `window.__nav`.
   // Two places need it: the Pi has no attachable debugger, and Claude's preview

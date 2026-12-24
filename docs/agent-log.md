@@ -6,6 +6,35 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/project-thread-9ull4w · PR 87: switcher previews made safe, main merged in
+
+Nick chose "Fix, then merge all three" (PR 89, 87, 88). Merged main (crash guard) and fixed the two review findings below.
+
+- `FitnessApp` mounted inactive is a switcher preview: it peeks at the suspended workout (`peekSuspendedCircuit`) instead of claiming it, and writes nothing back on unmount. Test: `FitnessApp.preview.test.tsx`.
+- `AppGrid` wraps each preview in `AppErrorBoundary` with no tell, so a broken preview shows the app icon. `App.tsx` puts a `ShellGuard` around the switcher for a cleanup that throws as a card leaves; it falls back to the app. Test: `AppGrid.crash.test.tsx`.
+
+**Open:** not seen on a clock.
+
+---
+
+## 2026-12-24 · branch claude/project-thread-pidanz · Crash guard ported to main, extended to alerts and stale bundles
+
+Asked by Nick ("review the project, roadmap, next steps, plan them, start implementing"). First roadmap item. Ports `34f0be9` from `claude/youthful-galileo-f4d23d` (2026-10-09, never merged) onto main, keeping the 2026-11-01 transition watchdog in `SwipeContainer`.
+
+**Changed:**
+- `src/core/components/AppErrorBoundary.tsx`, `SwipeContainer.tsx`: per-app boundary plus `ShellGuard`, as designed on 2026-10-09. New optional `fallback` prop.
+- `src/core/alerts/AlertLayer.tsx`: an alert or lead view that throws falls back to the plain "Tap to dismiss" view, so a broken view can neither blank the kiosk nor leave a ring that cannot be stopped.
+- `src/core/stale-bundle.ts`, wired in `src/main.tsx`: a failed chunk import (`vite:preloadError`, a page open across a deploy) reloads the page once the server answers `/api/health`, at most once per 5 minutes. The boundary shows the tell meanwhile.
+- `--ink`, `--ink-muted` and `--surface-ground` leave the unconsumed-token ledger (the tell reads them).
+
+**Not covered:** errors in event handlers, timers and promise callbacks (React never sees them), and a throw in the shell itself outside the app slot and the alert layer.
+
+**Verified:** production builds of main and of this branch driven in headless Chromium: app chunks removed and the server stopped, then a swipe. Main went to an empty root and stayed empty after the server and files came back. This branch showed "Weather, Something went wrong", then reloaded itself when the server returned. Lint, token gate, full test suite and build green.
+
+**Found in review, not fixed here (PR 87):** the new switcher mounts real apps as previews. `FitnessApp` claims its suspended workout on mount (`takeSuspendedCircuit`, take-once), so a preview takes a paused workout from the app itself. Reproduced with a unit test. The preview cards need this boundary too, since up to five apps mount at once.
+
+**Open:** not seen on a clock.
+
 ## 2026-12-16 · branch claude/project-thread-9ull4w · Spec v1: edge-swipe navigation, carousel switcher and six app fixes (PR 87)
 
 Asked by Nick (spoken feedback, then "so what about all interaction updates and design updates?"). Specs are artifacts (index https://claude.ai/artifact/CPuLLHwmEUnF5ojx39HRSQ). Where a spec had an open question I took the recommended option; each is listed in PR 87.

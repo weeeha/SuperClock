@@ -26,6 +26,9 @@ function Lead({ alert, hide }: LeadViewProps) {
   );
 }
 registerLeadView('lead-app', Lead);
+registerLeadView('broken-lead', () => {
+  throw new Error('lead view failed');
+});
 
 const ringing = (over: Partial<RingingAlert> = {}): RingingAlert => ({
   id: 'r', appId: 'nobody', firesAt: 1000, firedAt: 1000, sound: false, settled: false, payload: {}, ...over,
@@ -89,5 +92,14 @@ describe('AlertLayer: brightness, wake, lead', () => {
     useAlerts.setState({ scheduled: [{ ...leadAlert, appId: 'timer' }], leading: 'l' });
     const { container } = render(<AlertLayer />);
     expect(container.firstChild).toBeNull();
+  });
+
+  it('stays hideable when the lead view throws', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    useAlerts.setState({ scheduled: [{ ...leadAlert, appId: 'broken-lead' }], leading: 'l' });
+    render(<AlertLayer />);
+    fireEvent.click(screen.getByText('Tap to dismiss'));
+    expect(useAlerts.getState().leadHidden).toBe(true);
+    log.mockRestore();
   });
 });
