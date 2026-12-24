@@ -67,6 +67,15 @@
   --field-pink-night-ink: #ffd6e6;
   --field-pink-night-soft: #e08aae;
 
+  /* Fields skin v2, Timer: deep orange, same recipe as the blue above (-plate
+     is white at 14% over -deep). */
+  --field-orange-deep: #c2410c;
+  --field-orange-plate: #cb5c2e;
+  --field-orange-mist: #fff1ea;
+  --field-orange-night-ink: #ffdccb;
+  --field-orange-night-soft: #e09a78;
+  --field-orange-night-plate: #3a1404;
+
   /* Pure neutral, the admin's ramp. HSL triplets, see the header. */
   --gray-4: 0 0% 4%;
   --gray-7: 0 0% 7%;
@@ -187,6 +196,13 @@
   --fields-countdown: var(--field-pink-deep);
   --fields-countdown-ink: var(--stone-0);
   --fields-countdown-ink-soft: var(--field-pink-mist);
+
+  /* Fields skin, Timer (src/apps/timer/FieldsTimer.tsx). The panel is the
+     ring's track and the cancel disc; no text sits on it. */
+  --fields-timer: var(--field-orange-deep);
+  --fields-timer-ink: var(--stone-0);
+  --fields-timer-ink-soft: var(--field-orange-mist);
+  --fields-timer-panel: var(--field-orange-plate);
 }
 
 html.dark {
@@ -239,4 +255,8 @@ html.dark {
   --fields-countdown: var(--stone-1000);
   --fields-countdown-ink: var(--field-pink-night-ink);
   --fields-countdown-ink-soft: var(--field-pink-night-soft);
+  --fields-timer: var(--stone-1000);
+  --fields-timer-ink: var(--field-orange-night-ink);
+  --fields-timer-ink-soft: var(--field-orange-night-soft);
+  --fields-timer-panel: var(--field-orange-night-plate);
 }

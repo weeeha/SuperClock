@@ -1,7 +1,7 @@
 # App skins: design
 
 **Date:** 2026-10-01
-**Status:** Draft, waiting on Nick's review
+**Status:** Fields shipped for Calendar, Countdown, Timer and Weather, each hand-built on `src/core/fields.tsx`. Chronograph, Dot matrix, Poster and the glance model below are not built.
 **Owner:** Nick
 **Figma:** [SupeClock-Design, page "Apps v2 · skins"](https://www.figma.com/design/7riwsUFkbksAeYqcNQD5AQ/SupeClock-Design?node-id=9-2) (personal account). 45 frames: 15 apps x 3 skins, dark only. Snapshots in `docs/design/2026-10-01-apps-v2-skins-{left,right}.png`.
 
@@ -138,3 +138,4 @@ Scenes: Breathing, Fireplace, Photo frame. Clock is not part of this: faces rema
 
 - 2026-10-01: first draft, from the three-direction rounds and the 45-frame skins grid.
 - 2026-10-02: fourth skin (Signal colour) explored as variants A, B and C; Nick chose B; all 15 apps drawn day and night, 26 states drawn, Weather Now shipped behind settings.skin.
+- 2026-12-24: Timer running and paused screens built in Fields; coverage per app now declared in `src/shared/skin-coverage.ts`. Correction to the Constraints: Fields sets its type in Nunito, not Inter.

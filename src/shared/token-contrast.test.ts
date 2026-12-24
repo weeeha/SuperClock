@@ -92,6 +92,8 @@ const HAND_PAIRS: Array<[string, string]> = [
   ['--fields-calendar-ink-soft', '--fields-calendar'],
   ['--fields-countdown-ink', '--fields-countdown'],
   ['--fields-countdown-ink-soft', '--fields-countdown'],
+  ['--fields-timer-ink', '--fields-timer'],
+  ['--fields-timer-ink-soft', '--fields-timer'],
 ];
 
 /** Every --surface-* role declared in tier 2, crossed with both generic ink

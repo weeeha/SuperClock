@@ -6,6 +6,8 @@ import { useTimer } from './timer-store';
 import { formatMMSS, formatMinutes } from './format';
 import { MAX_MS } from './dial';
 import TimerDial from './TimerDial';
+import FieldsTimer from './FieldsTimer';
+import { useSkin } from '../../core/skin';
 
 // Ring geometry in the 1000-unit disc. r 380 keeps the visible ring inside the
 // dial band (300 to 435), so touching it never starts an arc gesture.
@@ -81,6 +83,7 @@ export default function TimerApp({ isActive, config }: AppProps) {
 
   const state = useTimer((s) => s.state);
   const actions = useTimer.getState();
+  const fields = useSkin() === 'fields';
   useHomeHold('timer', isActive && state.status === 'running');
 
   // First run: the first preset. A store write from an effect, not a setState.
@@ -111,21 +114,32 @@ export default function TimerApp({ isActive, config }: AppProps) {
     actions.start(cfg.sound);
     setNow(Date.now());
   };
+  const resume = () => {
+    actions.resume(cfg.sound);
+    setNow(Date.now());
+  };
   const runningPress = usePress(
     () => actions.pause(),
     () => actions.reset(),
   );
-  const pausedPress = usePress(
-    () => {
-      actions.resume(cfg.sound);
-      setNow(Date.now());
-    },
-    () => actions.reset(),
-  );
+  const pausedPress = usePress(resume, () => actions.reset());
 
   if (state.status === 'running' || state.status === 'paused') {
     const running = state.status === 'running';
     const remaining = running ? Math.max(0, state.endsAt - now) : state.remainingMs;
+    if (fields) {
+      return (
+        <FieldsTimer
+          remainingMs={remaining}
+          durationMs={state.durationMs}
+          endsAt={running ? state.endsAt : null}
+          running={running}
+          onPause={() => actions.pause()}
+          onResume={resume}
+          onCancel={() => actions.reset()}
+        />
+      );
+    }
     const fraction = state.durationMs > 0 ? remaining / state.durationMs : 0;
     const press = running ? runningPress : pausedPress;
     const ink = running ? 'text-(--face-ink)' : 'text-(--face-ink-muted)';

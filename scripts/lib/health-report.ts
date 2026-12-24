@@ -12,6 +12,8 @@ import { SCHEMAS } from '../../src/shared/schema-registry';
 import { FACES } from '../../src/shared/face-registry';
 import { APP_CAPABILITIES, HARDWARE_CAPABILITIES } from '../../src/shared/app-capabilities';
 import { buildCapabilities, devicesProviding, STATIC_DEVICE_INFO } from '../../src/shared/capabilities';
+import { SKIN_COVERAGE } from '../../src/shared/skin-coverage';
+import { SKIN_IDS } from '../../src/shared/skins';
 import { ALL_DEVICE_IDS, type FeatureFlag } from '../../src/shared/types';
 import { SCHEMA_UNREAD, faceFiles, isConsumed } from '../../src/shared/schema-liveness';
 // @ts-expect-error — .mjs, deliberately untyped
@@ -52,9 +54,10 @@ function appsSection(): string {
             .join(', ') || 'none';
     const schema = app.configSchemaId ?? (app.faces ? 'face-driven' : '—');
     const read = app.configSchemaId ? (isConsumed(app.configSchemaId) ? 'yes' : 'no') : '—';
-    return [app.id, caps.join(', ') || '—', schema, read, devices];
+    const skins = SKIN_IDS.filter((s) => SKIN_COVERAGE[s].includes(app.id)).join(', ') || '—';
+    return [app.id, caps.join(', ') || '—', schema, read, skins, devices];
   });
-  return `## Apps (${apps.length})\n\n${table(['app', 'capabilities', 'config schema', 'schema read', 'devices with the hardware'], rows)}`;
+  return `## Apps (${apps.length})\n\n${table(['app', 'capabilities', 'config schema', 'schema read', 'skins', 'devices with the hardware'], rows)}`;
 }
 
 function facesSection(): string {
