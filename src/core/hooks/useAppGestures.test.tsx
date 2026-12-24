@@ -42,4 +42,40 @@ describe('useAppGestures', () => {
     expect(panicHome).toHaveBeenCalled();
     expect(stop).toHaveBeenCalled();
   });
+
+  // use-gesture reports a drag only once it has passed the 10px threshold, so
+  // a fast flick's first report can already sit inside the bezel ring.
+  it.each([
+    ['on the edge switches app', 1060, 1, 0],
+    ['inside pages the app', 800, 0, 1],
+  ])('a fast swipe that touches down %s', (_name, startX, switches, pages) => {
+    vi.stubGlobal('innerWidth', 1080);
+    vi.stubGlobal('innerHeight', 1080);
+    const swipeToNext = vi.fn();
+    const pageCallback = vi.fn();
+    useNavigation.setState({ mode: 'app', settingsOpen: false, swipeToNext, pageCallback, backCallback: null });
+    const el = document.createElement('div');
+    el.setPointerCapture = () => {};
+    el.releasePointerCapture = () => {};
+    el.hasPointerCapture = () => false;
+    document.body.append(el);
+    const { unmount } = renderHook(() => useAppGestures({ current: el }));
+    // Fixed 16ms steps: use-gesture derives the velocity from timeStamp, and
+    // real ones a machine under load spaces arbitrarily.
+    let at = 1_000;
+    const fire = (type: string, clientX: number, buttons: number) => {
+      const e = new PointerEvent(type, { pointerId: 21, isPrimary: true, bubbles: true, clientX, clientY: 540, buttons });
+      Object.defineProperty(e, 'timeStamp', { value: (at += 16) });
+      el.dispatchEvent(e);
+    };
+    fire('pointerdown', startX, 1);
+    fire('pointermove', startX - 120, 1);
+    fire('pointermove', startX - 300, 1);
+    fire('pointerup', startX - 300, 0);
+    expect(swipeToNext).toHaveBeenCalledTimes(switches);
+    expect(pageCallback).toHaveBeenCalledTimes(pages);
+    unmount();
+    el.remove();
+    vi.unstubAllGlobals();
+  });
 });

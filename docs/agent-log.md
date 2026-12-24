@@ -6,6 +6,17 @@ Work on this repo lands as local code changes. Do not open or wait on pull reque
 
 ---
 
+## 2026-12-24 · branch claude/project-thread-pidanz · Two swipe bugs after version 1
+
+Both reported by the Fields Timer work, both reproduced with a failing test first.
+
+- `useGestures.ts`: the touch zone came from the drag's first report, which is already past the 10px threshold. A fast flick from the edge read as an inner swipe and did not switch app. It now uses the touch-down point.
+- `TimerApp.tsx` (`usePress`): a swipe across the running readout paused the timer, because touch keeps the pointer on the button. A press that moves more than 10px is now a swipe and does nothing here.
+
+**Open:** not seen on a clock.
+
+---
+
 ## 2026-12-24 · branch claude/live-voice · PR 88: voice joined with version 1
 
 Merged the version 1 branch (PR 87, with main and the crash guard) into live voice. The conflicts were mostly the Agents app.
